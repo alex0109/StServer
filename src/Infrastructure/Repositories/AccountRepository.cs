@@ -168,6 +168,23 @@ public class AccountRepository : IAccountRepository
             .Select(u => new ExportAiUsageMonth(u.Year, u.Month, u.Feature, u.Provider, u.Model, u.Requests, u.FailedRequests, u.InputTokens, u.OutputTokens))
             .ToListAsync();
 
+        var materialActivity = await _db.MaterialActivityEvents.AsNoTracking()
+            .Where(e => e.UserId == userId)
+            .OrderBy(e => e.OccurredAt)
+            .Select(e => new ExportMaterialActivity(e.MaterialId, e.Type, e.OccurredAt, e.Payload, e.IsBackfilled))
+            .ToListAsync();
+
+        var shareCards = await _db.ShareCards.AsNoTracking()
+            .Where(c => c.UserId == userId)
+            .OrderBy(c => c.CreatedAt)
+            .Select(c => new ExportShareCard(c.Id, c.PublicSlug, c.Template, c.Snapshot, c.CreatedAt, c.RevokedAt))
+            .ToListAsync();
+
+        var referralCode = await _db.UserProfiles.AsNoTracking()
+            .Where(p => p.UserId == userId)
+            .Select(p => p.ReferralCode)
+            .FirstOrDefaultAsync();
+
         return new AccountExportDto
         {
             ExportedAt = exportedAt,
@@ -192,6 +209,9 @@ public class AccountRepository : IAccountRepository
             Notifications = notifications,
             AiUsage = aiUsage,
             AiUsageMonths = aiUsageMonths,
+            MaterialActivity = materialActivity,
+            ShareCards = shareCards,
+            ReferralCode = referralCode,
         };
     }
 

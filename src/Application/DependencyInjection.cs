@@ -8,6 +8,9 @@ using Application.Review;
 using Application.Limits;
 using Application.Evaluators;
 using Application.Interfaces;
+using Application.MaterialHistory;
+using Application.MaterialHistory.Milestones;
+using Application.ShareCards;
 using Application.Schedulers;
 using Application.Schedulers.Fsrs;
 using Application.ScoreCalculators;
@@ -28,7 +31,8 @@ public static class DependencyInjection
         AiPricingOptions? aiPricingOptions = null,
         ReviewOptions? reviewOptions = null,
         ContentLimitsOptions? contentLimitsOptions = null,
-        PricingOptions? pricingOptions = null)
+        PricingOptions? pricingOptions = null,
+        MaterialHistoryOptions? materialHistoryOptions = null)
     {
         services.AddSingleton(pricingOptions ?? new PricingOptions());
         services.AddScoped<IMaterialService, MaterialService>();
@@ -78,6 +82,24 @@ public static class DependencyInjection
 
         services.AddSingleton(notificationOptions ?? new NotificationOptions());
         services.AddScoped<IStudyActivityService, StudyActivityService>();
+        services.AddScoped<IMaterialDailyStatService, MaterialDailyStatService>();
+        services.AddScoped<IMilestoneEvaluator, MilestoneEvaluator>();
+        services.AddSingleton(materialHistoryOptions ?? new MaterialHistoryOptions());
+        services.AddScoped<IMaterialHistoryService, MaterialHistoryService>();
+        services.AddScoped<IShareCardService, ShareCardService>();
+        services.AddScoped<IMaterialRecapService, MaterialRecapService>();
+        // Every card template in the assembly, like milestone rules: a new kind of card is a new class
+        foreach (var template in typeof(IShareCardTemplate).Assembly.GetTypes()
+                     .Where(t => t is { IsClass: true, IsAbstract: false } && typeof(IShareCardTemplate).IsAssignableFrom(t)))
+        {
+            services.AddSingleton(typeof(IShareCardTemplate), template);
+        }
+        // Every milestone rule in the assembly: a new kind is a new class, never a new line here
+        foreach (var rule in typeof(IMilestoneRule).Assembly.GetTypes()
+                     .Where(t => t is { IsClass: true, IsAbstract: false } && typeof(IMilestoneRule).IsAssignableFrom(t)))
+        {
+            services.AddSingleton(typeof(IMilestoneRule), rule);
+        }
         services.AddScoped<IDeadlineService, DeadlineService>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<INotificationGenerator, NotificationGenerator>();

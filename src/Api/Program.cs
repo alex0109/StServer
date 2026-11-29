@@ -23,6 +23,7 @@ using Application.Review;
 using Application.Limits;
 using Application.Interfaces;
 using Application.Jobs;
+using Application.MaterialHistory;
 using Application.Schedulers;
 using Infrastructure;
 using Infrastructure.Ai;
@@ -164,7 +165,10 @@ builder.Services.AddApplication(
         .Get<ContentLimitsOptions>(),
     builder.Configuration
         .GetSection(PricingOptions.SectionName)
-        .Get<PricingOptions>());
+        .Get<PricingOptions>(),
+    builder.Configuration
+        .GetSection(MaterialHistoryOptions.SectionName)
+        .Get<MaterialHistoryOptions>());
 
 // Models and endpoints come from configuration, API keys only from environment variables
 builder.Services.AddAiProviders(options =>
@@ -257,6 +261,12 @@ builder.Services.AddRateLimiter(options =>
             _ => new FixedWindowRateLimiterOptions { Window = TimeSpan.FromMinutes(1), PermitLimit = 120 }));
 
     // Feedback can be sent without an account, so it has its own small window
+    // Public share cards: opened by anyone with a link, and by link previews of messengers
+    options.AddPolicy("public-card", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            $"ip:{httpContext.Connection.RemoteIpAddress}",
+            _ => new FixedWindowRateLimiterOptions { Window = TimeSpan.FromMinutes(1), PermitLimit = 60 }));
+
     options.AddPolicy("feedback", httpContext =>
     {
         var userId = httpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -390,6 +400,8 @@ app.MapMetrics(MetricsAccess.Path);
 app.MapProfileEndpoints();
 app.MapBillingEndpoints();
 app.MapCreditEndpoints();
+app.MapMaterialHistoryEndpoints();
+app.MapShareCardEndpoints();
 
 if (!app.Environment.IsEnvironment("Testing"))
 {
@@ -423,6 +435,24 @@ if (!app.Environment.IsEnvironment("Testing"))
 
         // On start too: past attempts get their reviews without waiting for the night
         recurringJobManager.Trigger("question-reviews");
+
+        // Material history from what was stored before the activity log: only on start, the log
+        // is complete from then on; a second run adds nothing
+        recurringJobManager.AddOrUpdate<MaterialActivityBackfillJob>(
+            "material-activity-backfill",
+            x => x.Run(),
+            Cron.Never());
+        recurringJobManager.Trigger("material-activity-backfill");
+
+        // Daily stats of materials; "today" is computed live, so a quarter of an hour behind is fine
+        recurringJobManager.AddOrUpdate<MaterialDailyStatJob>(
+            "material-daily-stats",
+            x => x.Run(),
+            "*/15 * * * *");
+        recurringJobManager.AddOrUpdate<MaterialDailyStatJob>(
+            "material-daily-stats-nightly",
+            x => x.RunNightly(),
+            Cron.Daily(3, 45));
 
         recurringJobManager.AddOrUpdate<AiMarginWatchJob>(
             "ai-margin-watch",

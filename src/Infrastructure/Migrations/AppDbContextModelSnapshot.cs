@@ -853,6 +853,109 @@ namespace StServer.Migrations
                     b.ToTable("Materials");
                 });
 
+            modelBuilder.Entity("Domain.Entities.MaterialActivityEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DedupeKey")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<bool>("IsBackfilled")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("MaterialId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<JsonDocument>("Payload")
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("DedupeKey")
+                        .IsUnique();
+
+                    b.HasIndex("MaterialId", "OccurredAt");
+
+                    b.HasIndex("UserId", "OccurredAt");
+
+                    b.HasIndex("UserId", "MaterialId", "OccurredAt");
+
+                    b.ToTable("MaterialActivityEvents");
+                });
+
+            modelBuilder.Entity("Domain.Entities.MaterialDailyStat", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("MaterialId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("LocalDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("ActiveSeconds")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CardsRemembered")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CardsReviewed")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("EssaysChecked")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Events")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("MasteryPercent")
+                        .HasColumnType("double precision");
+
+                    b.Property<int>("QuestionsAnswered")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("QuestionsCorrect")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Sessions")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("WordsAdded")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("WordsLearned")
+                        .HasColumnType("integer");
+
+                    b.HasKey("UserId", "MaterialId", "LocalDate");
+
+                    b.HasIndex("MaterialId");
+
+                    b.HasIndex("UpdatedAt");
+
+                    b.ToTable("MaterialDailyStats");
+                });
+
             modelBuilder.Entity("Domain.Entities.MaterialFile", b =>
                 {
                     b.Property<Guid>("Id")
@@ -885,6 +988,42 @@ namespace StServer.Migrations
                     b.HasIndex("MaterialId");
 
                     b.ToTable("MaterialFiles");
+                });
+
+            modelBuilder.Entity("Domain.Entities.MaterialMilestone", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AchievedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsBackfilled")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("MaterialId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Threshold")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MaterialId");
+
+                    b.HasIndex("UserId", "MaterialId", "Type", "Threshold")
+                        .IsUnique();
+
+                    b.ToTable("MaterialMilestones");
                 });
 
             modelBuilder.Entity("Domain.Entities.MaterialPodcast", b =>
@@ -1446,6 +1585,56 @@ namespace StServer.Migrations
                     b.ToTable("Results");
                 });
 
+            modelBuilder.Entity("Domain.Entities.ShareCard", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("HideExactNumbers")
+                        .HasColumnType("boolean");
+
+                    b.PrimitiveCollection<List<Guid>>("MaterialIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]");
+
+                    b.Property<string>("PublicSlug")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("ShowDisplayName")
+                        .HasColumnType("boolean");
+
+                    b.Property<JsonDocument>("Snapshot")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("Template")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.PrimitiveCollection<int[]>("VisibleMetrics")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PublicSlug")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.ToTable("ShareCards");
+                });
+
             modelBuilder.Entity("Domain.Entities.SpeechUsage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1679,6 +1868,16 @@ namespace StServer.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)");
 
+                    b.Property<string>("ReferralCode")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<DateTime?>("ReferredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ReferredByUserId")
+                        .HasColumnType("uuid");
+
                     b.Property<int?>("StreakReminderHour")
                         .HasColumnType("integer");
 
@@ -1694,6 +1893,13 @@ namespace StServer.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("UserId");
+
+                    b.HasIndex("ReferralCode")
+                        .IsUnique()
+                        .HasFilter("\"ReferralCode\" IS NOT NULL");
+
+                    b.HasIndex("ReferredByUserId")
+                        .HasFilter("\"ReferredByUserId\" IS NOT NULL");
 
                     b.ToTable("UserProfiles");
                 });
@@ -1845,10 +2051,43 @@ namespace StServer.Migrations
                     b.Navigation("Dictionary");
                 });
 
+            modelBuilder.Entity("Domain.Entities.MaterialActivityEvent", b =>
+                {
+                    b.HasOne("Domain.Entities.Material", "Material")
+                        .WithMany()
+                        .HasForeignKey("MaterialId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Material");
+                });
+
+            modelBuilder.Entity("Domain.Entities.MaterialDailyStat", b =>
+                {
+                    b.HasOne("Domain.Entities.Material", "Material")
+                        .WithMany()
+                        .HasForeignKey("MaterialId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Material");
+                });
+
             modelBuilder.Entity("Domain.Entities.MaterialFile", b =>
                 {
                     b.HasOne("Domain.Entities.Material", "Material")
                         .WithMany("MaterialFiles")
+                        .HasForeignKey("MaterialId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Material");
+                });
+
+            modelBuilder.Entity("Domain.Entities.MaterialMilestone", b =>
+                {
+                    b.HasOne("Domain.Entities.Material", "Material")
+                        .WithMany()
                         .HasForeignKey("MaterialId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();

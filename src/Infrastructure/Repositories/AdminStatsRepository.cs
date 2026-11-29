@@ -152,6 +152,41 @@ public class AdminStatsRepository : IAdminStatsRepository
         return await _db.Results.CountAsync(r => r.OverriddenAt != null && r.OverriddenAt >= since);
     }
 
+    public async Task<AdminReferralRaw> GetReferralsAsync(int topReferrers)
+    {
+        var signUps = await _db.UserProfiles.AsNoTracking()
+            .Where(p => p.ReferredByUserId != null && p.ReferredAt != null)
+            .Select(p => p.ReferredAt!.Value)
+            .ToListAsync();
+
+        var cards = await _db.ShareCards.AsNoTracking().Select(c => c.CreatedAt).ToListAsync();
+        var active = await _db.ShareCards.CountAsync(c => c.RevokedAt == null);
+
+        var top = await _db.UserProfiles.AsNoTracking()
+            .Where(p => p.ReferredByUserId != null)
+            .GroupBy(p => p.ReferredByUserId!.Value)
+            .Select(g => new { UserId = g.Key, SignUps = g.Count() })
+            .OrderByDescending(x => x.SignUps)
+            .Take(topReferrers)
+            .ToListAsync();
+
+        var ids = top.Select(x => x.UserId).ToList();
+        var nicknames = await _db.UserProfiles.AsNoTracking()
+            .Where(p => ids.Contains(p.UserId))
+            .ToDictionaryAsync(p => p.UserId, p => p.Nickname);
+        var cardCounts = await _db.ShareCards.AsNoTracking()
+            .Where(c => ids.Contains(c.UserId))
+            .GroupBy(c => c.UserId)
+            .ToDictionaryAsync(g => g.Key, g => g.Count());
+
+        return new AdminReferralRaw(
+            signUps,
+            cards,
+            active,
+            top.Select(x => new AdminReferrerDto(
+                x.UserId, nicknames.GetValueOrDefault(x.UserId), x.SignUps, cardCounts.GetValueOrDefault(x.UserId))).ToList());
+    }
+
     public async Task<AdminPodcastRaw> GetPodcastsAsync(DateTime staleBefore, int take)
     {
         var podcasts = _db.MaterialPodcasts.AsNoTracking();

@@ -231,6 +231,39 @@ public class AdminStatsService : IAdminStatsService
         return new AdminAiStatsDto(totals, tokens, cost, byFeature, byModel, days, topUsers, now);
     }
 
+    private const int ReferralWeeks = 12;
+    private const int TopReferrers = 10;
+
+    public async Task<AdminReferralStatsDto> GetReferralsAsync()
+    {
+        var raw = await _repo.GetReferralsAsync(TopReferrers);
+        var now = _time.GetUtcNow().UtcDateTime;
+        var monthAgo = now.AddDays(-30);
+        var today = DateOnly.FromDateTime(now);
+        var thisWeek = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
+
+        DateOnly WeekOf(DateTime at)
+        {
+            var day = DateOnly.FromDateTime(at);
+            return day.AddDays(-(((int)day.DayOfWeek + 6) % 7));
+        }
+
+        var signUps = raw.SignUpTimes.GroupBy(WeekOf).ToDictionary(g => g.Key, g => g.Count());
+        var cards = raw.CardTimes.GroupBy(WeekOf).ToDictionary(g => g.Key, g => g.Count());
+
+        return new AdminReferralStatsDto(
+            raw.SignUpTimes.Count,
+            raw.SignUpTimes.Count(x => x >= monthAgo),
+            raw.CardTimes.Count,
+            raw.ActiveCards,
+            raw.CardTimes.Count(x => x >= monthAgo),
+            Enumerable.Range(0, ReferralWeeks)
+                .Select(i => thisWeek.AddDays(-7 * (ReferralWeeks - 1 - i)))
+                .Select(week => new AdminReferralWeekDto(week, signUps.GetValueOrDefault(week), cards.GetValueOrDefault(week)))
+                .ToList(),
+            raw.TopReferrers);
+    }
+
     public async Task<AdminPodcastStatsDto> GetPodcastsAsync()
     {
         var now = _time.GetUtcNow().UtcDateTime;

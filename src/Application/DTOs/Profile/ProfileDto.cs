@@ -50,4 +50,6 @@ public class ProfileUpdateDto
     public int? DailyReminderHour { get; set; }
     public int? StreakReminderHour { get; set; }
     public bool? AutoTranslate { get; set; }
+    // The code of the share card link the user came by; counted only on the call that makes a new account's profile
+    public string? ReferralCode { get; set; }
 }

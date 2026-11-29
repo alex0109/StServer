@@ -193,6 +193,18 @@ public class UserProfileServiceTests
 
         public Task<List<NotificationRecipient>> GetRecipientsPageAsync(int skip, int take) => Task.FromResult(new List<NotificationRecipient>());
 
+        public Task<Guid?> FindByReferralCodeAsync(string code) =>
+            Task.FromResult(Rows.FirstOrDefault(x => x.ReferralCode == code)?.UserId);
+
+        public Task<string?> SetReferralCodeOnceAsync(Guid userId, string code)
+        {
+            if (Rows.Any(x => x.ReferralCode == code && x.UserId != userId)) return Task.FromResult<string?>(null);
+
+            var profile = Rows.First(x => x.UserId == userId);
+            profile.ReferralCode ??= code;
+            return Task.FromResult(profile.ReferralCode);
+        }
+
         public Task SaveChangesAsync() => Task.CompletedTask;
     }
 }

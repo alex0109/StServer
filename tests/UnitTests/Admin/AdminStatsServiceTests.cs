@@ -224,6 +224,10 @@ public class AdminStatsServiceTests
 
         public Task<AdminPodcastRaw> GetPodcastsAsync(DateTime staleBefore, int take) => Task.FromResult(Podcasts);
 
+        public AdminReferralRaw Referrals { get; set; } = new([], [], 0, []);
+
+        public Task<AdminReferralRaw> GetReferralsAsync(int topReferrers) => Task.FromResult(Referrals);
+
         public Task<List<SpeechUsageGroupRow>> GetSpeechUsageAsync(DateTime since) =>
             Task.FromResult(Speech.Where(x => x.Date.ToDateTime(TimeOnly.MinValue) >= since).ToList());
 

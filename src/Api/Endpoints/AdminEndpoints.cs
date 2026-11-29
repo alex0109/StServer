@@ -30,6 +30,8 @@ public static class AdminEndpoints
         admin.MapGet("/stats/podcasts", Podcasts);
         admin.MapGet("/stats/billing", Billing);
         admin.MapGet("/stats/ai-margins", AiMargins);
+        // Sign-ups brought by share cards
+        admin.MapGet("/stats/referrals", Referrals);
         admin.MapGet("/health", Health);
         admin.MapGet("/audit", Audit);
         // Prometheus, Grafana and Sentry in one answer; Google Analytics separately (it is slower)
@@ -82,6 +84,9 @@ public static class AdminEndpoints
 
         static async Task<IResult> AiMargins(IAdminStatsService stats) =>
             TypedResults.Ok(await stats.GetAiMarginsAsync());
+
+        static async Task<IResult> Referrals(IAdminStatsService stats) =>
+            TypedResults.Ok(await stats.GetReferralsAsync());
 
         static async Task<IResult> Billing(IAdminBillingStatsService stats, CancellationToken cancellationToken) =>
             TypedResults.Ok(await stats.GetAsync(cancellationToken));

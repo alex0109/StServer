@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Application.Interfaces;
 using Infrastructure.Account;
+using Infrastructure.Activity;
 using Infrastructure.Admin;
 using Infrastructure.Auth;
 using Infrastructure.Billing;
@@ -47,6 +48,12 @@ public static class DependencyInjection
         services.AddScoped<IBillingRepository, BillingRepository>();
         services.AddScoped<IPodcastRepository, PodcastRepository>();
         services.AddScoped<IMaterialVideoRepository, MaterialVideoRepository>();
+        services.AddScoped<IMaterialActivityRepository, MaterialActivityRepository>();
+        services.AddScoped<IMaterialHistoryRepository, MaterialHistoryRepository>();
+        services.AddScoped<IMilestoneRepository, MilestoneRepository>();
+        services.AddScoped<IShareCardRepository, ShareCardRepository>();
+        // Scoped like the DbContext: recorded events go out with the service's own save
+        services.AddScoped<IMaterialActivityRecorder, MaterialActivityRecorder>();
 
         // Podcasts: voices from Azure AI Speech, audio in Azure Blob Storage; both off without keys
         services.AddSingleton(AzureSpeechSettings.FromEnvironment());

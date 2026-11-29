@@ -1,3 +1,4 @@
+using Application.MaterialHistory;
 using Application.Constants;
 using Application.Content;
 using Application.DTOs.Note;
@@ -13,6 +14,7 @@ public class NoteService : INoteService
 {
     private readonly INoteRepository _repo;
     private readonly IContentLimits _limits;
+    private readonly IMaterialActivityRecorder? _activity;
     private readonly IUserContext _user;
     private readonly ILimitLock _limitLock;
     
@@ -21,12 +23,14 @@ public class NoteService : INoteService
         INoteRepository repo,
         IUserContext user,
         ILimitLock limitLock,
-        IContentLimits? limits = null)
+        IContentLimits? limits = null,
+        IMaterialActivityRecorder? activity = null)
     {
         _repo = repo;
         _user = user;
         _limitLock = limitLock;
         _limits = limits ?? ContentLimits.Free();
+        _activity = activity;
     }
 
     public async Task<List<NoteResponseDto>> GetAllAsync(Guid materialId)
@@ -71,7 +75,8 @@ public class NoteService : INoteService
         
         var note = NoteMapper.ToEntity(dto, materialId, _user.UserId);
         await _repo.AddAsync(note);
-        
+        _activity?.Record(MaterialActivities.NoteCreated(note));
+
         await _repo.SaveChangesAsync();
         await limitLock.CommitAsync();
         

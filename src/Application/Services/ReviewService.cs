@@ -1,3 +1,4 @@
+using Application.MaterialHistory;
 using Application.DTOs.Flashcard;
 using Application.DTOs.Option;
 using Application.DTOs.Question;
@@ -28,6 +29,7 @@ public class ReviewService : IReviewService
     private readonly ReviewOptions _options;
     private readonly TimeProvider _time;
     private readonly ILearningSettingsProvider? _learning;
+    private readonly IMaterialActivityRecorder? _activity;
 
     public ReviewService(
         IReviewRepository repo,
@@ -40,7 +42,8 @@ public class ReviewService : IReviewService
         IUserContext user,
         ReviewOptions options,
         TimeProvider time,
-        ILearningSettingsProvider? learning = null)
+        ILearningSettingsProvider? learning = null,
+        IMaterialActivityRecorder? activity = null)
     {
         _repo = repo;
         _statistics = statistics;
@@ -53,6 +56,7 @@ public class ReviewService : IReviewService
         _options = options;
         _time = time;
         _learning = learning;
+        _activity = activity;
     }
 
     public async Task<ReviewTodayDto> GetTodayAsync()
@@ -178,6 +182,9 @@ public class ReviewService : IReviewService
 
         var rating = _ratings.Resolve(result.IsCorrect, dto.ConfidenceLevel);
         var progress = await _questionReviews.ReviewInSessionAsync(question, sessionId, rating);
+        _activity?.Record(MaterialActivities.TodayQuestion(
+            question, session, result.IsCorrect, result.Score, rating, progress,
+            progress.LastReviewAt ?? _time.GetUtcNow().UtcDateTime));
 
         await _repo.SaveChangesAsync();
         AppMetrics.Review("question", "today");

@@ -6,6 +6,7 @@ using Application.Library;
 using Application.Notifications;
 using Application.Profile;
 using Application.Schedulers;
+using Application.ShareCards;
 using Application.Statistics;
 using Domain.Entities;
 
@@ -57,7 +58,12 @@ public class UserProfileService : IUserProfileService
         // Same rule as library requests; "" clears it
         var nickname = string.IsNullOrWhiteSpace(dto.Nickname) ? null : LibraryRules.NormalizeNickname(dto.Nickname);
 
+        // A brand new account: no profile yet and no reminder settings from before profiles existed
+        var isNewAccount = await _repo.GetAsync(_user.UserId) is null
+                           && await _settings.GetSettingsAsync(_user.UserId) is null;
         var profile = await EnsureAsync(_user.UserId);
+
+        if (isNewAccount) await AttributeReferralAsync(profile, dto.ReferralCode);
 
         if (dto.TimeZone is not null) profile.TimeZone = dto.TimeZone;
         if (dto.InterfaceLanguage is not null) profile.InterfaceLanguage = dto.InterfaceLanguage;
@@ -146,6 +152,33 @@ public class UserProfileService : IUserProfileService
     }
 
     private static int? MinusOneToNull(int value) => value == -1 ? null : value;
+
+    public async Task<string> GetReferralCodeAsync(Guid userId)
+    {
+        var profile = await EnsureAsync(userId);
+        if (profile.ReferralCode is { } existing) return existing;
+        await _repo.SaveChangesAsync();
+
+        // Eight letters from 31: a clash is rare, and a clash with an existing code just tries another one
+        for (var attempt = 0; ; attempt++)
+        {
+            var candidate = ReferralCodes.New();
+            if (await _repo.FindByReferralCodeAsync(candidate) is not null && attempt < 5) continue;
+
+            var code = await _repo.SetReferralCodeOnceAsync(userId, candidate);
+            if (code is not null) return code;
+        }
+    }
+
+    // Whose link brought a new account. A wrong, stale or own code is ignored: saving the profile never fails for it
+    private async Task AttributeReferralAsync(UserProfile profile, string? referralCode)
+    {
+        if (ReferralCodes.Normalize(referralCode) is not { } code) return;
+        if (await _repo.FindByReferralCodeAsync(code) is not { } referrer || referrer == profile.UserId) return;
+
+        profile.ReferredByUserId = referrer;
+        profile.ReferredAt = _time.GetUtcNow().UtcDateTime;
+    }
 
     private async Task<UserProfile> EnsureAsync(Guid userId)
     {

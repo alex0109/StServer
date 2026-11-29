@@ -32,8 +32,10 @@ public class FlashcardRepository : IFlashcardRepository
 
     public async Task<DictionaryEntry?> GetEntryWithProgressAsync(Guid entryId, Guid userId)
     {
+        // With the dictionary: a review is recorded in the history of its material
         return await _context.DictionaryEntries
             .Include(e => e.Progress)
+            .Include(e => e.Dictionary)
             .FirstOrDefaultAsync(e => e.Id == entryId && e.Dictionary.UserId == userId);
     }
 
