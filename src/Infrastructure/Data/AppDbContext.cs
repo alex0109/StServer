@@ -48,6 +48,10 @@ public class AppDbContext : DbContext
     public DbSet<LibraryItem> LibraryItems => Set<LibraryItem>();
     public DbSet<LibraryRequest> LibraryRequests => Set<LibraryRequest>();
     public DbSet<AdminAuditEntry> AdminAuditEntries => Set<AdminAuditEntry>();
+    public DbSet<MaterialActivityEvent> MaterialActivityEvents => Set<MaterialActivityEvent>();
+    public DbSet<MaterialDailyStat> MaterialDailyStats => Set<MaterialDailyStat>();
+    public DbSet<MaterialMilestone> MaterialMilestones => Set<MaterialMilestone>();
+    public DbSet<ShareCard> ShareCards => Set<ShareCard>();
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -577,6 +581,86 @@ public class AppDbContext : DbContext
             .WithMany(m => m.MaterialFiles)
             .HasForeignKey(x => x.MaterialId)
             .OnDelete(DeleteBehavior.Cascade);
-        
+
+        modelBuilder.Entity<MaterialActivityEvent>(entity =>
+        {
+            entity.Property(x => x.Id)
+                .ValueGeneratedNever();
+
+            entity.Property(x => x.Payload)
+                .HasColumnType("jsonb");
+
+            // History goes with its material; words and questions are not referenced, so deleting one keeps it
+            entity.HasOne(x => x.Material)
+                .WithMany()
+                .HasForeignKey(x => x.MaterialId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // A retry or a second backfill can't add an event twice
+            entity.HasIndex(x => x.DedupeKey).IsUnique();
+
+            // History of one material
+            entity.HasIndex(x => new { x.UserId, x.MaterialId, x.OccurredAt });
+            entity.HasIndex(x => new { x.MaterialId, x.OccurredAt });
+            // Active time is counted on the user's whole stream, materials taking turns in "Today"
+            entity.HasIndex(x => new { x.UserId, x.OccurredAt });
+            // Dirty tracking of the daily stats: events written since the last run
+            entity.HasIndex(x => x.CreatedAt);
+        });
+
+        modelBuilder.Entity<MaterialDailyStat>(entity =>
+        {
+            // One row per day of a material; the key is what the job upserts on
+            entity.HasKey(x => new { x.UserId, x.MaterialId, x.LocalDate });
+
+            entity.HasOne(x => x.Material)
+                .WithMany()
+                .HasForeignKey(x => x.MaterialId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // The daily job looks again at the rows it wrote lately
+            entity.HasIndex(x => x.UpdatedAt);
+        });
+
+        modelBuilder.Entity<MaterialMilestone>(entity =>
+        {
+            entity.Property(x => x.Id)
+                .ValueGeneratedNever();
+
+            entity.HasOne(x => x.Material)
+                .WithMany()
+                .HasForeignKey(x => x.MaterialId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Each step once, also when two evaluations run at the same time; the user is in the key
+            // so a material shared in a study group later still gives everyone their own
+            entity.HasIndex(x => new { x.UserId, x.MaterialId, x.Type, x.Threshold }).IsUnique();
+        });
+
+        modelBuilder.Entity<ShareCard>(entity =>
+        {
+            entity.Property(x => x.Id)
+                .ValueGeneratedNever();
+
+            entity.Property(x => x.Snapshot)
+                .HasColumnType("jsonb");
+
+            // The public page finds a card by its slug only
+            entity.HasIndex(x => x.PublicSlug).IsUnique();
+
+            // The author's list of cards
+            entity.HasIndex(x => new { x.UserId, x.CreatedAt });
+        });
+
+        // Codes of "join" links are unique; most users have none, so only the ones set are indexed
+        modelBuilder.Entity<UserProfile>()
+            .HasIndex(x => x.ReferralCode)
+            .IsUnique()
+            .HasFilter("\"ReferralCode\" IS NOT NULL");
+
+        // Sign-ups each link brought, for the admin panel
+        modelBuilder.Entity<UserProfile>()
+            .HasIndex(x => x.ReferredByUserId)
+            .HasFilter("\"ReferredByUserId\" IS NOT NULL");
     }
 }

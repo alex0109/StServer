@@ -53,6 +53,20 @@ public class WordExplanationService : IWordExplanationService
                 .ToList(),
             Collocations = explanation.Collocations.ToList(),
             Tip = explanation.Tip,
+            Forms = explanation.Forms is not { } forms
+                ? null
+                : new WordFormsDto
+                {
+                    Summary = forms.Summary,
+                    Groups = forms.Groups
+                        .Select(group => new WordFormGroupDto
+                        {
+                            Title = group.Title,
+                            Note = group.Note,
+                            Forms = group.Forms.Select(x => new WordFormDto { Label = x.Label, Form = x.Form }).ToList(),
+                        })
+                        .ToList(),
+                },
         };
     }
 }

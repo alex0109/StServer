@@ -22,6 +22,9 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         
         builder.UseEnvironment("Testing");
+        // Material history is behind a flag; tests of the flag itself turn it off for their host
+        builder.UseSetting("MaterialHistory:Enabled", "true");
+        builder.UseSetting("MaterialHistory:CardsEnabled", "true");
         
         builder.ConfigureServices(services =>
         {

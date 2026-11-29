@@ -1,3 +1,4 @@
+using Application.MaterialHistory;
 using Application.Ai;
 using Application.Ai.Prompts;
 using Application.Constants;
@@ -14,6 +15,7 @@ public class DictionaryGenerationService : IDictionaryGenerationService
 {
     private readonly IDictionaryRepository _dictionaryRepository;
     private readonly IContentLimits _limits;
+    private readonly IMaterialActivityRecorder? _activity;
     private readonly IMaterialRepository _materialRepository;
     private readonly INoteRepository _noteRepository;
     private readonly IAiService _ai;
@@ -27,7 +29,8 @@ public class DictionaryGenerationService : IDictionaryGenerationService
         IAiService ai,
         IUserContext user,
         ILimitLock limitLock,
-        IContentLimits? limits = null)
+        IContentLimits? limits = null,
+        IMaterialActivityRecorder? activity = null)
     {
         _dictionaryRepository = dictionaryRepository;
         _materialRepository = materialRepository;
@@ -36,6 +39,7 @@ public class DictionaryGenerationService : IDictionaryGenerationService
         _user = user;
         _limitLock = limitLock;
         _limits = limits ?? ContentLimits.Free();
+        _activity = activity;
     }
 
 
@@ -108,6 +112,8 @@ public class DictionaryGenerationService : IDictionaryGenerationService
             }, dictionaryId, ++position);
 
             await _dictionaryRepository.AddEntryAsync(entry);
+            // Generated words count as added: the user asked for them for this material
+            _activity?.Record(MaterialActivities.WordAdded(userId, dictionary.MaterialId, entry));
             entries.Add(entry);
         }
 

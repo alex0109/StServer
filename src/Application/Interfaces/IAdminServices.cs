@@ -30,6 +30,9 @@ public interface IAdminStatsRepository
 
     Task<List<AiUsageGroupRow>> GetAiUsageAsync(DateTime since);
 
+    // Every attributed sign-up and card (times only), active cards and the top referrers
+    Task<AdminReferralRaw> GetReferralsAsync(int topReferrers);
+
     Task<List<AiUsageGroupRow>> GetAiUsageTotalsAsync();
 
     Task<List<AiMonthlyRow>> GetAiMonthlyAsync();
@@ -75,6 +78,8 @@ public interface IAdminStatsService
     Task<AdminPodcastStatsDto> GetPodcastsAsync();
 
     Task<AdminAiMarginsDto> GetAiMarginsAsync();
+
+    Task<AdminReferralStatsDto> GetReferralsAsync();
 }
 
 public interface IAdminBillingStatsService

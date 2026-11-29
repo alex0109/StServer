@@ -1,3 +1,4 @@
+using Application.MaterialHistory;
 using Application.DTOs.Dictionary;
 using Application.DTOs.Question;
 using Application.Constants;
@@ -11,6 +12,7 @@ public class DictionaryService : IDictionaryService
 {
     private readonly IDictionaryRepository _dictionaryRepository;
     private readonly IContentLimits _limits;
+    private readonly IMaterialActivityRecorder? _activity;
     private readonly IMaterialRepository _materialRepository;
     private readonly IUserContext _user;
     private readonly ILimitLock _limitLock;
@@ -20,13 +22,15 @@ public class DictionaryService : IDictionaryService
         IMaterialRepository materialRepository,
         IUserContext user,
         ILimitLock limitLock,
-        IContentLimits? limits = null)
+        IContentLimits? limits = null,
+        IMaterialActivityRecorder? activity = null)
     {
         _dictionaryRepository = dictionaryRepository;
         _materialRepository = materialRepository;
         _user = user;
         _limitLock = limitLock;
         _limits = limits ?? ContentLimits.Free();
+        _activity = activity;
     }
 
     public async Task<List<DictionaryResponseDto>> GetAllByMaterialIdAsync(Guid materialId)
@@ -109,6 +113,7 @@ public class DictionaryService : IDictionaryService
         var entry = DictionaryMapper.ToEntryEntity(dto, dictionaryId, position);
 
         await _dictionaryRepository.AddEntryAsync(entry);
+        _activity?.Record(MaterialActivities.WordAdded(_user.UserId, dictionary.MaterialId, entry));
         await _dictionaryRepository.SaveChangesAsync();
         await limitLock.CommitAsync();
 

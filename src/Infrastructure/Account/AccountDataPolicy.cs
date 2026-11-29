@@ -27,6 +27,12 @@ public static class AccountDataPolicy
     // Children first: the cascades from materials then have little left to find
     public static readonly IReadOnlyList<AccountDataRule> Rules =
     [
+        // Goes with the materials too; deleted first so the cascade has nothing left to find
+        DeleteByUser<MaterialActivityEvent>(),
+        DeleteByUser<MaterialDailyStat>(),
+        DeleteByUser<MaterialMilestone>(),
+        // Public links of the user stop working with the account
+        DeleteByUser<ShareCard>(),
         DeleteByUser<QuestionReview>(),
         DeleteByUser<QuestionProgress>(),
         DeleteByUser<QuestionReviewSession>(),
@@ -49,7 +55,14 @@ public static class AccountDataPolicy
         DeleteByUser<LibraryRequest>(),
         DeleteByUser<UserNotification>(),
         DeleteByUser<UserNotificationSettings>(),
-        DeleteByUser<UserProfile>(),
+        new(typeof(UserProfile), AccountDataAction.Delete,
+            "The profile goes; accounts this user's link brought keep the count but no longer point to them",
+            async (db, userId, tombstone) =>
+            {
+                await db.UserProfiles.Where(x => x.ReferredByUserId == userId)
+                    .ExecuteUpdateAsync(s => s.SetProperty(x => x.ReferredByUserId, tombstone));
+                return await db.UserProfiles.Where(x => x.UserId == userId).ExecuteDeleteAsync();
+            }),
         DeleteByUser<UserSubscription>(),
         // Credits left are gone with the account
         DeleteByUser<CreditWallet>(),

@@ -1,3 +1,4 @@
+using Application.MaterialHistory;
 using Application.Constants;
 using Application.DTOs.Flashcard;
 using Application.Exceptions;
@@ -21,6 +22,7 @@ public class FlashcardService : IFlashcardService
     private readonly IUserContext _user;
     private readonly ILearningSettingsProvider? _learning;
     private readonly IUserTimeZoneProvider? _timeZones;
+    private readonly IMaterialActivityRecorder? _activity;
 
     public FlashcardService(
         IFlashcardRepository flashcardRepository,
@@ -28,7 +30,8 @@ public class FlashcardService : IFlashcardService
         IFlashcardProgressRebuilder progressRebuilder,
         IUserContext user,
         ILearningSettingsProvider? learning = null,
-        IUserTimeZoneProvider? timeZones = null)
+        IUserTimeZoneProvider? timeZones = null,
+        IMaterialActivityRecorder? activity = null)
     {
         _flashcardRepository = flashcardRepository;
         _schedulers = schedulers;
@@ -36,6 +39,7 @@ public class FlashcardService : IFlashcardService
         _user = user;
         _learning = learning;
         _timeZones = timeZones;
+        _activity = activity;
     }
 
     public async Task<FlashcardStatsResponseDto?> GetStatsAsync(Guid dictionaryId)
@@ -206,6 +210,9 @@ public class FlashcardService : IFlashcardService
             dto.Id, userId, sessionId, entry.Id, dto.Rating, dto.DurationMs, before, now);
 
         await _flashcardRepository.AddReviewAsync(review);
+        // The entry comes with its dictionary, which tells the material, also in a "Today" session
+        if (entry.Dictionary is { } dictionary)
+            _activity?.Record(MaterialActivities.Flashcard(dictionary.MaterialId, review, session, progress));
         await _flashcardRepository.SaveChangesAsync();
         AppMetrics.Review("word", session.Scope == FlashcardSessionScope.Today ? "today" : "dictionary");
 
@@ -242,6 +249,9 @@ public class FlashcardService : IFlashcardService
         }
 
         _flashcardRepository.RemoveReview(review);
+        // An undone answer did not happen, its history goes in the same save
+        if (_activity is not null)
+            await _activity.ForgetAsync(MaterialActivities.FlashcardKey(review.Id));
         await _flashcardRepository.SaveChangesAsync();
 
         return true;

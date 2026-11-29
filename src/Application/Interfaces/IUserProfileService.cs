@@ -16,4 +16,6 @@ public interface IUserProfileService
 
     // Resolved code essay feedback is written in: the explanation language, never the language of the essay itself
     Task<string> GetEssayFeedbackLanguageAsync(Guid userId);
+    // The user's code for "join" links, made the first time it is needed
+    Task<string> GetReferralCodeAsync(Guid userId);
 }

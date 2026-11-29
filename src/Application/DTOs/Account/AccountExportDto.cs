@@ -1,4 +1,6 @@
 using System.Text.Json;
+using Domain.Utility.Activity;
+using Domain.Utility.Share;
 using Domain.Utility.Ai;
 using Domain.Utility.Attempt;
 using Domain.Utility.Dictionary;
@@ -40,7 +42,27 @@ public record AccountExportDto
     public required List<ExportNotification> Notifications { get; init; }
     public required List<ExportAiUsage> AiUsage { get; init; }
     public required List<ExportAiUsageMonth> AiUsageMonths { get; init; }
+    // History of the materials: what was done on them and when
+    public List<ExportMaterialActivity> MaterialActivity { get; init; } = [];
+    // Progress cards shared, with what each one shows, and the code of the user's "join" links
+    public List<ExportShareCard> ShareCards { get; init; } = [];
+    public string? ReferralCode { get; init; }
 }
+
+public record ExportShareCard(
+    Guid Id,
+    string Slug,
+    ShareCardTemplate Template,
+    JsonDocument Snapshot,
+    DateTime CreatedAt,
+    DateTime? RevokedAt);
+
+public record ExportMaterialActivity(
+    Guid MaterialId,
+    MaterialActivityType Type,
+    DateTime OccurredAt,
+    JsonDocument? Payload,
+    bool IsBackfilled);
 
 public record ExportMaterial(
     Guid Id,

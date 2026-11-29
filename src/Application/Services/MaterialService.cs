@@ -1,3 +1,4 @@
+using Application.MaterialHistory;
 using Application.Constants;
 using Application.Content;
 using Application.DTOs.Material;
@@ -18,6 +19,7 @@ public class MaterialService : IMaterialService
     private readonly ILimitLock _limitLock;
     private readonly IPodcastRepository? _podcasts;
     private readonly IAudioStorage? _audio;
+    private readonly IMaterialActivityRecorder? _activity;
 
     public MaterialService(
         IMaterialRepository repo,
@@ -26,7 +28,8 @@ public class MaterialService : IMaterialService
         ILimitLock limitLock,
         IContentLimits? limits = null,
         IPodcastRepository? podcasts = null,
-        IAudioStorage? audio = null)
+        IAudioStorage? audio = null,
+        IMaterialActivityRecorder? activity = null)
     {
         _repo = repo;
         _assessmentRepo = assessmentRepo;
@@ -35,6 +38,7 @@ public class MaterialService : IMaterialService
         _podcasts = podcasts;
         _audio = audio;
         _limits = limits ?? ContentLimits.Free(repo);
+        _activity = activity;
     }
 
     public async Task<List<MaterialResponseDto>> GetAllAsync()
@@ -100,7 +104,12 @@ public class MaterialService : IMaterialService
         var contentSize = ContentRules.EnsureRichText(materialUpdateDto.Content, "The material text");
         await _limits.EnsureStorageAsync(_user.UserId, contentSize);
 
+        var statusBefore = material.Status;
         MaterialMapper.ApplyUpdate(material, materialUpdateDto);
+
+        // Finishing a material, or taking it back, is part of its history
+        if (MaterialActivities.StatusChanged(material, statusBefore, material.UpdatedAt) is { } change)
+            _activity?.Record(change);
 
         await _repo.SaveChangesAsync();
 

@@ -125,3 +125,27 @@ public record AdminPodcastRaw(
 
 // Speech log grouped by day and outcome; totals come with a default date
 public record SpeechUsageGroupRow(DateOnly Date, bool Succeeded, int Recordings, long Characters);
+
+// What share cards bring: sign-ups that came by a card's "join" link, and the cards behind them
+public record AdminReferralStatsDto(
+    int SignUps,
+    int SignUpsLast30Days,
+    int Cards,
+    int ActiveCards,
+    int CardsLast30Days,
+    // The last 12 weeks, oldest first; weeks start on Monday (UTC)
+    List<AdminReferralWeekDto> Weeks,
+    // Users whose links brought the most sign-ups
+    List<AdminReferrerDto> TopReferrers);
+
+public record AdminReferralWeekDto(DateOnly WeekStart, int SignUps, int Cards);
+
+public record AdminReferrerDto(Guid UserId, string? Nickname, int SignUps, int Cards);
+
+// Raw rows for the referral stats; the service groups them
+public record AdminReferralRaw(
+    List<DateTime> SignUpTimes,
+    List<DateTime> CardTimes,
+    int ActiveCards,
+    List<AdminReferrerDto> TopReferrers);
+

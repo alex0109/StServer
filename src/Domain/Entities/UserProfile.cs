@@ -47,6 +47,13 @@ public class UserProfile
     // Suggest a translation while a word is typed into a dictionary (Plus); null is on
     public bool? AutoTranslate { get; set; }
 
+    // Put in links of the user's share cards; made with the first card. Random, it says nothing about the user
+    [MaxLength(16)]
+    public string? ReferralCode { get; set; }
+    // Whose link brought this user, set once when the account was new. No rewards yet: it only measures cards
+    public Guid? ReferredByUserId { get; set; }
+    public DateTime? ReferredAt { get; set; }
+
     public required DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 }

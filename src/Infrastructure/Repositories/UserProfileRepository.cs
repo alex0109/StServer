@@ -18,6 +18,32 @@ public class UserProfileRepository : IUserProfileRepository
     public Task<UserProfile?> GetAsync(Guid userId) =>
         _db.UserProfiles.FirstOrDefaultAsync(x => x.UserId == userId);
 
+    public async Task<Guid?> FindByReferralCodeAsync(string code) =>
+        await _db.UserProfiles.AsNoTracking()
+            .Where(x => x.ReferralCode == code)
+            .Select(x => (Guid?)x.UserId)
+            .FirstOrDefaultAsync();
+
+    public async Task<string?> SetReferralCodeOnceAsync(Guid userId, string code)
+    {
+        try
+        {
+            await _db.UserProfiles
+                .Where(x => x.UserId == userId && x.ReferralCode == null)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.ReferralCode, code));
+        }
+        catch (Exception e) when (e is DbUpdateException or Npgsql.PostgresException { SqlState: "23505" })
+        {
+            // The code was taken by someone else in the meantime
+            return null;
+        }
+
+        return await _db.UserProfiles.AsNoTracking()
+            .Where(x => x.UserId == userId)
+            .Select(x => x.ReferralCode)
+            .FirstOrDefaultAsync();
+    }
+
     public async Task AddAsync(UserProfile profile)
     {
         await _db.UserProfiles.AddAsync(profile);

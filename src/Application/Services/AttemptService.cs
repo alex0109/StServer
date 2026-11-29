@@ -12,6 +12,7 @@ using Domain.Utility.Review;
 using Application.Observability;
 using Application.Attempts;
 using Application.Questions;
+using Application.MaterialHistory;
 
 namespace Application.Services;
 
@@ -25,6 +26,7 @@ public class AttemptService : IAttemptService
     private readonly IAttemptScoringService _attemptScoringService;
     private readonly IReviewRatingResolver _reviewRatingResolver;
     private readonly IQuestionReviewService? _questionReviews;
+    private readonly IMaterialActivityRecorder? _activity;
 
     public AttemptService(
         IAttemptRepository repo, 
@@ -34,7 +36,8 @@ public class AttemptService : IAttemptService
         IAnswerEvaluationService answerEvaluationService,
         IAttemptScoringService attemptScoringService,
         IReviewRatingResolver reviewRatingResolver,
-        IQuestionReviewService? questionReviews = null)
+        IQuestionReviewService? questionReviews = null,
+        IMaterialActivityRecorder? activity = null)
     {
         _repo = repo;
         _questionRepo = questionRepo;
@@ -44,6 +47,7 @@ public class AttemptService : IAttemptService
         _attemptScoringService = attemptScoringService;
         _reviewRatingResolver = reviewRatingResolver;
         _questionReviews = questionReviews;
+        _activity = activity;
     }
     
     public async Task<List<AttemptResponseDto>> GetFinishedAttempts(Guid materialId)
@@ -191,6 +195,8 @@ public class AttemptService : IAttemptService
             resultEntity.Method = result.Method;
 
             await _repo.AddResultAsync(resultEntity);
+            // Only the first answer to a question is history; rewording it later is the same answer
+            _activity?.Record(MaterialActivities.Answered(attempt.Assessment.MaterialId, attempt, resultEntity));
         }
         else
         {

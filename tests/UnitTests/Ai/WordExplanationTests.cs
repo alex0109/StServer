@@ -99,6 +99,63 @@ public class WordExplanationTests
         Should.Throw<AiOutputException>(() => prompt.Parse("""{"meaning":"","examples":[{"sentence":"a","translation":"b","situation":"c"}],"collocations":[],"tip":""}"""));
     }
 
+    private const string VerbAnswer = """
+        {
+          "meaning": "Пересуватися пішки.",
+          "examples": [{"sentence": "Jeg går til jobben.", "translation": "Я йду на роботу.", "situation": "Вранці"}],
+          "collocations": [],
+          "tip": "",
+          "forms": {
+            "summary": "Неправильне дієслово: у минулому часі змінюється корінь.",
+            "groups": [
+              {"title": "Теперішній час (presens)", "forms": [{"label": "я", "form": "jeg går"}, {"label": "я", "form": "jeg går"}], "note": ""},
+              {"title": "Минулий час (preteritum)", "forms": [{"label": "я", "form": "jeg gikk"}], "note": "Корінь змінюється: gå → gikk."},
+              {"title": "Порожня група", "forms": [{"label": "x", "form": ""}], "note": ""},
+              {"title": "", "forms": [{"label": "x", "form": "y"}], "note": ""}
+            ]
+          }
+        }
+        """;
+
+    [Fact]
+    public async Task Explain_GivesEveryFormOfTheWord_InCleanGroups()
+    {
+        var entry = Entry();
+        _ai.Setup(x => x.RunAsync(It.IsAny<IAiPrompt<WordExplanation>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IAiPrompt<WordExplanation> prompt, CancellationToken _) =>
+                new AiResult<WordExplanation>(prompt.Parse(VerbAnswer), FakeAiProvider.Completion("A", VerbAnswer)));
+
+        var result = await Service().ExplainAsync(entry.Id, TestContext.Current.CancellationToken);
+
+        var forms = result!.Forms.ShouldNotBeNull();
+        forms.Summary.ShouldStartWith("Неправильне дієслово");
+        // Empty and untitled groups are dropped, repeated rows kept once
+        forms.Groups.Select(x => x.Title).ShouldBe(["Теперішній час (presens)", "Минулий час (preteritum)"]);
+        forms.Groups[0].Forms.Single().Form.ShouldBe("jeg går");
+        forms.Groups[0].Note.ShouldBeNull();
+        forms.Groups[1].Note.ShouldBe("Корінь змінюється: gå → gikk.");
+    }
+
+    [Fact]
+    public void Prompt_WithoutForms_StillExplainsTheWord()
+    {
+        var prompt = new WordExplanationPrompt("hund", null, "собака", null, null);
+
+        // An older answer or a word that never changes: the explanation stays
+        prompt.Parse(Answer).Forms.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Prompt_AsksForFormsByTheWordsOwnGrammar()
+    {
+        var request = new WordExplanationPrompt("gå", null, "йти", PartOfSpeech.Verb, null, "Ukrainian").BuildRequest();
+
+        request.UserPrompt.ShouldContain("every tense and mood in everyday use");
+        request.UserPrompt.ShouldContain("never invent forms or tenses the language");
+        request.UserPrompt.ShouldContain("\"jeg har gått\"");
+        request.OutputSchema.GetProperty("properties").TryGetProperty("forms", out _).ShouldBeTrue();
+    }
+
     [Fact]
     public void Prompt_TreatsTheWordAsData()
     {

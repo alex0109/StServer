@@ -1,3 +1,4 @@
+using Application.MaterialHistory;
 using Application.Ai.Prompts;
 using Application.Ai.Text;
 using Application.DTOs.Ai;
@@ -17,19 +18,22 @@ public class EssayReviewService : IEssayReviewService
     private readonly IUserContext _user;
     private readonly TimeProvider _time;
     private readonly IUserProfileService? _profiles;
+    private readonly IMaterialActivityRecorder? _activity;
 
     public EssayReviewService(
         INoteRepository notes,
         IAiService ai,
         IUserContext user,
         TimeProvider? time = null,
-        IUserProfileService? profiles = null)
+        IUserProfileService? profiles = null,
+        IMaterialActivityRecorder? activity = null)
     {
         _notes = notes;
         _ai = ai;
         _user = user;
         _time = time ?? TimeProvider.System;
         _profiles = profiles;
+        _activity = activity;
     }
 
     public async Task<EssayReviewResponseDto?> ReviewAsync(
@@ -89,6 +93,10 @@ public class EssayReviewService : IEssayReviewService
 
         // The text is not changed, so the note keeps its UpdatedAt
         note.EssayReview = EssayRules.ToDocument(review);
+        // Keyed by the check time as stored, so rebuilding the log from notes finds the same event
+        var checkedAt = note.EssayReview.RootElement.GetProperty("checkedAt").GetString()!;
+        _activity?.Record(MaterialActivities.EssayChecked(
+            note, checkedAt, review.CheckedAt, review.Score, review.WordCount, review.Corrections.Count, review.Format));
         await _notes.SaveChangesAsync();
 
         return new EssayReviewResponseDto { Note = NoteMapper.ToDto(note) };
