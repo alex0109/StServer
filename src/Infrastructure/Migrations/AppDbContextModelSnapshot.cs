@@ -405,6 +405,9 @@ namespace StServer.Migrations
                     b.Property<int>("Position")
                         .HasColumnType("integer");
 
+                    b.Property<Guid?>("SourceCorrectionId")
+                        .HasColumnType("uuid");
+
                     b.PrimitiveCollection<List<string>>("Synonyms")
                         .IsRequired()
                         .HasColumnType("text[]");
@@ -427,6 +430,9 @@ namespace StServer.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("SourceCorrectionId")
+                        .HasFilter("\"SourceCorrectionId\" IS NOT NULL");
 
                     b.HasIndex("DictionaryId", "Position");
 
@@ -528,6 +534,360 @@ namespace StServer.Migrations
                         .HasFilter("\"MemberUserId\" IS NOT NULL");
 
                     b.ToTable("DuoMemberships");
+                });
+
+            modelBuilder.Entity("Domain.Entities.Essay", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Format")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Language")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.Property<Guid?>("LegacyNoteId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("LegacyNoteUpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Level")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
+
+                    b.Property<Guid?>("MaterialId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("MaxWords")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MinWords")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("PromptId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Task")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<int>("TaskType")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("TimeLimitMinutes")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LegacyNoteId")
+                        .IsUnique()
+                        .HasFilter("\"LegacyNoteId\" IS NOT NULL");
+
+                    b.HasIndex("MaterialId");
+
+                    b.HasIndex("PromptId");
+
+                    b.HasIndex("UserId", "Language");
+
+                    b.HasIndex("UserId", "UpdatedAt");
+
+                    b.ToTable("Essays");
+                });
+
+            modelBuilder.Entity("Domain.Entities.EssayCorrection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Category")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("EndOffset")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Explanation")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<string>("OriginalText")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ReviewId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RuleCode")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<int>("Severity")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("StartOffset")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SuggestedText")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReviewId", "Position");
+
+                    b.ToTable("EssayCorrections");
+                });
+
+            modelBuilder.Entity("Domain.Entities.EssayDraft", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<JsonDocument>("ChallengeWords")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("EssayId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ExamEndsAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ExamStartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("TextHash")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("VersionNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("WordCount")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EssayId", "VersionNumber")
+                        .IsUnique();
+
+                    b.ToTable("EssayDrafts");
+                });
+
+            modelBuilder.Entity("Domain.Entities.EssayPrompt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Format")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.Property<string>("Level")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)");
+
+                    b.Property<int?>("MaxWords")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MinWords")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SeedKey")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<int>("TaskType")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<int?>("TimeLimitMinutes")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SeedKey")
+                        .IsUnique()
+                        .HasFilter("\"SeedKey\" IS NOT NULL");
+
+                    b.HasIndex("Language", "Level", "TaskType", "IsActive");
+
+                    b.ToTable("EssayPrompts");
+                });
+
+            modelBuilder.Entity("Domain.Entities.EssayReview", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AiUsageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AudioPath")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int?>("AudioStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("AudioUsageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<JsonDocument>("Criteria")
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid>("DraftId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ExamResult")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("FeedbackLanguage")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("Format")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<JsonDocument>("Improvements")
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("InputTokens")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsLegacy")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsOutdated")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsTextTruncated")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Model")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<int>("OutputTokens")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("OverallScore")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PromptVersion")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Provider")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<int?>("RejectReason")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("RubricVersion")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<JsonDocument>("Strengths")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("TaxonomyVersion")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<JsonDocument>("UsedChallengeWords")
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("WrittenOvertime")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.HasIndex(new[] { "DraftId" }, "IX_EssayReviews_OneLivePerDraft")
+                        .IsUnique()
+                        .HasFilter("\"Status\" IN (0, 1)");
+
+                    b.ToTable("EssayReviews");
                 });
 
             modelBuilder.Entity("Domain.Entities.FeedbackSubmission", b =>
@@ -797,6 +1157,10 @@ namespace StServer.Migrations
                         .HasColumnType("uuid")
                         .HasDefaultValueSql("gen_random_uuid()");
 
+                    b.Property<string>("AutoEssayLanguage")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
                     b.Property<JsonDocument>("Content")
                         .HasColumnType("jsonb");
 
@@ -845,6 +1209,10 @@ namespace StServer.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId", "AutoEssayLanguage")
+                        .IsUnique()
+                        .HasFilter("\"AutoEssayLanguage\" IS NOT NULL");
 
                     b.HasIndex("UserId", "ImportedFromLibraryItemId");
 
@@ -1318,6 +1686,9 @@ namespace StServer.Migrations
                     b.Property<int>("QuestionType")
                         .HasColumnType("integer");
 
+                    b.Property<Guid?>("SourceCorrectionId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -1343,6 +1714,9 @@ namespace StServer.Migrations
                     b.HasIndex("MaterialId");
 
                     b.HasIndex("NoteId");
+
+                    b.HasIndex("SourceCorrectionId")
+                        .HasFilter("\"SourceCorrectionId\" IS NOT NULL");
 
                     b.HasIndex("UserId");
 
@@ -1646,12 +2020,15 @@ namespace StServer.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("EssayReviewId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Language")
                         .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)");
 
-                    b.Property<Guid>("PodcastId")
+                    b.Property<Guid?>("PodcastId")
                         .HasColumnType("uuid");
 
                     b.Property<bool>("Succeeded")
@@ -2009,7 +2386,14 @@ namespace StServer.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Domain.Entities.EssayCorrection", "SourceCorrection")
+                        .WithMany()
+                        .HasForeignKey("SourceCorrectionId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Dictionary");
+
+                    b.Navigation("SourceCorrection");
                 });
 
             modelBuilder.Entity("Domain.Entities.DictionaryEntryProgress", b =>
@@ -2021,6 +2405,56 @@ namespace StServer.Migrations
                         .IsRequired();
 
                     b.Navigation("Entry");
+                });
+
+            modelBuilder.Entity("Domain.Entities.Essay", b =>
+                {
+                    b.HasOne("Domain.Entities.Material", "Material")
+                        .WithMany("Essays")
+                        .HasForeignKey("MaterialId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("Domain.Entities.EssayPrompt", "Prompt")
+                        .WithMany()
+                        .HasForeignKey("PromptId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Material");
+
+                    b.Navigation("Prompt");
+                });
+
+            modelBuilder.Entity("Domain.Entities.EssayCorrection", b =>
+                {
+                    b.HasOne("Domain.Entities.EssayReview", "Review")
+                        .WithMany("Corrections")
+                        .HasForeignKey("ReviewId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Review");
+                });
+
+            modelBuilder.Entity("Domain.Entities.EssayDraft", b =>
+                {
+                    b.HasOne("Domain.Entities.Essay", "Essay")
+                        .WithMany("Drafts")
+                        .HasForeignKey("EssayId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Essay");
+                });
+
+            modelBuilder.Entity("Domain.Entities.EssayReview", b =>
+                {
+                    b.HasOne("Domain.Entities.EssayDraft", "Draft")
+                        .WithMany("Reviews")
+                        .HasForeignKey("DraftId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Draft");
                 });
 
             modelBuilder.Entity("Domain.Entities.FlashcardReview", b =>
@@ -2194,11 +2628,18 @@ namespace StServer.Migrations
                         .HasForeignKey("NoteId")
                         .OnDelete(DeleteBehavior.Cascade);
 
+                    b.HasOne("Domain.Entities.EssayCorrection", "SourceCorrection")
+                        .WithMany()
+                        .HasForeignKey("SourceCorrectionId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("DictionaryEntry");
 
                     b.Navigation("Material");
 
                     b.Navigation("Note");
+
+                    b.Navigation("SourceCorrection");
                 });
 
             modelBuilder.Entity("Domain.Entities.QuestionProgress", b =>
@@ -2275,6 +2716,21 @@ namespace StServer.Migrations
                     b.Navigation("Reviews");
                 });
 
+            modelBuilder.Entity("Domain.Entities.Essay", b =>
+                {
+                    b.Navigation("Drafts");
+                });
+
+            modelBuilder.Entity("Domain.Entities.EssayDraft", b =>
+                {
+                    b.Navigation("Reviews");
+                });
+
+            modelBuilder.Entity("Domain.Entities.EssayReview", b =>
+                {
+                    b.Navigation("Corrections");
+                });
+
             modelBuilder.Entity("Domain.Entities.FlashcardSession", b =>
                 {
                     b.Navigation("Reviews");
@@ -2285,6 +2741,8 @@ namespace StServer.Migrations
                     b.Navigation("Assessments");
 
                     b.Navigation("Dictionaries");
+
+                    b.Navigation("Essays");
 
                     b.Navigation("MaterialFiles");
 

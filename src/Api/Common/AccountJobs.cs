@@ -79,3 +79,43 @@ public sealed class NoBillingJobs : IBillingJobs
     {
     }
 }
+
+public sealed class HangfireEssayJobs : IEssayJobs
+{
+    private readonly IBackgroundJobClient _jobs;
+
+    public HangfireEssayJobs(IBackgroundJobClient jobs)
+    {
+        _jobs = jobs;
+    }
+
+    public void Review(Guid reviewId) => _jobs.Enqueue<EssayReviewJob>(x => x.Run(reviewId));
+}
+
+public sealed class HangfireEssayAudioJobs : IEssayAudioJobs
+{
+    private readonly IBackgroundJobClient _jobs;
+
+    public HangfireEssayAudioJobs(IBackgroundJobClient jobs)
+    {
+        _jobs = jobs;
+    }
+
+    public void Record(Guid reviewId) => _jobs.Enqueue<EssayAudioJob>(x => x.Run(reviewId));
+}
+
+// Tests record essays by running the job themselves
+public sealed class NoEssayAudioJobs : IEssayAudioJobs
+{
+    public void Record(Guid reviewId)
+    {
+    }
+}
+
+// Tests run the review job themselves
+public sealed class NoEssayJobs : IEssayJobs
+{
+    public void Review(Guid reviewId)
+    {
+    }
+}

@@ -1,3 +1,4 @@
+using Domain.Utility.Essay;
 using System.Text.Json;
 using Application.Ai;
 using Application.Ai.Prompts;

@@ -115,4 +115,33 @@ public class WordQuizBuilderTests
 
         positions.Count.ShouldBeGreaterThan(1);
     }
+
+    [Fact]
+    public void Reverse_ShowsTheTranslation_AndAsksForTheWord()
+    {
+        var quiz = WordQuizBuilder.BuildReverse(Entry("Hund", "собака"), Candidates, new Random(1));
+
+        quiz.Kind.ShouldBe(WordQuizKind.Term);
+        quiz.Translation.ShouldBe("собака");
+        quiz.Options.Count.ShouldBe(4);
+        quiz.Options.Single(o => o.IsCorrect).Text.ShouldBe("Hund");
+        // Wrong choices are the user's other words, not their translations
+        quiz.Options.Where(o => !o.IsCorrect).Select(o => o.Text).ShouldBeSubsetOf(Candidates.Select(c => c.Term));
+    }
+
+    [Fact]
+    public void Reverse_NeverOffersASynonymAsWrong()
+    {
+        List<WordQuizCandidate> candidates = [new("Köter", "пес"), new("Katze", "кішка"), new("hund", "собака")];
+
+        var quiz = WordQuizBuilder.BuildReverse(Entry("Hund", "собака", "Köter"), candidates, new Random(1));
+
+        quiz.Options.Select(o => o.Text).ShouldBe(["Hund", "Katze"], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void Reverse_WithoutOtherWords_HasNothingToAsk()
+    {
+        WordQuizBuilder.BuildReverse(Entry("Hund", "собака"), [], new Random(1)).Options.ShouldBeEmpty();
+    }
 }

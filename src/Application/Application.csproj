@@ -20,4 +20,9 @@
     <InternalsVisibleTo Include="UnitTests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Library topics for essays shipped with the app; EssayPromptSeeder adds the missing ones on start -->
+    <EmbeddedResource Include="Essays\Seed\essay-prompts.json" LogicalName="Application.Essays.Seed.essay-prompts.json" />
+  </ItemGroup>
+
 </Project>

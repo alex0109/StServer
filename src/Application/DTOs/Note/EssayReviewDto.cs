@@ -1,3 +1,4 @@
+using Domain.Utility.Essay;
 using Application.Essays;
 
 namespace Application.DTOs.Note;

@@ -32,7 +32,8 @@ public static class DependencyInjection
         ReviewOptions? reviewOptions = null,
         ContentLimitsOptions? contentLimitsOptions = null,
         PricingOptions? pricingOptions = null,
-        MaterialHistoryOptions? materialHistoryOptions = null)
+        MaterialHistoryOptions? materialHistoryOptions = null,
+        Application.Essays.EssaysOptions? essaysOptions = null)
     {
         services.AddSingleton(pricingOptions ?? new PricingOptions());
         services.AddScoped<IMaterialService, MaterialService>();
@@ -88,6 +89,18 @@ public static class DependencyInjection
         services.AddScoped<IMaterialHistoryService, MaterialHistoryService>();
         services.AddScoped<IShareCardService, ShareCardService>();
         services.AddScoped<IMaterialRecapService, MaterialRecapService>();
+        services.AddSingleton(essaysOptions ?? new Application.Essays.EssaysOptions());
+        services.AddScoped<IEssayService, EssayService>();
+        services.AddScoped<IEssayPromptService, EssayPromptService>();
+        services.AddScoped<IEssayPromptSeeder, Application.Essays.EssayPromptSeeder>();
+        // Also run by an admin from the API, not only by Hangfire
+        services.AddScoped<Application.Jobs.EssayNoteMigrationJob>();
+        services.AddScoped<IEssaySubmissionService, EssaySubmissionService>();
+        services.AddScoped<IEssayLearningService, EssayLearningService>();
+        services.AddScoped<IEssayAudioService, EssayAudioService>();
+        services.AddScoped<IEssayStatsService, EssayStatsService>();
+        services.AddScoped<Application.Jobs.EssayReviewJob>();
+        services.AddScoped<Application.Jobs.EssayAudioJob>();
         // Every card template in the assembly, like milestone rules: a new kind of card is a new class
         foreach (var template in typeof(IShareCardTemplate).Assembly.GetTypes()
                      .Where(t => t is { IsClass: true, IsAbstract: false } && typeof(IShareCardTemplate).IsAssignableFrom(t)))
@@ -127,6 +140,8 @@ public static class DependencyInjection
         services.AddScoped<ISummaryGenerationService, SummaryGenerationService>();
         services.AddScoped<IMistakeExplanationService, MistakeExplanationService>();
         services.AddScoped<IEssayReviewService, EssayReviewService>();
+        services.AddScoped<IEssayTopicService, EssayTopicService>();
+        services.AddScoped<IEssayReviewer, AiEssayReviewer>();
         services.AddScoped<IWordExplanationService, WordExplanationService>();
         services.AddScoped<IPodcastService, PodcastService>();
         services.AddScoped<IVideoService, VideoService>();

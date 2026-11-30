@@ -185,6 +185,21 @@ public class AccountRepository : IAccountRepository
             .Select(p => p.ReferralCode)
             .FirstOrDefaultAsync();
 
+        var essays = await _db.Essays.AsNoTracking()
+            .Where(e => e.UserId == userId)
+            .OrderBy(e => e.CreatedAt)
+            .Select(e => new ExportEssay(e.Id, e.MaterialId, e.Title, e.Language, e.Level, e.TaskType, e.Format, e.Task,
+                e.Status, e.CreatedAt, e.UpdatedAt,
+                e.Drafts.OrderBy(d => d.VersionNumber).Select(d => new ExportEssayDraft(d.Id, d.VersionNumber, d.Text,
+                    d.WordCount, d.SubmittedAt, d.CreatedAt, d.UpdatedAt,
+                    d.Reviews.OrderBy(r => r.CreatedAt).Select(r => new ExportEssayReview(r.Id, r.Status, r.OverallScore,
+                        r.ExamResult, r.Criteria, r.Strengths, r.Improvements,
+                        r.Corrections.OrderBy(c => c.Position).Select(c => new ExportEssayCorrection(c.OriginalText,
+                            c.SuggestedText, c.Category, c.RuleCode, c.Explanation)).ToList(),
+                        r.CreatedAt)).ToList())).ToList()))
+            .AsSplitQuery()
+            .ToListAsync();
+
         return new AccountExportDto
         {
             ExportedAt = exportedAt,
@@ -212,6 +227,7 @@ public class AccountRepository : IAccountRepository
             MaterialActivity = materialActivity,
             ShareCards = shareCards,
             ReferralCode = referralCode,
+            Essays = essays,
         };
     }
 

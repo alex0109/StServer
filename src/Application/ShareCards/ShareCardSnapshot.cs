@@ -25,6 +25,8 @@ public sealed record ShareCardSnapshot
     public CardMilestone? Milestone { get; init; }
     // Month and year recaps: the period and what it came to
     public CardRecap? Recap { get; init; }
+    // Essay progress: the first and latest score of one essay; no title, no text
+    public CardEssay? Essay { get; init; }
 
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
@@ -57,6 +59,20 @@ public sealed record CardRecap
     public required List<CardMetric> Metrics { get; init; }
     public CardWord? MostReviewedWord { get; init; }
     public CardWord? HardestWord { get; init; }
+}
+
+public sealed record CardEssay
+{
+    // Essay language code ("de") and exam code ("Ielts/B2/Essay"), for "German · IELTS B2"
+    public required string Language { get; init; }
+    public string? Format { get; init; }
+    public required int Drafts { get; init; }
+    public required MetricValue LatestScore { get; init; }
+    public MetricValue? FirstScore { get; init; }
+    // The exam's own scale when there is one: an IELTS band ("6.5") or a level ("B1")
+    public string? LatestResult { get; init; }
+    public string? FirstResult { get; init; }
+    public required DateTime ReviewedAt { get; init; }
 }
 
 // A word named on a recap, with how often it was answered (and missed, for the hardest one)

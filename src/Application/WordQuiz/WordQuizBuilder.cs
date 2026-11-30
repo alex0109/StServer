@@ -34,6 +34,23 @@ public static class WordQuizBuilder
         return Quiz(entry, WordQuizKind.Translation, []);
     }
 
+    // The card showed the translation first: the word is picked among the user's other words.
+    // Its synonyms are right too, so they are never offered as wrong
+    public static WordQuizDto BuildReverse(DictionaryEntry entry, IReadOnlyList<WordQuizCandidate> candidates, Random random)
+    {
+        var answer = entry.Term.Trim();
+        var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { answer };
+        taken.UnionWith(entry.Synonyms.Select(s => s.Trim()).Where(s => s.Length > 0));
+
+        var wrong = candidates
+            .Select(c => c.Term.Trim())
+            .Where(text => text.Length > 0 && taken.Add(text))
+            .Take(Choices - 1)
+            .ToList();
+
+        return Quiz(entry, WordQuizKind.Term, wrong.Count > 0 ? Shuffled(answer, wrong, random) : []);
+    }
+
     // A synonym is told apart from other words of the same language, a translation from other
     // translations. Anything that is also right for this word is never offered as wrong
     private static List<string> WrongChoices(
@@ -78,6 +95,7 @@ public static class WordQuizBuilder
         Kind = kind,
         Term = entry.Term,
         Article = entry.Article,
+        Translation = entry.Translation,
         Options = options,
     };
 }

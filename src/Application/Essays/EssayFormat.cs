@@ -11,6 +11,8 @@ public enum EssayExam
     Ielts,
     // Deutsch-Test für den Beruf B2 (telc): the German B2 exam after the integration course, work e-mails
     Dtb,
+    // Goethe-Zertifikat B1-C1: a forum post or essay and an e-mail or letter
+    Goethe,
 }
 
 public enum EssayKind
@@ -31,6 +33,45 @@ public sealed record EssayFormat(EssayExam Exam, string Level, EssayKind Kind)
         [EssayExam.Dtb] = (["B2"], [EssayKind.Letter]),
         [EssayExam.Norskprove] = (["A1", "A2", "B1", "B2"], [EssayKind.Essay, EssayKind.Letter]),
         [EssayExam.Ielts] = (["B1", "B2"], [EssayKind.Essay, EssayKind.Letter]),
+        [EssayExam.Goethe] = (["B1", "B2", "C1"], [EssayKind.Essay, EssayKind.Letter]),
+    };
+
+    // What the exam expects of one text of this kind, as its public descriptions give it: minutes and a minimum of
+    // words, null where the exam sets none
+    public (int? Minutes, int? MinWords) Facts => (Exam, Kind, Level) switch
+    {
+        (EssayExam.Dtz, _, _) => (30, null),
+        (EssayExam.Dtb, _, _) => (30, null),
+        (EssayExam.Norskprove, EssayKind.Letter, "B1" or "B2") => (null, 80),
+        (EssayExam.Norskprove, EssayKind.Essay, not "A1") => (null, 80),
+        (EssayExam.Norskprove, _, _) => (null, null),
+        (EssayExam.Ielts, EssayKind.Letter, _) => (20, 150),
+        (EssayExam.Ielts, _, _) => (40, 250),
+        (EssayExam.Goethe, EssayKind.Letter, "B1") => (20, 80),
+        (EssayExam.Goethe, EssayKind.Essay, "B1") => (25, 80),
+        (EssayExam.Goethe, EssayKind.Letter, "B2") => (25, 100),
+        (EssayExam.Goethe, EssayKind.Essay, "B2") => (50, 150),
+        (EssayExam.Goethe, EssayKind.Letter, _) => (15, 120),
+        (EssayExam.Goethe, _, _) => (65, 230),
+        _ => (null, null),
+    };
+
+    // The exam's own name, never translated
+    public string ExamName => Exam switch
+    {
+        EssayExam.Dtz => "Deutsch-Test für Zuwanderer (DTZ)",
+        EssayExam.Dtb => "Deutsch-Test für den Beruf B2 (DTB)",
+        EssayExam.Norskprove => "Norskprøve",
+        EssayExam.Goethe => $"Goethe-Zertifikat {Level}",
+        _ => "IELTS General Training",
+    };
+
+    // The language an exam is written in, as an essay language code
+    public string Language => Exam switch
+    {
+        EssayExam.Dtz or EssayExam.Dtb or EssayExam.Goethe => "de",
+        EssayExam.Norskprove => "nb",
+        _ => "en-GB",
     };
 
     public string Code => $"{Exam}/{Level}/{Kind}";

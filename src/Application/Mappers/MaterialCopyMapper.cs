@@ -59,6 +59,10 @@ public static class MaterialCopyMapper
 
             material.Notes.Add(copy);
             noteIds[note.Id] = copy.Id;
+
+            // An essay also moves into the essays section of the copy; the note stays like every moved essay note
+            if (copy.Type == NoteType.essay && Application.Essays.EssayNoteConverter.FromCopiedNote(copy, null, now) is { } essay)
+                material.Essays.Add(essay);
         }
 
         var entryIds = new Dictionary<Guid, Guid>();

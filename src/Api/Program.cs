@@ -132,12 +132,16 @@ if (builder.Environment.IsEnvironment("Testing"))
     builder.Services.AddSingleton<IAccountJobs, NoAccountJobs>();
     builder.Services.AddSingleton<IBillingJobs, NoBillingJobs>();
     builder.Services.AddSingleton<IPodcastJobs, NoPodcastJobs>();
+    builder.Services.AddSingleton<IEssayJobs, NoEssayJobs>();
+    builder.Services.AddSingleton<IEssayAudioJobs, NoEssayAudioJobs>();
 }
 else
 {
     builder.Services.AddScoped<IAccountJobs, HangfireAccountJobs>();
     builder.Services.AddScoped<IBillingJobs, HangfireBillingJobs>();
     builder.Services.AddScoped<IPodcastJobs, HangfirePodcastJobs>();
+    builder.Services.AddScoped<IEssayJobs, HangfireEssayJobs>();
+    builder.Services.AddScoped<IEssayAudioJobs, HangfireEssayAudioJobs>();
 }
 
 builder.Services.AddInfrastructure();
@@ -168,7 +172,10 @@ builder.Services.AddApplication(
         .Get<PricingOptions>(),
     builder.Configuration
         .GetSection(MaterialHistoryOptions.SectionName)
-        .Get<MaterialHistoryOptions>());
+        .Get<MaterialHistoryOptions>(),
+    builder.Configuration
+        .GetSection(Application.Essays.EssaysOptions.SectionName)
+        .Get<Application.Essays.EssaysOptions>());
 
 // Models and endpoints come from configuration, API keys only from environment variables
 builder.Services.AddAiProviders(options =>
@@ -328,6 +335,21 @@ if (!app.Environment.IsEnvironment("Testing"))
     }
 }
 
+// Library topics for essays shipped with the app: the missing ones are added, edited ones are never touched
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    using var seedScope = app.Services.CreateScope();
+    try
+    {
+        await seedScope.ServiceProvider.GetRequiredService<IEssayPromptSeeder>().SeedAsync();
+    }
+    catch (DbUpdateException exception)
+    {
+        // Another instance seeded at the same moment; the unique key kept one copy
+        app.Logger.LogWarning(exception, "Essay topics were seeded by another instance");
+    }
+}
+
 app.UseResponseCompression();
 
 app.UseExceptionHandler();
@@ -402,6 +424,7 @@ app.MapBillingEndpoints();
 app.MapCreditEndpoints();
 app.MapMaterialHistoryEndpoints();
 app.MapShareCardEndpoints();
+app.MapEssayEndpoints();
 
 if (!app.Environment.IsEnvironment("Testing"))
 {
@@ -453,6 +476,19 @@ if (!app.Environment.IsEnvironment("Testing"))
             "material-daily-stats-nightly",
             x => x.RunNightly(),
             Cron.Daily(3, 45));
+
+        // Essay notes move into the essays section: on start, and nightly for notes written while it is off
+        recurringJobManager.AddOrUpdate<EssayNoteMigrationJob>(
+            "essay-notes-migration",
+            x => x.Run(),
+            Cron.Daily(4, 15));
+        recurringJobManager.Trigger("essay-notes-migration");
+
+        // Reviews a lost process left pending become failed, so their drafts can be sent again
+        recurringJobManager.AddOrUpdate<EssayReviewJob>(
+            "essay-reviews-sweep",
+            x => x.Sweep(),
+            "*/10 * * * *");
 
         recurringJobManager.AddOrUpdate<AiMarginWatchJob>(
             "ai-margin-watch",

@@ -52,6 +52,11 @@ public class AppDbContext : DbContext
     public DbSet<MaterialDailyStat> MaterialDailyStats => Set<MaterialDailyStat>();
     public DbSet<MaterialMilestone> MaterialMilestones => Set<MaterialMilestone>();
     public DbSet<ShareCard> ShareCards => Set<ShareCard>();
+    public DbSet<Essay> Essays => Set<Essay>();
+    public DbSet<EssayDraft> EssayDrafts => Set<EssayDraft>();
+    public DbSet<EssayReview> EssayReviews => Set<EssayReview>();
+    public DbSet<EssayCorrection> EssayCorrections => Set<EssayCorrection>();
+    public DbSet<EssayPrompt> EssayPrompts => Set<EssayPrompt>();
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -650,6 +655,119 @@ public class AppDbContext : DbContext
 
             // The author's list of cards
             entity.HasIndex(x => new { x.UserId, x.CreatedAt });
+        });
+
+        modelBuilder.Entity<Essay>(entity =>
+        {
+            entity.Property(x => x.Id).ValueGeneratedNever();
+
+            // An essay of a material goes with it, like everything else of the material
+            entity.HasOne(x => x.Material)
+                .WithMany(m => m.Essays)
+                .HasForeignKey(x => x.MaterialId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // A removed library topic leaves the essays written on it; they keep a copy of its text
+            entity.HasOne(x => x.Prompt)
+                .WithMany()
+                .HasForeignKey(x => x.PromptId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            // The list of essays, newest first, and its language filter
+            entity.HasIndex(x => new { x.UserId, x.UpdatedAt });
+            entity.HasIndex(x => new { x.UserId, x.Language });
+            entity.HasIndex(x => x.MaterialId);
+
+            // One essay per essay note: the move from notes can run any number of times
+            entity.HasIndex(x => x.LegacyNoteId)
+                .IsUnique()
+                .HasFilter("\"LegacyNoteId\" IS NOT NULL");
+        });
+
+        modelBuilder.Entity<EssayDraft>(entity =>
+        {
+            entity.Property(x => x.Id).ValueGeneratedNever();
+
+            entity.HasOne(x => x.Essay)
+                .WithMany(e => e.Drafts)
+                .HasForeignKey(x => x.EssayId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasIndex(x => new { x.EssayId, x.VersionNumber }).IsUnique();
+            entity.Property(x => x.ChallengeWords).HasColumnType("jsonb");
+        });
+
+        modelBuilder.Entity<EssayReview>(entity =>
+        {
+            entity.Property(x => x.Id).ValueGeneratedNever();
+            entity.Property(x => x.Criteria).HasColumnType("jsonb");
+            entity.Property(x => x.Strengths).HasColumnType("jsonb");
+            entity.Property(x => x.Improvements).HasColumnType("jsonb");
+            entity.Property(x => x.UsedChallengeWords).HasColumnType("jsonb");
+
+            entity.HasOne(x => x.Draft)
+                .WithMany(d => d.Reviews)
+                .HasForeignKey(x => x.DraftId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // At most one live review per draft: a double click can't start two
+            entity.HasIndex(x => x.DraftId, "IX_EssayReviews_OneLivePerDraft")
+                .IsUnique()
+                .HasFilter("\"Status\" IN (0, 1)");
+
+            // Statistics and recurring mistakes of a user
+            entity.HasIndex(x => new { x.UserId, x.CreatedAt });
+        });
+
+        modelBuilder.Entity<EssayCorrection>(entity =>
+        {
+            entity.Property(x => x.Id).ValueGeneratedNever();
+
+            entity.HasOne(x => x.Review)
+                .WithMany(r => r.Corrections)
+                .HasForeignKey(x => x.ReviewId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasIndex(x => new { x.ReviewId, x.Position });
+        });
+
+        // Words and cards made from essay corrections keep a link to it; they stay when the essay is deleted
+        modelBuilder.Entity<Question>()
+            .HasOne(x => x.SourceCorrection)
+            .WithMany()
+            .HasForeignKey(x => x.SourceCorrectionId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<Question>()
+            .HasIndex(x => x.SourceCorrectionId)
+            .HasFilter("\"SourceCorrectionId\" IS NOT NULL");
+
+        modelBuilder.Entity<DictionaryEntry>()
+            .HasOne(x => x.SourceCorrection)
+            .WithMany()
+            .HasForeignKey(x => x.SourceCorrectionId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<DictionaryEntry>()
+            .HasIndex(x => x.SourceCorrectionId)
+            .HasFilter("\"SourceCorrectionId\" IS NOT NULL");
+
+        // One "From my essays" material per user and essay language
+        modelBuilder.Entity<Material>()
+            .HasIndex(x => new { x.UserId, x.AutoEssayLanguage })
+            .IsUnique()
+            .HasFilter("\"AutoEssayLanguage\" IS NOT NULL");
+
+        modelBuilder.Entity<EssayPrompt>(entity =>
+        {
+            entity.Property(x => x.Id).ValueGeneratedNever();
+
+            entity.HasIndex(x => x.SeedKey)
+                .IsUnique()
+                .HasFilter("\"SeedKey\" IS NOT NULL");
+
+            // The topic picker filters by these
+            entity.HasIndex(x => new { x.Language, x.Level, x.TaskType, x.IsActive });
         });
 
         // Codes of "join" links are unique; most users have none, so only the ones set are indexed

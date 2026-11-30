@@ -12,5 +12,5 @@ public enum AiBucket
 public static class AiBuckets
 {
     public static AiBucket Of(AiFeature feature) =>
-        feature is AiFeature.PodcastGeneration or AiFeature.VideoTranscript ? AiBucket.Media : AiBucket.Study;
+        feature is AiFeature.PodcastGeneration or AiFeature.VideoTranscript or AiFeature.EssayReadAloud ? AiBucket.Media : AiBucket.Study;
 }

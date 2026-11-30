@@ -158,7 +158,14 @@ public class MaterialRepository : IMaterialRepository
                 """)
             .SingleAsync();
 
-        return materials + notes;
+        var essays = await _db.Database
+            .SqlQuery<long>($"""
+                SELECT COALESCE(SUM(pg_column_size(d."Text")), 0)::bigint AS "Value"
+                FROM "EssayDrafts" d JOIN "Essays" e ON e."Id" = d."EssayId" WHERE e."UserId" = {userId}
+                """)
+            .SingleAsync();
+
+        return materials + notes + essays;
     }
 
     public Task SaveChangesAsync()

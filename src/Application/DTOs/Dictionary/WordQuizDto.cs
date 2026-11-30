@@ -9,6 +9,8 @@ public class WordQuizDto
     public WordQuizKind Kind { get; init; }
     public required string Term { get; init; }
     public string? Article { get; init; }
+    // What a Term quiz shows: the word's translation
+    public required string Translation { get; init; }
     // In the order to show; empty when the user has no other words to mix in
     public List<WordQuizOptionDto> Options { get; init; } = [];
 }

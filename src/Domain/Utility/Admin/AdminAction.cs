@@ -19,4 +19,11 @@ public enum AdminAction
     // Promo codes made in the billing provider, and switched off there
     CreatePromoCodes = 9,
     DeactivatePromoCodes = 10,
+
+    // Library topics for essays
+    CreateEssayPrompt = 11,
+    UpdateEssayPrompt = 12,
+    DeleteEssayPrompt = 13,
+    // The move of essay notes to essays, started by hand
+    MigrateEssayNotes = 14,
 }

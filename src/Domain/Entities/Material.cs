@@ -15,6 +15,8 @@ public class Material
     public ICollection<MaterialFile> MaterialFiles { get; set; } = new List<MaterialFile>();
     public ICollection<MaterialTag> MaterialTags { get; set; } = new List<MaterialTag>();
     public ICollection<MaterialShare> Shares { get; set; } = new List<MaterialShare>();
+    // Essays written for this material; they go with it
+    public ICollection<Essay> Essays { get; set; } = new List<Essay>();
     [MaxLength(70)]
     public required string Title { get; set; }
     public required MaterialType Type { get; set; }
@@ -33,6 +35,10 @@ public class Material
     public DateTime? ImportedAt { get; set; }
     // Optional date the user wants to be ready by, in their own calendar
     public DateOnly? Deadline { get; set; }
+    // Set on the "From my essays" material of one essay language, made when a correction is first turned into a word
+    // or a card for an essay without a material. One per user and language
+    [MaxLength(8)]
+    public string? AutoEssayLanguage { get; set; }
     
     public void AddTag(Guid tagId)
     {

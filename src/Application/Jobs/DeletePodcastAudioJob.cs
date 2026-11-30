@@ -3,7 +3,7 @@ using Application.Podcasts;
 
 namespace Application.Jobs;
 
-// After an account is deleted: every recorded podcast of it leaves the file storage too
+// After an account is deleted: every recorded podcast and essay reading of it leaves the file storage too
 public class DeletePodcastAudioJob
 {
     private readonly IAudioStorage _storage;
@@ -17,5 +17,7 @@ public class DeletePodcastAudioJob
     {
         if (!_storage.IsConfigured) return;
         await _storage.DeletePrefixAsync(PodcastRules.UserPrefix(userId));
+        // Read-aloud recordings of essays go the same way
+        await _storage.DeletePrefixAsync(Application.Essays.EssayAudio.UserPrefix(userId));
     }
 }

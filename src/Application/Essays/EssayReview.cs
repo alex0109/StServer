@@ -1,3 +1,5 @@
+using Domain.Utility.Essay;
+
 namespace Application.Essays;
 
 // The four things an essay is scored on, each from 0 to 100
@@ -11,15 +13,6 @@ public enum EssayCriterion
     Vocabulary,
     // Range and accuracy of grammar, punctuation
     Grammar,
-}
-
-public enum EssayCorrectionCategory
-{
-    Grammar,
-    Vocabulary,
-    Spelling,
-    Punctuation,
-    Style,
 }
 
 // Band is set by IELTS checks only: the 0-9 band the score was taken from

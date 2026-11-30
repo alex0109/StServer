@@ -1,3 +1,4 @@
+using Domain.Utility.Essay;
 using System.Text.Json.Nodes;
 using Application.Essays;
 using Application.Exceptions;
@@ -12,7 +13,9 @@ public record EssayReviewDraft(
     IReadOnlyList<string> Improvements,
     IReadOnlyList<EssayCorrection> Corrections,
     // Exam checks only: the result on the exam's own scale, like "6.5" or "B1"
-    string? ExamResult = null);
+    string? ExamResult = null,
+    // The essays section's red pen: language check and marks instead of Corrections
+    RedPenResult? RedPen = null);
 
 public class EssayReviewPrompt : IAiPrompt<EssayReviewDraft>
 {
@@ -35,11 +38,14 @@ public class EssayReviewPrompt : IAiPrompt<EssayReviewDraft>
     private readonly string _essay;
     private readonly string? _task;
     private readonly string? _language;
+    private readonly EssayRedPenOptions? _redPen;
     private readonly string _tag = AiContentSanitizer.NewContentTag();
 
-    // language is a name from ProfileLanguages, never user text; null writes feedback in the essay's language
-    public EssayReviewPrompt(string essay, string? task, string? language = null)
+    // language is a name from ProfileLanguages, never user text; null writes feedback in the essay's language.
+    // redPen: the essays section's marks (with context and rule codes) and language check instead of the old list
+    public EssayReviewPrompt(string essay, string? task, string? language = null, EssayRedPenOptions? redPen = null)
     {
+        _redPen = redPen;
         _essay = AiContentSanitizer.Clean(essay, EssayRules.MaxEssayLength, out var isTruncated);
         _task = string.IsNullOrWhiteSpace(task) ? null : AiContentSanitizer.Clean(task, EssayRules.MaxTaskLength);
         _language = language;
@@ -47,6 +53,8 @@ public class EssayReviewPrompt : IAiPrompt<EssayReviewDraft>
     }
 
     public bool IsTextTruncated { get; }
+
+    public const string RubricVersion = "general-1";
 
     public AiFeature Feature => AiFeature.EssayReview;
 
@@ -119,11 +127,13 @@ public class EssayReviewPrompt : IAiPrompt<EssayReviewDraft>
             - For each criterion a "comment" of 1-3 sentences on why it got its score, at most {MaxComment} characters.
             - "strengths": 2-4 short points the writer does well.
             - "improvements": 2-5 concrete, actionable points that would raise the scores the most, most important first.
+            {(_redPen is null ? $"""
             - "corrections": up to {MaxCorrections} of the most important specific mistakes, in the order they appear.
               "original" is the fragment copied exactly from the essay, as short as possible while still clear,
               "correction" is the corrected fragment, "explanation" says why in one sentence,
               "category" is one of: {string.Join(", ", CategoryNames)}. Leave out fragments that are already correct.
             - {language} "original" and "correction" always stay in the language of the essay.
+            """ : EssayRedPen.Instructions(_redPen, $"{language} \"original\", \"correction\" and the context always stay in the language of the essay.", "essay", _tag))}
 
             The essay is inside the {(_task is null ? "" : "second pair of ")}data tags:
             {AiContentSanitizer.Wrap(_tag, _essay)}
@@ -140,7 +150,15 @@ public class EssayReviewPrompt : IAiPrompt<EssayReviewDraft>
         properties.AddRange(CriterionNames.Select(x => (x.Name, criterion.DeepClone())));
         properties.Add(("strengths", AiJson.Array(AiJson.String())));
         properties.Add(("improvements", AiJson.Array(AiJson.String())));
-        properties.Add(("corrections", AiJson.Array(correction)));
+        if (_redPen is null)
+        {
+            properties.Add(("corrections", AiJson.Array(correction)));
+        }
+        else
+        {
+            properties.AddRange(EssayRedPen.CheckProperties(_redPen));
+            properties.Add(("corrections", AiJson.Array(EssayRedPen.CorrectionSchema(_redPen))));
+        }
         var schema = AiJson.Object(properties.ToArray());
 
         return new AiRequest
@@ -165,11 +183,17 @@ public class EssayReviewPrompt : IAiPrompt<EssayReviewDraft>
                 (EssayCriterion.Vocabulary, answer.Vocabulary),
                 (EssayCriterion.Grammar, answer.Grammar),
             }
-            .Select(x => x.Item2?.Score is { } score
+            .Select(x => _redPen is not null
+                ? new EssayCriterionScore(x.Item1, EssayRedPen.Score(x.Item2?.Score, x.Item1.ToString()), AiJson.Limit(x.Item2?.Comment, MaxComment))
+                : x.Item2?.Score is { } score
                 // A score without its criterion can't be shown honestly, so the whole answer is unusable
                 ? new EssayCriterionScore(x.Item1, Math.Clamp(score, 0, 100), AiJson.Limit(x.Item2.Comment, MaxComment))
                 : throw new AiOutputException($"AI gave no score for {x.Item1}"))
             .ToList();
+
+        if (_redPen is not null)
+            return new EssayReviewDraft(criteria, Points(answer.Strengths, 6), Points(answer.Improvements, 6), [],
+                RedPen: EssayRedPen.Parse(_redPen, AiJson.Read<EssayRedPen.Answer>(json)));
 
         return new EssayReviewDraft(
             criteria,

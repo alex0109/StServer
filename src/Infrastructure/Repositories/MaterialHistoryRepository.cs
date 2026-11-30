@@ -149,6 +149,33 @@ public class MaterialHistoryRepository : IMaterialHistoryRepository
             .OrderBy(x => x.CreatedAt)
             .ToListAsync();
 
+    public async Task<List<ReviewedEssayRow>> GetReviewedEssaysAsync(Guid materialId)
+    {
+        var rows = await _db.Essays.AsNoTracking()
+            .Where(e => e.MaterialId == materialId)
+            .Select(e => new
+            {
+                e.Id,
+                e.LegacyNoteId,
+                e.Title,
+                e.CreatedAt,
+                Text = e.Drafts.OrderByDescending(d => d.VersionNumber).Select(d => d.Text).First(),
+                Review = e.Drafts.SelectMany(d => d.Reviews)
+                    .Where(r => r.Status == Domain.Utility.Essay.EssayReviewStatus.Completed && r.OverallScore != null)
+                    .OrderByDescending(r => r.CompletedAt)
+                    .Select(r => new { r.CompletedAt, r.CreatedAt, r.OverallScore, Errors = r.Corrections.Count, r.Format, r.ExamResult })
+                    .FirstOrDefault(),
+            })
+            .Where(x => x.Review != null)
+            .OrderBy(x => x.CreatedAt)
+            .ToListAsync();
+
+        return rows.Select(x => new ReviewedEssayRow(x.Id, x.LegacyNoteId, x.Title, x.CreatedAt,
+                x.Review!.CompletedAt ?? x.Review.CreatedAt, x.Review.OverallScore!.Value, x.Review.Errors, x.Review.Format,
+                x.Review.ExamResult, x.Text))
+            .ToList();
+    }
+
     public sealed class TouchedRow
     {
         public Guid UserId { get; set; }

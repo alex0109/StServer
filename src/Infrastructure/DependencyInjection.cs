@@ -52,6 +52,8 @@ public static class DependencyInjection
         services.AddScoped<IMaterialHistoryRepository, MaterialHistoryRepository>();
         services.AddScoped<IMilestoneRepository, MilestoneRepository>();
         services.AddScoped<IShareCardRepository, ShareCardRepository>();
+        services.AddScoped<IEssayRepository, EssayRepository>();
+        services.AddScoped<IEssayPromptRepository, EssayPromptRepository>();
         // Scoped like the DbContext: recorded events go out with the service's own save
         services.AddScoped<IMaterialActivityRecorder, MaterialActivityRecorder>();
 

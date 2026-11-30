@@ -16,6 +16,12 @@ public interface IAiService
     // answer; the rest goes back
     Task<AiResult<T>> RunAsync<T>(IAiPrompt<T> prompt, AiUnits<T> units, Func<T, bool> isUsable, string emptyMessage, CancellationToken cancellationToken = default);
 
+    // Reserves units of the current user now; RunReservedAsync spends them later, also from a background job.
+    // A reservation nobody settles is released after AiUsageService.PendingTimeout
+    Task<AiReservation> ReserveAsync(Domain.Utility.Ai.AiFeature feature, int units = 1, bool allowCredits = true);
+
+    Task<AiResult<T>> RunReservedAsync<T>(IAiPrompt<T> prompt, AiReservation reservation, AiUnits<T> units, Func<T, bool> isUsable, string emptyMessage, CancellationToken cancellationToken = default);
+
     // For optional AI steps: null when the quota is used up or no provider answers
     Task<AiResult<T>?> TryRunAsync<T>(IAiPrompt<T> prompt, CancellationToken cancellationToken = default);
 }

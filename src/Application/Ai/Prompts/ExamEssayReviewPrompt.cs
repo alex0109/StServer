@@ -23,10 +23,15 @@ public class ExamEssayReviewPrompt : IAiPrompt<EssayReviewDraft>
     private readonly string? _task;
     private readonly string? _language;
     private readonly EssayFormat _format;
+    private readonly EssayRedPenOptions? _redPen;
     private readonly string _tag = AiContentSanitizer.NewContentTag();
 
-    public ExamEssayReviewPrompt(string essay, string? task, EssayFormat format, string? language = null)
+    // The rubric of each exam, stored with every review so old results can be told from new ones
+    public static string RubricVersion(EssayFormat format) => $"{format.Exam.ToString().ToLowerInvariant()}-1";
+
+    public ExamEssayReviewPrompt(string essay, string? task, EssayFormat format, string? language = null, EssayRedPenOptions? redPen = null)
     {
+        _redPen = redPen;
         _essay = AiContentSanitizer.Clean(essay, EssayRules.MaxEssayLength, out var isTruncated);
         _task = string.IsNullOrWhiteSpace(task) ? null : AiContentSanitizer.Clean(task, EssayRules.MaxTaskLength);
         _format = format;
@@ -50,6 +55,13 @@ public class ExamEssayReviewPrompt : IAiPrompt<EssayReviewDraft>
             "A1" => ["below_A1", "A1", "A2"],
             "A2" => ["below_A2", "A2", "B1"],
             _ => ["below_B1", "B1", "B2"],
+        },
+        // The Goethe-Zertifikat is passed or failed at its level; a text clearly above it is reported too
+        EssayExam.Goethe => format.Level switch
+        {
+            "B1" => ["below_B1", "B1", "B2"],
+            "B2" => ["below_B2", "B2", "C1"],
+            _ => ["below_C1", "C1", "C2"],
         },
         _ => [],
     };
@@ -98,11 +110,13 @@ public class ExamEssayReviewPrompt : IAiPrompt<EssayReviewDraft>
             - For each criterion a "comment" of 1-3 sentences on why it got its result, at most {EssayReviewPrompt.MaxComment} characters.
             - "strengths": 2-4 short points the candidate does well.
             - "improvements": 2-5 concrete, actionable points that would raise the result in this exam the most, most important first.
+            {(_redPen is null ? $"""
             - "corrections": up to {EssayReviewPrompt.MaxCorrections} of the most important specific mistakes, in the order they appear.
               "original" is the fragment copied exactly from the text, as short as possible while still clear,
               "correction" is the corrected fragment, "explanation" says why in one sentence,
               "category" is one of: {string.Join(", ", EssayReviewPrompt.CategoryNames)}. Leave out fragments that are already correct.
             - {language} "original" and "correction" always stay in the language of the text.
+            """ : EssayRedPen.Instructions(_redPen, $"{language} \"original\", \"correction\" and the context always stay in the language of the text.", "text", _tag))}
 
             The candidate's text is inside the {(_task is null ? "" : "second pair of ")}data tags:
             {AiContentSanitizer.Wrap(_tag, _essay)}
@@ -122,7 +136,15 @@ public class ExamEssayReviewPrompt : IAiPrompt<EssayReviewDraft>
         if (!IsIelts) properties.Add(("result", AiJson.Enum(Results(_format).ToArray())));
         properties.Add(("strengths", AiJson.Array(AiJson.String())));
         properties.Add(("improvements", AiJson.Array(AiJson.String())));
-        properties.Add(("corrections", AiJson.Array(correction)));
+        if (_redPen is null)
+        {
+            properties.Add(("corrections", AiJson.Array(correction)));
+        }
+        else
+        {
+            properties.AddRange(EssayRedPen.CheckProperties(_redPen));
+            properties.Add(("corrections", AiJson.Array(EssayRedPen.CorrectionSchema(_redPen))));
+        }
 
         return new AiRequest
         {
@@ -158,6 +180,11 @@ public class ExamEssayReviewPrompt : IAiPrompt<EssayReviewDraft>
                 ?? throw new AiOutputException("AI gave no exam result");
         }
 
+        if (_redPen is not null)
+            return new EssayReviewDraft(criteria, EssayReviewPrompt.Points(answer.Strengths, 6),
+                EssayReviewPrompt.Points(answer.Improvements, 6), [], result,
+                EssayRedPen.Parse(_redPen, AiJson.Read<EssayRedPen.Answer>(json)));
+
         return new EssayReviewDraft(
             criteria,
             EssayReviewPrompt.Points(answer.Strengths, 6),
@@ -169,6 +196,17 @@ public class ExamEssayReviewPrompt : IAiPrompt<EssayReviewDraft>
     private EssayCriterionScore ToScore(EssayCriterion criterion, AnswerCriterion? given)
     {
         var comment = AiJson.Limit(given?.Comment, EssayReviewPrompt.MaxComment);
+
+        if (_redPen is not null)
+        {
+            if (IsIelts)
+            {
+                var strict = EssayRedPen.Band(given?.Band, criterion.ToString());
+                return new EssayCriterionScore(criterion, BandToScore(strict), comment, strict);
+            }
+
+            return new EssayCriterionScore(criterion, EssayRedPen.Score(given?.Score, criterion.ToString()), comment);
+        }
 
         if (IsIelts)
         {
@@ -186,6 +224,7 @@ public class ExamEssayReviewPrompt : IAiPrompt<EssayReviewDraft>
         EssayExam.Dtz => "Deutsch-Test für Zuwanderer (DTZ)",
         EssayExam.Dtb => "Deutsch-Test für den Beruf B2 (DTB)",
         EssayExam.Norskprove => "Norskprøve (Norwegian language test A1-B2)",
+        EssayExam.Goethe => $"Goethe-Zertifikat {_format.Level}",
         _ => "IELTS General Training",
     };
 
@@ -217,6 +256,25 @@ public class ExamEssayReviewPrompt : IAiPrompt<EssayReviewDraft>
             a fitting salutation and closing ("Sehr geehrte Frau ...", "Liebe Kolleginnen und Kollegen", "Mit
             freundlichen Grüßen", "Viele Grüße"), a polite and professional register kept throughout, every point
             answered with reasons or details, clear requests or proposals, and a text that a colleague could act on.
+            """,
+        (EssayExam.Goethe, EssayKind.Letter) => $"""
+            Assess the German e-mail or letter below exactly as a rater of the writing module ("Modul Schreiben") of
+            the Goethe-Zertifikat {_format.Level} would.
+
+            {GoetheLetterTask()}
+            The task names the reader and the points to cover; all of them must be covered. Expected: a salutation and
+            closing that fit the reader, a register kept throughout ("du" for friends, "Sie" and polite, indirect
+            wording for a teacher, an office or a company), every point answered, and a text the reader could act on.
+            Length near the expected number of words is part of the task; length itself earns nothing.
+            """,
+        (EssayExam.Goethe, _) => $"""
+            Assess the German text below exactly as a rater of the writing module ("Modul Schreiben") of the
+            Goethe-Zertifikat {_format.Level} would.
+
+            {GoetheEssayTask()}
+            Expected: a clear position on the question, every point of the task covered, reasons and examples, a
+            logical structure with an introduction and a conclusion, and connectors that link the ideas. Length near
+            the expected number of words is part of the task; length itself earns nothing.
             """,
         (EssayExam.Norskprove, EssayKind.Letter) => $"""
             Assess the Norwegian message or e-mail below exactly as a rater of the writing test of Norskprøven
@@ -262,6 +320,20 @@ public class ExamEssayReviewPrompt : IAiPrompt<EssayReviewDraft>
             examples. An essay under 250 words is penalised under Task Response; memorised or copied wording from the
             task does not count.
             """,
+    };
+
+    private string GoetheLetterTask() => _format.Level switch
+    {
+        "B1" => "At B1 the candidate writes e-mails of about 80 words to a friend or acquaintance, and of about 40 words to a teacher, an office or a company (an apology, a request, a cancellation), in about 20 minutes.",
+        "B2" => "At B2 the candidate writes a semi-formal or formal message of about 100 words, for example to a supervisor, a colleague or a company, in about 25 minutes.",
+        _ => "At C1 the candidate writes a formal letter or e-mail of about 120 words, for example a complaint, an enquiry or a request for information, in about 15 minutes.",
+    };
+
+    private string GoetheEssayTask() => _format.Level switch
+    {
+        "B1" => "At B1 the candidate writes a contribution to an online discussion of about 80 words: their opinion on a question with reasons, in about 25 minutes.",
+        "B2" => "At B2 the candidate writes a forum post of about 150 words on a question of society, work or everyday life, giving their opinion with reasons and examples and covering the points of the task, in about 50 minutes.",
+        _ => "At C1 the candidate writes a structured text of about 230 words on a question of society, science or work: weighing arguments, describing the situation in their country, giving a reasoned opinion, in about 65 minutes.",
     };
 
     private string TestVersion() => _format.Level switch
@@ -314,6 +386,25 @@ public class ExamEssayReviewPrompt : IAiPrompt<EssayReviewDraft>
             - 25-44: below B1 in parts: points missing or hard to understand.
             - 0-24: barely attempted.
             """,
+        EssayExam.Goethe => $"""
+            Score four criteria, each from 0 to 100, as the Goethe raters look at a text:
+            - "taskResponse": fulfilment of the task ("Erfüllung"). Every point of the task covered, relevant and in
+              enough detail, the purpose clear, the length close to what the task expects.
+            - "coherence": coherence ("Kohärenz"). A logical structure, sentences and paragraphs linked with varied
+              connectors and references, a salutation and closing or an introduction and a conclusion as the kind of
+              text needs, a register that fits the reader and is kept.
+            - "vocabulary": range and precision of vocabulary for the topic, fitting phrases, correct word formation and
+              spelling.
+            - "grammar": structures and correctness. Verb position in main and subordinate clauses, cases, tenses,
+              Konjunktiv and passive where the level needs them, and how much the errors get in the way.
+
+            Use the same scale for every criterion:
+            - 85-100: clearly above {_format.Level} for this criterion.
+            - 65-84: {_format.Level} reached, with errors that do not get in the way.
+            - 45-64: close to {_format.Level}, but with gaps or errors that a rater would mark down.
+            - 25-44: below {_format.Level}.
+            - 0-24: barely attempted.
+            """,
         EssayExam.Dtz => $"""
             Score four criteria, each from 0 to 100, as the DTZ raters look at a letter:
             - "taskResponse": the content. Every guiding point covered with something relevant to say, the purpose of the
@@ -363,6 +454,14 @@ public class ExamEssayReviewPrompt : IAiPrompt<EssayReviewDraft>
             - "B1": the main points covered in an understandable e-mail on a simpler level: limited range,
               a register that sometimes slips, more frequent errors.
             - "below_B1": points missing, or the text too fragmentary or full of errors to act on.
+            """,
+        EssayExam.Goethe => $"""
+            "result": the level the text as a whole shows ({string.Join(", ", Results(_format))}):
+            - "{_format.Level}": the task is fulfilled at {_format.Level}: every point covered, a connected text in a fitting
+              register, vocabulary and grammar of this level with errors that do not get in the way.
+            - "{Results(_format)[2]}": the text clearly shows the next level: more precise, varied and complex language
+              with very few errors.
+            - "{Results(_format)[0]}": points missing, or language too limited or too full of errors for {_format.Level}.
             """,
         EssayExam.Dtz => """
             "result": the level the letter as a whole shows, as the DTZ reports it for writing:
