@@ -41,6 +41,11 @@ public class GlobalExceptionHandler : IExceptionHandler
             problemDetails.Extensions["existingEntryId"] = duplicate.ExistingEntryId;
         }
 
+        if (exception is ExamTimeUpException)
+        {
+            problemDetails.Extensions["code"] = ExamTimeUpException.Code;
+        }
+
         // What would let the request run: the client opens the matching upgrade or credits offer
         if (exception is AiUsageDeniedException denied)
         {

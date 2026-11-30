@@ -66,6 +66,22 @@ public class WordQuizEndpointsTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task ReverseQuiz_ShowsTheTranslation_AndOffersTheWordAmongTheUsersOtherWords()
+    {
+        var userId = Guid.NewGuid();
+        var client = _factory.CreateAuthenticatedClient(userId);
+        var ids = await SeedWordsAsync(userId, ("Hund", "собака"), ("Katze", "кішка"), ("Haus", "будинок"));
+
+        var quiz = await client.GetFromJsonAsync<WordQuizDto>($"/api/dictionaries/entries/{ids[0]}/quiz?reverse=true", JsonOptions, Ct);
+
+        quiz.ShouldNotBeNull();
+        quiz.Kind.ShouldBe(WordQuizKind.Term);
+        quiz.Translation.ShouldBe("собака");
+        quiz.Options.Select(o => o.Text).ShouldBe(["Hund", "Katze", "Haus"], ignoreOrder: true);
+        quiz.Options.Single(o => o.IsCorrect).Text.ShouldBe("Hund");
+    }
+
+    [Fact]
     public async Task Quiz_OffersTheTranslationAmongTheUsersOtherWords()
     {
         var userId = Guid.NewGuid();

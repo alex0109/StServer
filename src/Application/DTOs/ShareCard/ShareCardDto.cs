@@ -15,6 +15,8 @@ public class ShareCardCreateDto
     public Guid? MilestoneId { get; set; }
     // The month ("2026-11") or year ("2026") of a recap
     public string? Period { get; set; }
+    // The essay of an essay progress card
+    public Guid? EssayId { get; set; }
 }
 
 // The author's view of their card

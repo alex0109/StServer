@@ -24,6 +24,9 @@ public static class AccountDataPolicy
 
     public static string FeedbackSenderKey(Guid userId) => $"user:{userId}";
 
+    // Content of the app itself, written by admins, with nothing of any user in it: no rule, nothing to delete
+    public static readonly IReadOnlySet<Type> SharedTables = new HashSet<Type> { typeof(EssayPrompt) };
+
     // Children first: the cascades from materials then have little left to find
     public static readonly IReadOnlyList<AccountDataRule> Rules =
     [
@@ -33,6 +36,9 @@ public static class AccountDataPolicy
         DeleteByUser<MaterialMilestone>(),
         // Public links of the user stop working with the account
         DeleteByUser<ShareCard>(),
+        // Essays with their drafts, reviews and corrections; those of a material would also go with it
+        DeleteByUser<EssayReview>(),
+        DeleteByUser<Essay>(),
         DeleteByUser<QuestionReview>(),
         DeleteByUser<QuestionProgress>(),
         DeleteByUser<QuestionReviewSession>(),

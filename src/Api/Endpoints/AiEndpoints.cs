@@ -1,4 +1,5 @@
 using Application.DTOs.Ai;
+using Application.DTOs.Essay;
 using Application.DTOs.Podcast;
 using Application.Interfaces;
 
@@ -29,6 +30,18 @@ public static class AiEndpoints
         aiGroup.MapPost("/materials/{materialId:guid}/podcast", GeneratePodcast);
         aiGroup.MapPost("/materials/{materialId:guid}/podcast/retry", RetryPodcast);
         aiGroup.MapPost("/materials/{materialId:guid}/video", ProcessVideo);
+        // A new essay topic; not stored, it becomes the task of the essay made from it
+        aiGroup.MapPost("/essay-topics", GenerateEssayTopic);
+
+        static async Task<IResult> GenerateEssayTopic(
+            EssayTopicGenerateDto dto,
+            IEssayTopicService service,
+            IEssayService essays,
+            CancellationToken cancellationToken)
+        {
+            if (!essays.IsOn) return TypedResults.NotFound();
+            return TypedResults.Ok(await service.GenerateAsync(dto, cancellationToken));
+        }
 
         static async Task<IResult> TranslateWord(WordTranslateDto dto, IWordTranslationService service, CancellationToken cancellationToken) =>
             TypedResults.Ok(await service.TranslateAsync(dto, cancellationToken));

@@ -8,8 +8,9 @@ public class SpeechUsage
 {
     public Guid Id { get; set; }
     public Guid UserId { get; set; }
-    // No link to the podcast row: it can be replaced or deleted, the cost stays
-    public Guid PodcastId { get; set; }
+    // No link to the podcast or essay row: it can be replaced or deleted, the cost stays. One of the two is set
+    public Guid? PodcastId { get; set; }
+    public Guid? EssayReviewId { get; set; }
 
     [MaxLength(10)]
     public required string Language { get; set; }

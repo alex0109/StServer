@@ -11,4 +11,6 @@ public enum ShareCardTemplate
     MonthlyRecap = 2,
     // A calendar year of it: "2026 in Studytracker"
     YearRecap = 3,
+    // One essay: its first reviewed score and its latest, scores only, never its text
+    EssayProgress = 4,
 }

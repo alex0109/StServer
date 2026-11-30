@@ -4,6 +4,7 @@ using Domain.Utility.Share;
 using Domain.Utility.Ai;
 using Domain.Utility.Attempt;
 using Domain.Utility.Dictionary;
+using Domain.Utility.Essay;
 using Domain.Utility.Flashcard;
 using Domain.Utility.Library;
 using Domain.Utility.Material;
@@ -47,7 +48,51 @@ public record AccountExportDto
     // Progress cards shared, with what each one shows, and the code of the user's "join" links
     public List<ExportShareCard> ShareCards { get; init; } = [];
     public string? ReferralCode { get; init; }
+    // Essays with every draft and review
+    public List<ExportEssay> Essays { get; init; } = [];
 }
+
+public record ExportEssay(
+    Guid Id,
+    Guid? MaterialId,
+    string Title,
+    string? Language,
+    string? Level,
+    EssayTaskType TaskType,
+    string? Format,
+    string? Task,
+    EssayStatus Status,
+    DateTime CreatedAt,
+    DateTime UpdatedAt,
+    List<ExportEssayDraft> Drafts);
+
+public record ExportEssayDraft(
+    Guid Id,
+    int VersionNumber,
+    string Text,
+    int WordCount,
+    DateTime? SubmittedAt,
+    DateTime CreatedAt,
+    DateTime UpdatedAt,
+    List<ExportEssayReview> Reviews);
+
+public record ExportEssayReview(
+    Guid Id,
+    EssayReviewStatus Status,
+    int? OverallScore,
+    string? ExamResult,
+    JsonDocument? Criteria,
+    JsonDocument? Strengths,
+    JsonDocument? Improvements,
+    List<ExportEssayCorrection> Corrections,
+    DateTime CreatedAt);
+
+public record ExportEssayCorrection(
+    string OriginalText,
+    string SuggestedText,
+    EssayCorrectionCategory Category,
+    string? RuleCode,
+    string Explanation);
 
 public record ExportShareCard(
     Guid Id,

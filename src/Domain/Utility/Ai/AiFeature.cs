@@ -17,5 +17,9 @@ public enum AiFeature
     // The script of an audio podcast of a material; the voices are paid separately
     PodcastGeneration = 9,
     // Subtitles of a YouTube video, written by a model that watches the video itself
-    VideoTranscript = 10
+    VideoTranscript = 10,
+    // One essay topic for a language, level and kind of text; nothing is saved
+    EssayTopicGeneration = 11,
+    // The corrected text of a reviewed essay read aloud; one unit per started 2000 characters. Voices, no model
+    EssayReadAloud = 12
 }

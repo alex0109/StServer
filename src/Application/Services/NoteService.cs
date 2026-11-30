@@ -17,27 +17,49 @@ public class NoteService : INoteService
     private readonly IMaterialActivityRecorder? _activity;
     private readonly IUserContext _user;
     private readonly ILimitLock _limitLock;
-    
+    private readonly EssaysOptions? _essays;
+    private readonly IEssayRepository? _essayRepo;
 
     public NoteService(
         INoteRepository repo,
         IUserContext user,
         ILimitLock limitLock,
         IContentLimits? limits = null,
-        IMaterialActivityRecorder? activity = null)
+        IMaterialActivityRecorder? activity = null,
+        EssaysOptions? essays = null,
+        IEssayRepository? essayRepo = null)
     {
         _repo = repo;
         _user = user;
         _limitLock = limitLock;
         _limits = limits ?? ContentLimits.Free();
         _activity = activity;
+        _essays = essays;
+        _essayRepo = essayRepo;
+    }
+
+    // With the essays section on, essays are written there; an essay note shows where it moved
+    private bool EssaysOn => _essays?.IsOnFor(_user.UserId) == true;
+
+    private async Task<List<NoteResponseDto>> WithMovedEssaysAsync(List<NoteResponseDto> notes)
+    {
+        if (!EssaysOn || _essayRepo is null) return notes;
+
+        var essayNotes = notes.Where(x => x.Type == NoteType.essay).Select(x => x.Id).ToList();
+        if (essayNotes.Count == 0) return notes;
+
+        var moved = await _essayRepo.GetEssayIdsForNotesAsync(essayNotes);
+        foreach (var note in notes)
+            if (moved.TryGetValue(note.Id, out var essayId)) note.MovedToEssayId = essayId;
+
+        return notes;
     }
 
     public async Task<List<NoteResponseDto>> GetAllAsync(Guid materialId)
     {
         var notes = await _repo.GetAllAsync(materialId, _user.UserId);
         
-        return notes.Select(NoteMapper.ToDto).ToList();
+        return await WithMovedEssaysAsync(notes.Select(NoteMapper.ToDto).ToList());
     }
 
     public async Task<NoteResponseDto?> GetByIdAsync(Guid noteId, Guid materialId)
@@ -47,7 +69,7 @@ public class NoteService : INoteService
         if (note is null)
             return null;
         
-        return NoteMapper.ToDto(note);
+        return (await WithMovedEssaysAsync([NoteMapper.ToDto(note)]))[0];
     }
 
     public async Task<NoteResponseDto?> CreateAsync(Guid materialId, NoteCreateDto dto)
@@ -56,6 +78,9 @@ public class NoteService : INoteService
 
         if (!await _repo.MaterialExistsAsync(materialId, _user.UserId))
             return null;
+
+        if (dto.Type == NoteType.essay && EssaysOn)
+            throw new BadRequestException("Essays are written in the essays section now");
 
         await using var limitLock = await _limitLock.AcquireAsync(LimitScope.Notes, materialId);
 
@@ -92,6 +117,11 @@ public class NoteService : INoteService
 
         if (note is null)
             return null;
+
+        // A moved essay is written in the essays section: two copies edited apart would drift
+        if (note.Type == NoteType.essay && EssaysOn && _essayRepo is not null
+            && (await _essayRepo.GetEssayIdsForNotesAsync([note.Id])).Count > 0)
+            throw new BadRequestException("This essay moved to the essays section");
 
         if (dto.EssayTask?.Trim().Length > EssayRules.MaxTaskLength)
             throw new BadRequestException($"The essay task is longer than {EssayRules.MaxTaskLength} characters");

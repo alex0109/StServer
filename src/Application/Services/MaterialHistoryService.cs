@@ -1,3 +1,4 @@
+using EssayReview = Application.Essays.EssayReview;
 using Application.Ai.Text;
 using Application.DTOs.MaterialHistory;
 using Application.Essays;
@@ -175,15 +176,43 @@ public class MaterialHistoryService : IMaterialHistoryService
 
     private async Task<EssayEvolutionDto> EssaysAsync(Guid materialId)
     {
+        // Essays of the essays section first; essay notes only while they are not moved yet
+        var reviewed = await _history.GetReviewedEssaysAsync(materialId);
+        var moved = reviewed.Where(x => x.LegacyNoteId is not null).Select(x => x.LegacyNoteId!.Value).ToHashSet();
+
         var essays = (await _history.GetCheckedEssaysAsync(materialId))
+            .Where(note => !moved.Contains(note.Id))
             .Select(note => (Note: note, Review: EssayRules.FromDocument(note.EssayReview)))
             .Where(x => x.Review is not null)
+            .Select(x => ToDto(x.Note, x.Review!))
+            .Concat(reviewed.Select(ToDto))
+            .OrderBy(x => x.WrittenAt)
             .ToList();
 
         return new EssayEvolutionDto
         {
-            First = essays.Count > 0 ? ToDto(essays[0].Note, essays[0].Review!) : null,
-            Latest = essays.Count > 1 ? ToDto(essays[^1].Note, essays[^1].Review!) : null,
+            First = essays.Count > 0 ? essays[0] : null,
+            Latest = essays.Count > 1 ? essays[^1] : null,
+        };
+    }
+
+    private static EssaySnapshotDto ToDto(ReviewedEssayRow essay)
+    {
+        var text = HistoryInsights.Essay(essay.Text);
+
+        return new EssaySnapshotDto
+        {
+            NoteId = essay.LegacyNoteId ?? essay.EssayId,
+            EssayId = essay.EssayId,
+            Title = essay.Title,
+            WrittenAt = essay.CreatedAt,
+            CheckedAt = essay.ReviewedAt,
+            WordCount = text.WordCount,
+            UniqueWords = text.UniqueWords,
+            Score = essay.Score,
+            Errors = essay.Errors,
+            Format = essay.Format,
+            ExamResult = essay.ExamResult,
         };
     }
 

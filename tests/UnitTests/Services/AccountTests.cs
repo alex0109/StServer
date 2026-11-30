@@ -54,6 +54,7 @@ public class AccountDataPolicyTests
 
         var orphans = db.Model.GetEntityTypes()
             .Where(t => !t.GetProperties().Any(p => UserLinks.Contains(p.Name)))
+            .Where(t => !AccountDataPolicy.SharedTables.Contains(t.ClrType))
             .Where(t => !t.GetForeignKeys().Any(fk =>
                 fk.IsRequired
                 && fk.DeleteBehavior == DeleteBehavior.Cascade

@@ -92,6 +92,12 @@ public static class MaterialActivities
         New(note.UserId, note.MaterialId, MaterialActivityType.EssayChecked, checkedAt, EssayKey(note.Id, checkedAtText),
             new EssayPayload(note.Id, score, wordCount, errors, format));
 
+    // A review of the essays section. A moved essay keeps its note's id, so its milestones count it as the same essay
+    public static MaterialActivityEvent EssayReviewed(Essay essay, Guid materialId, Guid reviewId, DateTime reviewedAt,
+        int score, int wordCount, int errors, string? format) =>
+        New(essay.UserId, materialId, MaterialActivityType.EssayChecked, reviewedAt, $"essay-review:{reviewId}",
+            new EssayPayload(essay.LegacyNoteId ?? essay.Id, score, wordCount, errors, format));
+
     // Null when the change doesn't touch "finished": other status changes are not history
     public static MaterialActivityEvent? StatusChanged(Material material, MaterialStatus from, DateTime at)
     {

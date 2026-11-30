@@ -14,6 +14,9 @@ public class Question
     public Note? Note { get; set; }
     public Guid? DictionaryEntryId { get; set; }
     public DictionaryEntry? DictionaryEntry { get; set; }
+    // The essay correction this card was made from; the card stays when the essay goes
+    public Guid? SourceCorrectionId { get; set; }
+    public EssayCorrection? SourceCorrection { get; set; }
     [MaxLength(100)]
     public required string Title { get; set; }
     [MaxLength(1000)] 

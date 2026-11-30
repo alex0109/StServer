@@ -40,9 +40,9 @@ public static class DictionaryEndpoints
             return result is null ? TypedResults.NotFound() : TypedResults.Ok(result);
         }
 
-        static async Task<IResult> GetWordQuiz(Guid entryId, IWordQuizService service)
+        static async Task<IResult> GetWordQuiz(Guid entryId, IWordQuizService service, bool reverse = false)
         {
-            var result = await service.GetQuizAsync(entryId);
+            var result = await service.GetQuizAsync(entryId, reverse);
 
             return result is null ? TypedResults.NotFound() : TypedResults.Ok(result);
         }

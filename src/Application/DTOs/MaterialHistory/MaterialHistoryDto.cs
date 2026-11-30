@@ -92,7 +92,10 @@ public class EssayEvolutionDto
 
 public class EssaySnapshotDto
 {
+    // The note it was written as; for an essay of the essays section, the note it moved from or its own id
     public required Guid NoteId { get; init; }
+    // Set for essays of the essays section
+    public Guid? EssayId { get; init; }
     public required string Title { get; init; }
     public required DateTime WrittenAt { get; init; }
     public required DateTime CheckedAt { get; init; }
@@ -126,4 +129,5 @@ public class FeaturesDto
 {
     public required bool MaterialHistory { get; init; }
     public required bool ShareCards { get; init; }
+    public bool Essays { get; init; }
 }

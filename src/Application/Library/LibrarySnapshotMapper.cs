@@ -156,6 +156,10 @@ public static class LibrarySnapshotMapper
 
             material.Notes.Add(copy);
             noteIds[note.Key] = copy.Id;
+
+            // An essay also moves into the essays section of the copy; the note stays like every moved essay note
+            if (copy.Type == NoteType.essay && EssayNoteConverter.FromCopiedNote(copy, null, now) is { } essay)
+                material.Essays.Add(essay);
         }
 
         var entryIds = new Dictionary<int, Guid>();

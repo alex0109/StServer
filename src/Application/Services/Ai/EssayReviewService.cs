@@ -19,6 +19,7 @@ public class EssayReviewService : IEssayReviewService
     private readonly TimeProvider _time;
     private readonly IUserProfileService? _profiles;
     private readonly IMaterialActivityRecorder? _activity;
+    private readonly EssaysOptions? _essays;
 
     public EssayReviewService(
         INoteRepository notes,
@@ -26,8 +27,10 @@ public class EssayReviewService : IEssayReviewService
         IUserContext user,
         TimeProvider? time = null,
         IUserProfileService? profiles = null,
-        IMaterialActivityRecorder? activity = null)
+        IMaterialActivityRecorder? activity = null,
+        EssaysOptions? essays = null)
     {
+        _essays = essays;
         _notes = notes;
         _ai = ai;
         _user = user;
@@ -46,6 +49,10 @@ public class EssayReviewService : IEssayReviewService
 
         if (note.Type != NoteType.essay)
             throw new BadRequestException("Only an essay can be checked");
+
+        // With the essays section on, essays are checked there
+        if (_essays?.IsOnFor(_user.UserId) == true)
+            throw new BadRequestException("Essays are checked in the essays section now");
 
         // Checked before the AI is asked, so a too short text costs nothing from the quota
         var text = RichTextConverter.ToPlainText(note.TextContent);

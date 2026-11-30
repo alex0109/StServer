@@ -44,11 +44,29 @@ public class AiService : IAiService
     {
         cancellationToken.ThrowIfCancellationRequested();
 
+        var reservation = await ReserveAsync(prompt.Feature, units.Reserved, units.AllowCredits);
+
+        return await RunReservedAsync(prompt, reservation, units, isUsable, emptyMessage, cancellationToken);
+    }
+
+    public async Task<AiReservation> ReserveAsync(Domain.Utility.Ai.AiFeature feature, int units = 1, bool allowCredits = true)
+    {
         if (string.Equals(_user.Claim(AnonymousClaim), "true", StringComparison.OrdinalIgnoreCase))
-            throw new AiUsageDeniedException(AiDenialCode.AccountRequired, prompt.Feature, "AI features need an account with an email");
+            throw new AiUsageDeniedException(AiDenialCode.AccountRequired, feature, "AI features need an account with an email");
 
-        var reservation = await _usage.ReserveAsync(_user.UserId, prompt.Feature, units.Reserved, units.AllowCredits);
+        return await _usage.ReserveAsync(_user.UserId, feature, units, allowCredits);
+    }
 
+    // The provider call for units reserved before, possibly in another request: a background job finishes what the
+    // user's request started. Needs no signed-in user
+    public async Task<AiResult<T>> RunReservedAsync<T>(
+        IAiPrompt<T> prompt,
+        AiReservation reservation,
+        AiUnits<T> units,
+        Func<T, bool> isUsable,
+        string emptyMessage,
+        CancellationToken cancellationToken = default)
+    {
         // Once a provider has the request it bills it, whether the client still waits or not: leaving
         // the page must not make it free. Only suggestions made while typing stop with the client
         var providerToken = units.StopsWithClient ? cancellationToken : CancellationToken.None;

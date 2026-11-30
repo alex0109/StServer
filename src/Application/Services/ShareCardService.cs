@@ -27,6 +27,7 @@ public class ShareCardService : IShareCardService
     private readonly IUserContext _user;
     private readonly MaterialHistoryOptions _options;
     private readonly TimeProvider _time;
+    private readonly IEssayRepository? _essays;
 
     public ShareCardService(
         IEnumerable<IShareCardTemplate> templates,
@@ -38,8 +39,10 @@ public class ShareCardService : IShareCardService
         IMaterialRecapService recaps,
         IUserContext user,
         MaterialHistoryOptions options,
-        TimeProvider time)
+        TimeProvider time,
+        IEssayRepository? essays = null)
     {
+        _essays = essays;
         _templates = templates;
         _cards = cards;
         _materials = materials;
@@ -107,6 +110,18 @@ public class ShareCardService : IShareCardService
             throw new BadRequestException("Unknown metric");
         if (template.NeedsMilestone != dto.MilestoneId.HasValue)
             throw new BadRequestException(template.NeedsMilestone ? "This card needs a milestone" : "This card takes no milestone");
+        if (template.NeedsEssay != dto.EssayId.HasValue)
+            throw new BadRequestException(template.NeedsEssay ? "This card needs an essay" : "This card takes no essay");
+
+        // An essay card: the author's own essay with at least one completed review
+        EssayCardInput? essay = null;
+        if (dto.EssayId is { } essayId)
+        {
+            if (_essays is null) return null;
+            essay = await _essays.GetEssayCardAsync(essayId, userId);
+            if (essay is null) return null;
+            if (essay.Reviews.Count == 0) throw new BadRequestException("The essay has no review to share yet");
+        }
 
         // A recap covers a period of the materials, so it needs only to know they are the user's
         RecapInput? recap = null;
@@ -153,7 +168,7 @@ public class ShareCardService : IShareCardService
         var now = _time.GetUtcNow().UtcDateTime;
         var visibility = new HistoryVisibility(dto.VisibleMetrics.ToHashSet(), dto.HideExactNumbers);
 
-        var snapshot = template.Build(new CardInput(sources, visibility, milestone, displayName, referralCode, now, recap));
+        var snapshot = template.Build(new CardInput(sources, visibility, milestone, displayName, referralCode, now, recap, essay));
 
         return new BuiltCard(snapshot, materialIds);
     }

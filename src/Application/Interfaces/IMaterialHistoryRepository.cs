@@ -40,4 +40,19 @@ public interface IMaterialHistoryRepository
 
     // Essays of the material that were checked, oldest first
     Task<List<Note>> GetCheckedEssaysAsync(Guid materialId);
+
+    // Essays of the essays section in the material with a completed review: the latest review and the latest text
+    Task<List<ReviewedEssayRow>> GetReviewedEssaysAsync(Guid materialId);
 }
+
+public sealed record ReviewedEssayRow(
+    Guid EssayId,
+    Guid? LegacyNoteId,
+    string Title,
+    DateTime CreatedAt,
+    DateTime ReviewedAt,
+    int Score,
+    int Errors,
+    string? Format,
+    string? ExamResult,
+    string Text);
