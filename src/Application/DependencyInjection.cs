@@ -95,6 +95,7 @@ public static class DependencyInjection
         services.AddScoped<IEssayPromptSeeder, Application.Essays.EssayPromptSeeder>();
         // Also run by an admin from the API, not only by Hangfire
         services.AddScoped<Application.Jobs.EssayNoteMigrationJob>();
+        services.AddScoped<Application.Jobs.EssayNoteCleanupJob>();
         services.AddScoped<IEssaySubmissionService, EssaySubmissionService>();
         services.AddScoped<IEssayLearningService, EssayLearningService>();
         services.AddScoped<IEssayAudioService, EssayAudioService>();
@@ -139,7 +140,6 @@ public static class DependencyInjection
         services.AddScoped<IDictionaryGenerationService, DictionaryGenerationService>();
         services.AddScoped<ISummaryGenerationService, SummaryGenerationService>();
         services.AddScoped<IMistakeExplanationService, MistakeExplanationService>();
-        services.AddScoped<IEssayReviewService, EssayReviewService>();
         services.AddScoped<IEssayTopicService, EssayTopicService>();
         services.AddScoped<IEssayReviewer, AiEssayReviewer>();
         services.AddScoped<IWordExplanationService, WordExplanationService>();

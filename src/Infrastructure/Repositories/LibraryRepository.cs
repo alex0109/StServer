@@ -21,6 +21,8 @@ public class LibraryRepository : ILibraryRepository
         _db.Materials
             .AsNoTracking()
             .Include(m => m.Notes)
+            .Include(m => m.Essays)
+                .ThenInclude(e => e.Drafts)
             .Include(m => m.Questions)
                 .ThenInclude(q => q.Options)
             .Include(m => m.Dictionaries)

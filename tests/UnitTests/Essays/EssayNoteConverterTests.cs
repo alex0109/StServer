@@ -151,7 +151,7 @@ public class EssayNoteConverterTests
 public class MaterialCopyEssayTests
 {
     [Fact]
-    public void CopiedMaterial_GetsItsEssayNotesAsEssays_WithoutTheOwnersCheck()
+    public void CopiedMaterial_GetsItsEssayNotesAsEssays_WithoutTheOwnersCheck_AndWithoutTheNote()
     {
         var now = new DateTime(2026, 11, 29, 12, 0, 0, DateTimeKind.Utc);
         var source = new Domain.Entities.Material
@@ -170,12 +170,73 @@ public class MaterialCopyEssayTests
 
         var copy = Application.Mappers.MaterialCopyMapper.Copy(source, newOwner, now);
 
+        // The essay note becomes an essay of the copy, and no note
+        copy.Notes.ShouldBeEmpty();
         var essay = copy.Essays.Single();
         essay.UserId.ShouldBe(newOwner);
         essay.MaterialId.ShouldBe(copy.Id);
-        essay.LegacyNoteId.ShouldBe(copy.Notes.Single().Id);
+        essay.LegacyNoteId.ShouldBeNull();
         essay.Language.ShouldBe("nb");
         essay.Drafts.Single().Text.ShouldBe("Hei Kari!");
         essay.Drafts.Single().Reviews.ShouldBeEmpty();
+    }
+}
+
+public class EssayCopyTests
+{
+    private static readonly DateTime Now = new(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+
+    private static Domain.Entities.Material Material(Guid owner)
+    {
+        var material = new Domain.Entities.Material
+        {
+            Id = Guid.NewGuid(), UserId = owner, Title = "Skriving", Type = Domain.Utility.Material.MaterialType.practice,
+            Status = Domain.Utility.Material.MaterialStatus.inprocess, IsActive = true, CreatedAt = Now,
+        };
+        var essay = new Domain.Entities.Essay
+        {
+            Id = Guid.NewGuid(), UserId = owner, MaterialId = material.Id, Title = "Brev til Kari", Language = "nb", Level = "A2",
+            Format = "Norskprove/A2/Letter", Task = "Skriv til Kari.", Status = EssayStatus.Reviewed, CreatedAt = Now, UpdatedAt = Now,
+        };
+        essay.Drafts.Add(new Domain.Entities.EssayDraft { Id = Guid.NewGuid(), EssayId = essay.Id, VersionNumber = 1, Text = "Hei Kari!", SubmittedAt = Now, CreatedAt = Now, UpdatedAt = Now });
+        essay.Drafts.Add(new Domain.Entities.EssayDraft { Id = Guid.NewGuid(), EssayId = essay.Id, VersionNumber = 2, Text = "Hei, Kari!\nHvordan har du det?", CreatedAt = Now, UpdatedAt = Now });
+        material.Essays.Add(essay);
+        return material;
+    }
+
+    [Fact]
+    public void SharedCopy_TakesEachEssaysTaskAndLatestText_NotItsReviews()
+    {
+        var material = Material(Guid.NewGuid());
+        var newOwner = Guid.NewGuid();
+
+        var copy = Application.Mappers.MaterialCopyMapper.Copy(material, newOwner, Now).Essays.Single();
+
+        copy.UserId.ShouldBe(newOwner);
+        copy.Task.ShouldBe("Skriv til Kari.");
+        copy.Format.ShouldBe("Norskprove/A2/Letter");
+        copy.Status.ShouldBe(EssayStatus.Draft);
+        var draft = copy.Drafts.Single();
+        draft.Text.ShouldBe("Hei, Kari!\nHvordan har du det?");
+        draft.SubmittedAt.ShouldBeNull();
+        draft.Reviews.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Library_KeepsEssaysAsEssayNotesOfTheSnapshot_AndImportsThemAsEssays()
+    {
+        var material = Material(Guid.NewGuid());
+
+        var snapshot = Application.Library.LibrarySnapshotMapper.FromMaterial(material);
+        var note = snapshot.Notes.Single();
+        note.Type.ShouldBe(Domain.Utility.Note.NoteType.essay);
+        note.EssayTask.ShouldBe("Skriv til Kari.");
+
+        var imported = Application.Library.LibrarySnapshotMapper.ToMaterial(snapshot, Guid.NewGuid(), Guid.NewGuid(), Now);
+        imported.Notes.ShouldBeEmpty();
+        var essay = imported.Essays.Single();
+        essay.Drafts.Single().Text.ShouldBe("Hei, Kari!\nHvordan har du det?");
+        essay.Format.ShouldBe("Norskprove/A2/Letter");
+        essay.Language.ShouldBe("nb");
     }
 }

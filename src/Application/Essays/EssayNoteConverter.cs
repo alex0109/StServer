@@ -72,10 +72,65 @@ public static class EssayNoteConverter
         return new NoteConversion(essay, true, anchored, unanchored);
     }
 
-    // An essay note copied with a material (share link or library) has no check: only the text moves
-    public static Essay? FromCopiedNote(Note note, string? studyLanguage, DateTime now) =>
-        Convert(new EssayNoteRow(note.Id, note.UserId, note.MaterialId, note.Title, note.TextContent, note.EssayTask,
+    // An essay note copied with a material (share link or library) has no check: only the text moves, straight into
+    // the essays section of the copy; there is no note to point back to
+    public static Essay? FromCopiedNote(Note note, string? studyLanguage, DateTime now)
+    {
+        var essay = Convert(new EssayNoteRow(note.Id, note.UserId, note.MaterialId, note.Title, note.TextContent, note.EssayTask,
             note.EssayFormat, null, now, now), studyLanguage, now)?.Essay;
+        if (essay is null) return null;
+        essay.LegacyNoteId = null;
+        essay.LegacyNoteUpdatedAt = null;
+        return essay;
+    }
+
+    // An essay of a shared material for another user: the task and the latest text, as a new draft; reviews,
+    // drafts before it and everything learned from it stay with the owner
+    public static Essay CopyEssay(Essay source, Guid userId, Guid materialId, DateTime now)
+    {
+        var text = source.Drafts.OrderBy(x => x.VersionNumber).LastOrDefault()?.Text ?? "";
+        var id = Guid.NewGuid();
+        return new Essay
+        {
+            Id = id,
+            UserId = userId,
+            MaterialId = materialId,
+            Title = source.Title,
+            Language = source.Language,
+            Level = source.Level,
+            TaskType = source.TaskType,
+            Format = source.Format,
+            Task = source.Task,
+            PromptId = source.PromptId,
+            MinWords = source.MinWords,
+            MaxWords = source.MaxWords,
+            TimeLimitMinutes = source.TimeLimitMinutes,
+            Status = EssayStatus.Draft,
+            CreatedAt = now,
+            UpdatedAt = now,
+            Drafts =
+            {
+                new EssayDraft
+                {
+                    Id = Guid.NewGuid(), EssayId = id, VersionNumber = 1, Text = text, WordCount = EssayRules.CountWords(text),
+                    Version = 1, CreatedAt = now, UpdatedAt = now,
+                },
+            },
+        };
+    }
+
+    // An essay's text in the editor's document shape, one paragraph per line: how the library keeps essays
+    public static Application.DTOs.RichTextDocument.RichTextDocument ToDocument(string text) => new()
+    {
+        Type = "doc",
+        Content = EssayText.Normalize(text).Split('\n')
+            .Select(line => new Application.DTOs.RichTextDocument.Node
+            {
+                Type = "paragraph",
+                Content = line.Length == 0 ? null : [new Application.DTOs.RichTextDocument.Node { Type = "text", Text = line }],
+            })
+            .ToList(),
+    };
 
     // Copies a note edited after the move onto its essay, as long as nobody touched the essay in the new section
     public static bool CanRefresh(Essay essay) =>

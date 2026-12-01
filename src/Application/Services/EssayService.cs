@@ -40,8 +40,6 @@ public class EssayService : IEssayService
         _limits = limits;
     }
 
-    public bool IsOn => _options.IsOnFor(_user.UserId);
-
     public Task<List<EssayListItemDto>> ListAsync(string? language, EssayStatus? status, EssayTaskType? taskType, Guid? materialId) =>
         _essays.ListAsync(_user.UserId, language, status, taskType, materialId);
 
@@ -203,6 +201,9 @@ public class EssayService : IEssayService
 
         _essays.Remove(essay);
         await _essays.SaveChangesAsync();
+
+        // The essay note it was moved from goes too, or the nightly move would bring the essay back
+        if (essay.LegacyNoteId is { } noteId) await _essays.DeleteEssayNotesAsync([noteId]);
         return true;
     }
 

@@ -42,7 +42,7 @@ public class EssaySectionTests : IClassFixture<ApiFactory>
     public EssaySectionTests(ApiFactory factory)
     {
         _factory = factory;
-        _on = factory.WithWebHostBuilder(builder => builder.UseSetting("Essays:Enabled", "true"));
+        _on = factory.WithWebHostBuilder(_ => { });
     }
 
     private HttpClient On(Guid? userId = null)
@@ -94,15 +94,49 @@ public class EssaySectionTests : IClassFixture<ApiFactory>
         return (await response.Content.ReadFromJsonAsync<MaterialResponseDto>(JsonOptions, Ct))!.Id;
     }
 
+    private static Node Paragraph(string text) => new() { Type = "paragraph", Content = [new Node { Type = "text", Text = text }] };
+
+    // An essay note as it was stored before the essays section; the API no longer makes or edits them
+    private async Task<Guid> InsertEssayNoteAsync(Guid userId, Guid materialId, string title, string[] paragraphs,
+        string? task = null, string? format = null, LegacyReview? review = null)
+    {
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var note = new Domain.Entities.Note
+        {
+            Id = Guid.NewGuid(), UserId = userId, MaterialId = materialId, Title = title, Type = NoteType.essay,
+            TextContent = System.Text.Json.JsonSerializer.SerializeToDocument(new RichTextDocument { Type = "doc", Content = paragraphs.Select(Paragraph).ToList() }),
+            EssayTask = task, EssayFormat = format, EssayReview = review is null ? null : EssayRules.ToDocument(review),
+            CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow,
+        };
+        db.Notes.Add(note);
+        await db.SaveChangesAsync(Ct);
+        return note.Id;
+    }
+
+    private async Task WriteNoteAsync(Guid noteId, string text)
+    {
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var note = await db.Notes.SingleAsync(x => x.Id == noteId, Ct);
+        note.TextContent = System.Text.Json.JsonSerializer.SerializeToDocument(new RichTextDocument { Type = "doc", Content = [Paragraph(text)] });
+        note.UpdatedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync(Ct);
+    }
+
+    private async Task MoveAsync()
+    {
+        await using var scope = _factory.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<EssayNoteMigrationJob>().Run();
+    }
+
     [Fact]
-    public async Task SectionOff_DoesNotExist()
+    public async Task Section_IsOnForEveryone()
     {
         var client = _factory.CreateAuthenticatedClient();
 
-        (await client.GetAsync("/api/essays", Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
-        (await client.GetAsync("/api/essay-prompts?language=de", Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
-        (await client.GetStringAsync("/api/features", Ct)).ShouldContain("\"essays\":false");
-        (await On().GetStringAsync("/api/features", Ct)).ShouldContain("\"essays\":true");
+        (await client.GetAsync("/api/essays", Ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await client.GetStringAsync("/api/features", Ct)).ShouldContain("\"essays\":true");
     }
 
     [Fact]
@@ -220,35 +254,13 @@ public class EssaySectionTests : IClassFixture<ApiFactory>
     [Fact]
     public async Task EssayNotes_MoveWithEveryCharacter_OnceOnly_AndStayAsNotes()
     {
-        // Written while the section was off, the way essays exist today
+        // Written before the essays section, the way essays existed then
         var userId = Guid.NewGuid();
-        var legacy = _factory.CreateAuthenticatedClient(userId);
-        var materialId = await CreateMaterialAsync(legacy);
-        var note = await (await legacy.PostAsJsonAsync($"/api/materials/{materialId}/notes",
-            new NoteCreateDto { Title = "Hjemby", Type = NoteType.essay }, JsonOptions, Ct)).Content.ReadFromJsonAsync<NoteResponseDto>(JsonOptions, Ct);
+        var materialId = await CreateMaterialAsync(On(userId));
         const string first = "Jeg bor i Bergen. Det regner mye — men byen er «vakker»!";
         const string second = "Fjellene er fine 🌧️ og folk er hyggelige.";
-        (await legacy.PatchAsJsonAsync($"/api/materials/{materialId}/notes/{note!.Id}", new NoteUpdateDto
-        {
-            EssayTask = "Beskriv byen din.",
-            EssayFormat = "Norskprove/B1/Essay",
-            TextContent = new RichTextDocument
-            {
-                Type = "doc",
-                Content =
-                [
-                    new Node { Type = "paragraph", Content = [new Node { Type = "text", Text = first }] },
-                    new Node { Type = "paragraph", Content = [new Node { Type = "text", Text = second }] },
-                ],
-            },
-        }, JsonOptions, Ct)).EnsureSuccessStatusCode();
-
-        // Its last check, as the old check stored it
-        await using (var scope = _factory.Services.CreateAsyncScope())
-        {
-            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            var stored = await db.Notes.SingleAsync(x => x.Id == note.Id, Ct);
-            stored.EssayReview = EssayRules.ToDocument(new LegacyReview
+        var noteId = await InsertEssayNoteAsync(userId, materialId, "Hjemby", [first, second], "Beskriv byen din.", "Norskprove/B1/Essay",
+            new LegacyReview
             {
                 Score = 70,
                 Criteria = [new EssayCriterionScore(EssayCriterion.Grammar, 70, "Bra.")],
@@ -262,8 +274,7 @@ public class EssaySectionTests : IClassFixture<ApiFactory>
                 Format = "Norskprove/B1/Essay",
                 ExamResult = "B1",
             });
-            await db.SaveChangesAsync(Ct);
-        }
+        var note = new { Id = noteId };
 
         EssayMigrationReportDto report;
         await using (var scope = _factory.Services.CreateAsyncScope())
@@ -297,12 +308,10 @@ public class EssaySectionTests : IClassFixture<ApiFactory>
         }
         (await client.GetFromJsonAsync<List<EssayListItemDto>>("/api/essays", JsonOptions, Ct))!.Count.ShouldBe(1);
 
-        // The note is still there; with the section on it points to its essay and can't be edited or checked
+        // The note is still there, points to its essay, and can't be edited
         var notes = await client.GetFromJsonAsync<List<NoteResponseDto>>($"/api/materials/{materialId}/notes", JsonOptions, Ct);
         notes!.Single().MovedToEssayId.ShouldBe(moved.Id);
         (await client.PatchAsJsonAsync($"/api/materials/{materialId}/notes/{note.Id}", new NoteUpdateDto { Title = "x" }, JsonOptions, Ct))
-            .StatusCode.ShouldBe(HttpStatusCode.BadRequest);
-        (await client.PostAsync($"/api/ai/materials/{materialId}/notes/{note.Id}/essay-review", null, Ct))
             .StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         (await client.PostAsJsonAsync($"/api/materials/{materialId}/notes",
             new NoteCreateDto { Title = "Ny", Type = NoteType.essay }, JsonOptions, Ct)).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
@@ -320,27 +329,10 @@ public class EssaySectionTests : IClassFixture<ApiFactory>
     public async Task NoteEditedAfterTheMove_IsCopiedAgain_WhileTheEssayIsUntouched()
     {
         var userId = Guid.NewGuid();
-        var legacy = _factory.CreateAuthenticatedClient(userId);
-        var materialId = await CreateMaterialAsync(legacy);
-        var note = await (await legacy.PostAsJsonAsync($"/api/materials/{materialId}/notes",
-            new NoteCreateDto { Title = "Utkast", Type = NoteType.essay }, JsonOptions, Ct)).Content.ReadFromJsonAsync<NoteResponseDto>(JsonOptions, Ct);
+        var materialId = await CreateMaterialAsync(On(userId));
+        var noteId = await InsertEssayNoteAsync(userId, materialId, "Utkast", ["Første versjon."]);
+        Task Write(string text) => WriteNoteAsync(noteId, text);
 
-        Task Write(string text) => legacy.PatchAsJsonAsync($"/api/materials/{materialId}/notes/{note!.Id}", new NoteUpdateDto
-        {
-            TextContent = new RichTextDocument
-            {
-                Type = "doc",
-                Content = [new Node { Type = "paragraph", Content = [new Node { Type = "text", Text = text }] }],
-            },
-        }, JsonOptions, Ct);
-
-        async Task MoveAsync()
-        {
-            await using var scope = _factory.Services.CreateAsyncScope();
-            await scope.ServiceProvider.GetRequiredService<EssayNoteMigrationJob>().Run();
-        }
-
-        await Write("Første versjon.");
         await MoveAsync();
         await Write("Andre versjon, skrevet etterpå.");
         await MoveAsync();
@@ -355,6 +347,80 @@ public class EssaySectionTests : IClassFixture<ApiFactory>
         await Write("Tredje versjon i notatet.");
         await MoveAsync();
         (await client.GetFromJsonAsync<EssayDto>($"/api/essays/{essayId}", JsonOptions, Ct))!.Draft.Text.ShouldBe("Skrevet i essays.");
+    }
+
+    [Fact]
+    public async Task MovedNotes_AreDeletedOnlyWhenTheirEssayIsVerified_AndTheirQuestionsStay()
+    {
+        var userId = Guid.NewGuid();
+        var client = On(userId);
+        var materialId = await CreateMaterialAsync(client);
+        var same = await InsertEssayNoteAsync(userId, materialId, "Lik", ["Samme tekst i notatet og essayet."]);
+        var written = await InsertEssayNoteAsync(userId, materialId, "Skrevet videre", ["Starten."]);
+        var unreadable = Guid.NewGuid();
+        await using (var scope = _factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.Notes.Add(new Domain.Entities.Note
+            {
+                Id = unreadable, UserId = userId, MaterialId = materialId, Title = "Ødelagt", Type = NoteType.essay,
+                TextContent = System.Text.Json.JsonDocument.Parse("""{"type":"doc","content":[{"type":"paragraph","content":"x","text":"ord her"}]}"""),
+                CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow,
+            });
+            await db.SaveChangesAsync(Ct);
+        }
+        // A question made from a note it will lose
+        var question = await (await client.PostAsJsonAsync($"/api/materials/{materialId}/questions/open", new Application.DTOs.Question.OpenQuestionCreateDto
+        {
+            MaterialId = materialId, NoteId = same, Title = "Hva står i teksten?", Answer = "Samme tekst",
+            QuestionDifficulty = Domain.Utility.Question.QuestionDifficulty.Easy,
+        }, JsonOptions, Ct)).Content.ReadFromJsonAsync<Application.DTOs.Question.QuestionResponseDto>(JsonOptions, Ct);
+
+        await MoveAsync();
+        var writtenEssay = (await client.GetFromJsonAsync<List<EssayListItemDto>>("/api/essays", JsonOptions, Ct))!.Single(x => x.Title == "Skrevet videre");
+        var essay = await client.GetFromJsonAsync<EssayDto>($"/api/essays/{writtenEssay.Id}", JsonOptions, Ct);
+        (await SaveAsync(client, essay!, "Starten, og mye mer skrevet i essays.", essay!.Draft.Version)).EnsureSuccessStatusCode();
+
+        var user = On(Guid.NewGuid());
+        (await user.PostAsync("/api/admin/essays/delete-moved-notes", null, Ct)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+
+        var report = await (await OnAdmin().PostAsync("/api/admin/essays/delete-moved-notes", null, Ct))
+            .Content.ReadFromJsonAsync<EssayNoteCleanupReportDto>(JsonOptions, Ct);
+        report!.KeptNoteIds.ShouldContain(unreadable);
+        report.KeptNoteIds.ShouldNotContain(same);
+
+        await using (var scope = _factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            (await db.Notes.AnyAsync(x => x.Id == same, Ct)).ShouldBeFalse();
+            (await db.Notes.AnyAsync(x => x.Id == written, Ct)).ShouldBeFalse();
+            (await db.Notes.AnyAsync(x => x.Id == unreadable, Ct)).ShouldBeTrue();
+            var kept = await db.Questions.SingleAsync(x => x.Id == question!.Id, Ct);
+            kept.NoteId.ShouldBeNull();
+        }
+
+        // The essays are all there, the one written on keeps its new text
+        var essays = await client.GetFromJsonAsync<List<EssayListItemDto>>("/api/essays", JsonOptions, Ct);
+        essays!.Select(x => x.Title).OrderBy(x => x).ShouldBe(["Lik", "Skrevet videre"]);
+        (await client.GetFromJsonAsync<EssayDto>($"/api/essays/{writtenEssay.Id}", JsonOptions, Ct))!.Draft.Text.ShouldBe("Starten, og mye mer skrevet i essays.");
+    }
+
+    [Fact]
+    public async Task DeletingAMovedEssay_DeletesItsNote_SoItDoesNotComeBack()
+    {
+        var userId = Guid.NewGuid();
+        var client = On(userId);
+        var materialId = await CreateMaterialAsync(client);
+        var noteId = await InsertEssayNoteAsync(userId, materialId, "Vekk", ["Denne vil jeg ikke ha."]);
+        await MoveAsync();
+        var essayId = (await client.GetFromJsonAsync<List<EssayListItemDto>>("/api/essays", JsonOptions, Ct))!.Single().Id;
+
+        (await client.DeleteAsync($"/api/essays/{essayId}", Ct)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        await MoveAsync();
+
+        (await client.GetFromJsonAsync<List<EssayListItemDto>>("/api/essays", JsonOptions, Ct))!.ShouldBeEmpty();
+        await using var scope = _factory.Services.CreateAsyncScope();
+        (await scope.ServiceProvider.GetRequiredService<AppDbContext>().Notes.AnyAsync(x => x.Id == noteId, Ct)).ShouldBeFalse();
     }
 
     [Fact]
@@ -431,11 +497,6 @@ public class EssaySectionTests : IClassFixture<ApiFactory>
 
         (await client.GetStringAsync("/api/ai/usage", Ct)).ShouldContain("EssayTopicGeneration");
         (await client.GetFromJsonAsync<List<EssayListItemDto>>("/api/essays", JsonOptions, Ct))!.ShouldBeEmpty();
-
-        // With the section off there is no topic either
-        var off = _factory.CreateAuthenticatedClient();
-        (await off.PostAsJsonAsync("/api/ai/essay-topics", new EssayTopicGenerateDto { Language = "de" }, JsonOptions, Ct))
-            .StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
 
     private sealed class FakeTopicProvider : IAiProvider

@@ -17,9 +17,11 @@ public static class LibrarySnapshotMapper
         var noteKeys = new Dictionary<Guid, int>();
         var entryKeys = new Dictionary<Guid, int>();
 
-        // PDF notes depend on files in storage, those don't go to the library
+        // PDF notes depend on files in storage, those don't go to the library. An essay note left from before goes
+        // only when it has no essay; essays of the essays section go as essay notes, the library's way to keep them
+        var moved = material.Essays.Where(x => x.LegacyNoteId is not null).Select(x => x.LegacyNoteId!.Value).ToHashSet();
         var notes = material.Notes
-            .Where(x => x.Type != NoteType.pdfAnnotation)
+            .Where(x => x.Type != NoteType.pdfAnnotation && !(x.Type == NoteType.essay && moved.Contains(x.Id)))
             .OrderBy(x => x.CreatedAt)
             .ThenBy(x => x.Id)
             .Select(note =>
@@ -40,6 +42,21 @@ public static class LibrarySnapshotMapper
                 };
             })
             .ToList();
+
+        foreach (var essay in material.Essays.OrderBy(x => x.CreatedAt))
+        {
+            var text = essay.Drafts.OrderBy(x => x.VersionNumber).LastOrDefault()?.Text ?? "";
+            notes.Add(new LibraryNoteSnapshot
+            {
+                Key = notes.Count + 1,
+                Title = essay.Title,
+                Type = NoteType.essay,
+                TextContent = System.Text.Json.JsonSerializer.SerializeToElement(EssayNoteConverter.ToDocument(text),
+                    new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)),
+                EssayTask = essay.Task,
+                EssayFormat = essay.Format,
+            });
+        }
 
         var dictionaries = material.Dictionaries
             .OrderBy(x => x.CreatedAt)
@@ -135,6 +152,24 @@ public static class LibrarySnapshotMapper
         var order = 0;
         foreach (var note in snapshot.Notes)
         {
+            // An essay of the library goes to the essays section of the copy, not to its notes
+            if (note.Type == NoteType.essay)
+            {
+                var source = new Note
+                {
+                    Id = Guid.NewGuid(),
+                    UserId = userId,
+                    MaterialId = material.Id,
+                    Title = note.Title,
+                    Type = NoteType.essay,
+                    TextContent = ToStoredText(note.TextContent),
+                    EssayTask = EssayRules.NormalizeTask(note.EssayTask),
+                    EssayFormat = EssayFormat.FromCode(note.EssayFormat)?.Code,
+                };
+                if (EssayNoteConverter.FromCopiedNote(source, null, now) is { } essay) material.Essays.Add(essay);
+                continue;
+            }
+
             var copy = new Note
             {
                 Id = Guid.NewGuid(),
@@ -144,10 +179,6 @@ public static class LibrarySnapshotMapper
                 Type = note.Type,
                 TextContent = ToStoredText(note.TextContent),
                 DrawingContent = ToDocument(note.DrawingContent),
-                // A task on any other note would be refused by the database
-                EssayTask = note.Type == NoteType.essay ? EssayRules.NormalizeTask(note.EssayTask) : null,
-                // An unknown format makes it a general essay rather than refusing the material
-                EssayFormat = note.Type == NoteType.essay ? EssayFormat.FromCode(note.EssayFormat)?.Code : null,
                 Order = order++,
                 // A millisecond apart (the database keeps microseconds), so notes keep the library order
                 CreatedAt = now.AddMilliseconds(order),
@@ -156,10 +187,6 @@ public static class LibrarySnapshotMapper
 
             material.Notes.Add(copy);
             noteIds[note.Key] = copy.Id;
-
-            // An essay also moves into the essays section of the copy; the note stays like every moved essay note
-            if (copy.Type == NoteType.essay && EssayNoteConverter.FromCopiedNote(copy, null, now) is { } essay)
-                material.Essays.Add(essay);
         }
 
         var entryIds = new Dictionary<int, Guid>();

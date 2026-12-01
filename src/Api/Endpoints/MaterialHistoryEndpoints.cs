@@ -36,14 +36,15 @@ public static class MaterialHistoryEndpoints
             return TypedResults.Ok(result);
         }
 
-        static IResult GetFeatures(IMaterialHistoryService service, IEssayService essays)
+        static IResult GetFeatures(IMaterialHistoryService service)
         {
             var features = service.GetFeatures();
             return TypedResults.Ok(new Application.DTOs.MaterialHistory.FeaturesDto
             {
                 MaterialHistory = features.MaterialHistory,
                 ShareCards = features.ShareCards,
-                Essays = essays.IsOn,
+                // The essays section is always on; kept for clients that still ask
+                Essays = true,
             });
         }
     }

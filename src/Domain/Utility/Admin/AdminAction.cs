@@ -26,4 +26,6 @@ public enum AdminAction
     DeleteEssayPrompt = 13,
     // The move of essay notes to essays, started by hand
     MigrateEssayNotes = 14,
+    // Essay notes deleted after their essays were checked
+    DeleteMovedEssayNotes = 15,
 }

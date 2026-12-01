@@ -8,8 +8,6 @@ public sealed record EssayDraftSaveResult(EssayDraftSavedDto? Saved, EssayDraftC
 
 public interface IEssayService
 {
-    bool IsOn { get; }
-
     Task<List<EssayListItemDto>> ListAsync(string? language, EssayStatus? status, EssayTaskType? taskType, Guid? materialId);
 
     // Null when the essay is not the user's

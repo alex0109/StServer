@@ -45,7 +45,6 @@ public class EssayExamTests : IClassFixture<ApiFactory>
 
     private WebApplicationFactory<Program> Host(string onExpiry = "Overtime") => _factory.WithWebHostBuilder(builder =>
     {
-        builder.UseSetting("Essays:Enabled", "true");
         builder.UseSetting("Essays:ExamOnExpiry", onExpiry);
         builder.ConfigureServices(services =>
         {
