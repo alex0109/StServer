@@ -34,6 +34,7 @@ public static class NoteMapper
             TextContent = RichTextJson.Parse(entity.TextContent),
             DrawingContent = entity.DrawingContent,
             Order = entity.Order,
+            IsSynced = entity.SourceKey != null,
             CreatedAt = entity.CreatedAt,
             UpdatedAt = entity.UpdatedAt
         };

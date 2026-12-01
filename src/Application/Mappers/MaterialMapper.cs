@@ -52,6 +52,7 @@ public static class MaterialMapper
                     TextContent = RichTextJson.Parse(m.TextContent),
                     DrawingContent = m.DrawingContent,
                     Order = m.Order,
+                    IsSynced = m.SourceKey != null,
                     CreatedAt = m.CreatedAt,
                     UpdatedAt = m.UpdatedAt
                 })
@@ -65,6 +66,9 @@ public static class MaterialMapper
             IsActive =  entity.IsActive,
             IsImported = entity.ImportedFromMaterialId is not null || entity.ImportedFromLibraryItemId is not null,
             IsFromLibrary = entity.ImportedFromLibraryItemId is not null,
+            IsLocked = entity.LockedAt is not null,
+            LibraryItemId = entity.ImportedFromLibraryItemId,
+            SourceRemoved = entity.SyncSourceGoneAt is not null,
             ImportedAt = entity.ImportedAt
         };
     }

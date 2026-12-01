@@ -1,3 +1,4 @@
+using Application.Sync;
 using Application.Constants;
 using Application.DTOs.Library;
 using Application.DTOs.Material;
@@ -24,6 +25,7 @@ public class LibraryService : ILibraryService
     private readonly TimeProvider _time;
     private readonly IContentLimits _limits;
     private readonly IUserProfileService? _profiles;
+    private readonly CopySyncOptions _copySync;
 
     public LibraryService(
         ILibraryRepository library,
@@ -32,8 +34,10 @@ public class LibraryService : ILibraryService
         ILimitLock limitLock,
         TimeProvider time,
         IContentLimits? limits = null,
-        IUserProfileService? profiles = null)
+        IUserProfileService? profiles = null,
+        CopySyncOptions? copySync = null)
     {
+        _copySync = copySync ?? new CopySyncOptions();
         _library = library;
         _materials = materials;
         _user = user;
@@ -62,7 +66,9 @@ public class LibraryService : ILibraryService
 
         var userId = _user.CurrentUserId;
         var isImported = userId is { } id && await _library.HasImportedAsync(item.Id, id);
-        var summary = LibraryRules.ToSummaryDto(item, userId, isImported);
+        // The same material "Start learning" would open
+        var hasMaterial = userId is { } viewer && await _library.FindCopyAsync(item.Id, viewer, item.SourceMaterialId) is not null;
+        var summary = LibraryRules.ToSummaryDto(item, userId, isImported, hasMaterial);
 
         return new LibraryItemDto
         {
@@ -79,6 +85,7 @@ public class LibraryService : ILibraryService
             UpdatedAt = summary.UpdatedAt,
             IsMine = summary.IsMine,
             IsImported = summary.IsImported,
+            HasMaterial = summary.HasMaterial,
             Content = LibrarySnapshotJson.FromDocument(item.Snapshot),
             // Only the author sees that their request is waiting
             PendingRequest = summary.IsMine ? await _library.GetPendingTypeForItemAsync(item.Id) : null,
@@ -98,7 +105,8 @@ public class LibraryService : ILibraryService
         await _limits.EnsureMaterialPlaceAsync(userId, libraryCopy: true);
 
         var copy = LibrarySnapshotMapper.ToMaterial(
-            LibrarySnapshotJson.FromDocument(item.Snapshot), item.Id, userId, _time.GetUtcNow().UtcDateTime);
+            LibrarySnapshotJson.FromDocument(item.Snapshot), item.Id, item.Version, userId, _time.GetUtcNow().UtcDateTime,
+            locked: _copySync.LockNewCopies);
         item.ImportsCount++;
 
         await _materials.AddAsync(copy);

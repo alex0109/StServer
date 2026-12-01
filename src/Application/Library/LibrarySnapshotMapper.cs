@@ -32,6 +32,7 @@ public static class LibrarySnapshotMapper
                 return new LibraryNoteSnapshot
                 {
                     Key = key,
+                    SourceKey = SourceKeys.FromOrigin(note.Id),
                     Title = note.Title,
                     Type = note.Type,
                     // The library shows text in the editor's shape, not in the database one
@@ -49,6 +50,7 @@ public static class LibrarySnapshotMapper
             notes.Add(new LibraryNoteSnapshot
             {
                 Key = notes.Count + 1,
+                SourceKey = SourceKeys.FromOrigin(essay.Id),
                 Title = essay.Title,
                 Type = NoteType.essay,
                 TextContent = System.Text.Json.JsonSerializer.SerializeToElement(EssayNoteConverter.ToDocument(text),
@@ -62,6 +64,7 @@ public static class LibrarySnapshotMapper
             .OrderBy(x => x.CreatedAt)
             .Select(dictionary => new LibraryDictionarySnapshot
             {
+                SourceKey = SourceKeys.FromOrigin(dictionary.Id),
                 Title = dictionary.Title,
                 Description = dictionary.Description,
                 Entries = dictionary.Entries
@@ -74,6 +77,7 @@ public static class LibrarySnapshotMapper
                         return new LibraryEntrySnapshot
                         {
                             Key = key,
+                            SourceKey = SourceKeys.FromOrigin(entry.Id),
                             Term = entry.Term,
                             Translation = entry.Translation,
                             Transcription = entry.Transcription,
@@ -97,6 +101,7 @@ public static class LibrarySnapshotMapper
             .ThenBy(x => x.Id)
             .Select(question => new LibraryQuestionSnapshot
             {
+                SourceKey = SourceKeys.FromOrigin(question.Id),
                 Title = question.Title,
                 Answer = question.Answer,
                 QuestionType = question.QuestionType,
@@ -107,7 +112,13 @@ public static class LibrarySnapshotMapper
                 EntryKey = question.DictionaryEntryId is Guid entryId && entryKeys.TryGetValue(entryId, out var entryKey) ? entryKey : null,
                 Options = question.Options
                     .OrderBy(x => x.Position)
-                    .Select(x => new LibraryOptionSnapshot { Name = x.Name, Position = x.Position, IsCorrect = x.IsCorrect })
+                    .Select(x => new LibraryOptionSnapshot
+                    {
+                        SourceKey = SourceKeys.FromOrigin(x.Id),
+                        Name = x.Name,
+                        Position = x.Position,
+                        IsCorrect = x.IsCorrect,
+                    })
                     .ToList(),
             })
             .ToList();
@@ -125,8 +136,10 @@ public static class LibrarySnapshotMapper
         };
     }
 
-    // A new material of the user, marked as imported from the library
-    public static Material ToMaterial(LibrarySnapshot snapshot, Guid libraryItemId, Guid userId, DateTime now)
+    // A new material of the user, marked as imported from the library. Every row taken from the snapshot keeps its
+    // key, so later versions can update it. Locked only when asked and when the snapshot has all its keys
+    public static Material ToMaterial(
+        LibrarySnapshot snapshot, Guid libraryItemId, int version, Guid userId, DateTime now, bool locked = false)
     {
         var material = new Material
         {
@@ -144,6 +157,11 @@ public static class LibrarySnapshotMapper
             Version = 1,
             ImportedFromLibraryItemId = libraryItemId,
             ImportedAt = now,
+            SyncSourceType = SyncSourceType.Library,
+            SyncSourceId = libraryItemId,
+            SyncedVersion = version,
+            SyncedAt = now,
+            LockedAt = locked && LibrarySnapshotKeys.IsKeyed(snapshot) ? now : null,
         };
 
         material.Assessments.Add(new Assessment { Id = Guid.NewGuid(), MaterialId = material.Id, UserId = userId });
@@ -180,6 +198,7 @@ public static class LibrarySnapshotMapper
                 TextContent = ToStoredText(note.TextContent),
                 DrawingContent = ToDocument(note.DrawingContent),
                 Order = order++,
+                SourceKey = note.SourceKey,
                 // A millisecond apart (the database keeps microseconds), so notes keep the library order
                 CreatedAt = now.AddMilliseconds(order),
                 UpdatedAt = now,
@@ -200,6 +219,7 @@ public static class LibrarySnapshotMapper
                 MaterialId = material.Id,
                 Title = dictionary.Title,
                 Description = dictionary.Description,
+                SourceKey = dictionary.SourceKey,
                 CreatedAt = now.AddMilliseconds(++dictionaryIndex),
                 UpdatedAt = now,
             };
@@ -221,6 +241,7 @@ public static class LibrarySnapshotMapper
                     Note = entry.Note,
                     Synonyms = [..entry.Synonyms],
                     Position = entry.Position,
+                    SourceKey = entry.SourceKey,
                     IsArchived = false,
                     CreatedAt = now,
                     UpdatedAt = now,
@@ -251,6 +272,7 @@ public static class LibrarySnapshotMapper
                 QuestionDifficulty = question.QuestionDifficulty,
                 Explanation = question.Explanation,
                 VideoSeconds = question.VideoSeconds,
+                SourceKey = question.SourceKey,
                 Version = 1,
                 IsActive = true,
                 CreatedAt = now.AddMilliseconds(++questionIndex),
@@ -263,6 +285,7 @@ public static class LibrarySnapshotMapper
                         Name = x.Name,
                         Position = x.Position,
                         IsCorrect = x.IsCorrect,
+                        SourceKey = x.SourceKey,
                     })
                     .ToList(),
             });

@@ -34,4 +34,6 @@ public class MaterialPodcast
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
     public DateTime? CompletedAt { get; set; }
+    // Set when the material's content or notes changed after it was made, e.g. by an update of a locked copy
+    public DateTime? StaleAt { get; set; }
 }

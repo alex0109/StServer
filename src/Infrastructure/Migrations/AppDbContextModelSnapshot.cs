@@ -341,6 +341,9 @@ namespace StServer.Migrations
                     b.Property<Guid>("MaterialId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("SourceKey")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(70)
@@ -359,6 +362,10 @@ namespace StServer.Migrations
                     b.HasIndex("UserId");
 
                     b.HasIndex("MaterialId", "UserId");
+
+                    b.HasIndex(new[] { "MaterialId", "SourceKey" }, "IX_Dictionaries_MaterialId_SourceKey")
+                        .IsUnique()
+                        .HasFilter("\"SourceKey\" IS NOT NULL");
 
                     b.ToTable("Dictionaries");
                 });
@@ -408,6 +415,9 @@ namespace StServer.Migrations
                     b.Property<Guid?>("SourceCorrectionId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("SourceKey")
+                        .HasColumnType("uuid");
+
                     b.PrimitiveCollection<List<string>>("Synonyms")
                         .IsRequired()
                         .HasColumnType("text[]");
@@ -435,6 +445,10 @@ namespace StServer.Migrations
                         .HasFilter("\"SourceCorrectionId\" IS NOT NULL");
 
                     b.HasIndex("DictionaryId", "Position");
+
+                    b.HasIndex(new[] { "DictionaryId", "SourceKey" }, "IX_DictionaryEntries_DictionaryId_SourceKey")
+                        .IsUnique()
+                        .HasFilter("\"SourceKey\" IS NOT NULL");
 
                     b.ToTable("DictionaryEntries");
                 });
@@ -1188,7 +1202,25 @@ namespace StServer.Migrations
                     b.Property<string>("Link")
                         .HasColumnType("text");
 
+                    b.Property<DateTime?>("LockedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("SyncSourceGoneAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("SyncSourceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("SyncSourceType")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("SyncedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("SyncedVersion")
                         .HasColumnType("integer");
 
                     b.Property<string>("Title")
@@ -1198,6 +1230,9 @@ namespace StServer.Migrations
 
                     b.Property<int>("Type")
                         .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UnlockedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -1217,6 +1252,9 @@ namespace StServer.Migrations
                     b.HasIndex("UserId", "ImportedFromLibraryItemId");
 
                     b.HasIndex("UserId", "ImportedFromMaterialId");
+
+                    b.HasIndex(new[] { "SyncSourceType", "SyncSourceId", "SyncedVersion" }, "IX_Materials_SyncSource")
+                        .HasFilter("\"LockedAt\" IS NOT NULL");
 
                     b.ToTable("Materials");
                 });
@@ -1435,6 +1473,9 @@ namespace StServer.Migrations
                         .IsRequired()
                         .HasColumnType("jsonb");
 
+                    b.Property<DateTime?>("StaleAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
@@ -1525,6 +1566,9 @@ namespace StServer.Migrations
                     b.Property<Guid>("MaterialId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime?>("StaleAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<JsonDocument>("Transcript")
                         .IsRequired()
                         .HasColumnType("jsonb");
@@ -1583,6 +1627,9 @@ namespace StServer.Migrations
                     b.Property<int>("Order")
                         .HasColumnType("integer");
 
+                    b.Property<Guid?>("SourceKey")
+                        .HasColumnType("uuid");
+
                     b.Property<JsonDocument>("TextContent")
                         .HasColumnType("jsonb");
 
@@ -1608,6 +1655,10 @@ namespace StServer.Migrations
                     b.HasIndex("UserId");
 
                     b.HasIndex("MaterialId", "UserId");
+
+                    b.HasIndex(new[] { "MaterialId", "SourceKey" }, "IX_Notes_MaterialId_SourceKey")
+                        .IsUnique()
+                        .HasFilter("\"SourceKey\" IS NOT NULL");
 
                     b.HasIndex(new[] { "MaterialId" }, "IX_Notes_SingleSummary")
                         .IsUnique()
@@ -1641,9 +1692,16 @@ namespace StServer.Migrations
                     b.Property<Guid>("QuestionId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("SourceKey")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("QuestionId");
+                    b.HasIndex(new[] { "QuestionId" }, "IX_Options_QuestionId");
+
+                    b.HasIndex(new[] { "QuestionId", "SourceKey" }, "IX_Options_QuestionId_SourceKey")
+                        .IsUnique()
+                        .HasFilter("\"SourceKey\" IS NOT NULL");
 
                     b.ToTable("Options");
                 });
@@ -1689,6 +1747,9 @@ namespace StServer.Migrations
                     b.Property<Guid?>("SourceCorrectionId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("SourceKey")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -1711,8 +1772,6 @@ namespace StServer.Migrations
                     b.HasIndex("DictionaryEntryId")
                         .IsUnique();
 
-                    b.HasIndex("MaterialId");
-
                     b.HasIndex("NoteId");
 
                     b.HasIndex("SourceCorrectionId")
@@ -1722,6 +1781,12 @@ namespace StServer.Migrations
 
                     b.HasIndex(new[] { "DeletedAt" }, "IX_Questions_DeletedAt")
                         .HasFilter("\"DeletedAt\" IS NOT NULL");
+
+                    b.HasIndex(new[] { "MaterialId" }, "IX_Questions_MaterialId");
+
+                    b.HasIndex(new[] { "MaterialId", "SourceKey" }, "IX_Questions_MaterialId_SourceKey")
+                        .IsUnique()
+                        .HasFilter("\"SourceKey\" IS NOT NULL AND \"DeletedAt\" IS NULL");
 
                     b.ToTable("Questions");
                 });

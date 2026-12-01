@@ -1,3 +1,4 @@
+using Application.Sync;
 using Application.Constants;
 using Application.DTOs.Option;
 using Application.DTOs.Question;
@@ -15,6 +16,7 @@ public class QuestionService : IQuestionService
     private readonly IQuestionRepository _repo;
     private readonly IUserContext _user;
     private readonly IOptionService _optionService;
+    private readonly ICopyLocks? _locks;
     private readonly ILimitLock _limitLock;
     private readonly int _leechLapses;
     private readonly IContentLimits _limits;
@@ -25,8 +27,10 @@ public class QuestionService : IQuestionService
         IOptionService optionService,
         ILimitLock limitLock,
         FlashcardSchedulerOptions? schedulerOptions = null,
-        IContentLimits? limits = null)
+        IContentLimits? limits = null,
+        ICopyLocks? locks = null)
     {
+        _locks = locks;
         _repo = repo;
         _user = user;
         _optionService = optionService;
@@ -135,6 +139,7 @@ public class QuestionService : IQuestionService
         if (question is null)
             return null;
 
+        await SyncedContent.EnsureEditableAsync(_locks, question.SourceKey, question.MaterialId);
         ValidateUpdate(question.QuestionType, questionDto);
 
         QuestionMapper.ApplyUpdate(question, questionDto);
@@ -172,7 +177,8 @@ public class QuestionService : IQuestionService
 
         if (question is null)
             return false;
-        
+
+        await SyncedContent.EnsureEditableAsync(_locks, question.SourceKey, question.MaterialId);
         question.IsActive = false;
         question.DeletedAt = DateTime.UtcNow;
         

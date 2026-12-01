@@ -33,8 +33,14 @@ public static class DependencyInjection
         ContentLimitsOptions? contentLimitsOptions = null,
         PricingOptions? pricingOptions = null,
         MaterialHistoryOptions? materialHistoryOptions = null,
-        Application.Essays.EssaysOptions? essaysOptions = null)
+        Application.Essays.EssaysOptions? essaysOptions = null,
+        Application.Sync.CopySyncOptions? copySyncOptions = null)
     {
+        services.AddSingleton(copySyncOptions ?? new Application.Sync.CopySyncOptions());
+        services.AddScoped<Application.Interfaces.ISyncSource, Application.Sync.LibrarySnapshotSource>();
+        services.AddScoped<Application.Sync.ICopySyncService, Application.Sync.CopySyncService>();
+        services.AddScoped<Application.Sync.ILibraryCopyLockService, Application.Sync.LibraryCopyLockService>();
+        services.AddScoped<Application.Jobs.CopySyncJob>();
         services.AddSingleton(pricingOptions ?? new PricingOptions());
         services.AddScoped<IMaterialService, MaterialService>();
         services.AddScoped<IQuestionService, QuestionService>();

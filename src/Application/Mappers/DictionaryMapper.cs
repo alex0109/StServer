@@ -28,6 +28,7 @@ public static class DictionaryMapper
             MaterialId = entity.MaterialId,
             Title = entity.Title,
             Description = entity.Description,
+            IsSynced = entity.SourceKey != null,
             Entries = entity.Entries
                 .OrderBy(e => e.Position)
                 .Select(ToEntryDto)
@@ -77,6 +78,7 @@ public static class DictionaryMapper
         {
             Id = entity.Id,
             DictionaryId = entity.DictionaryId,
+            IsSynced = entity.SourceKey != null,
             Term = entity.Term,
             Translation = entity.Translation,
             Transcription = entity.Transcription,

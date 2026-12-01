@@ -109,6 +109,30 @@ public class LibraryImportEndpointsTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task AnAdminsImport_IsTheirs_ButOffersAStart_UntilTheyHaveAMaterial()
+    {
+        var title = $"Mine {Guid.NewGuid():N}"[..20];
+        var id = (await ImportAsync(Payload(title))).GetProperty("item").GetProperty("id").GetGuid();
+        var admin = _factory.CreateAdminClient();
+
+        async Task<JsonElement> CardAsync() =>
+            (await admin.GetFromJsonAsync<JsonElement>($"/api/library?search={Uri.EscapeDataString(title)}", Ct))
+            .GetProperty("items").EnumerateArray().Single();
+
+        // The file has no original behind it: "yours", yet nothing to continue
+        var card = await CardAsync();
+        card.GetProperty("isMine").GetBoolean().ShouldBeTrue();
+        card.GetProperty("hasMaterial").GetBoolean().ShouldBeFalse();
+        (await admin.GetFromJsonAsync<JsonElement>($"/api/library/{id}", Ct)).GetProperty("hasMaterial").GetBoolean().ShouldBeFalse();
+
+        var start = await admin.PostAsync($"/api/library/{id}/start", null, Ct);
+        start.StatusCode.ShouldBe(HttpStatusCode.OK, await start.Content.ReadAsStringAsync(Ct));
+
+        (await CardAsync()).GetProperty("hasMaterial").GetBoolean().ShouldBeTrue();
+        (await admin.GetFromJsonAsync<JsonElement>($"/api/library/{id}", Ct)).GetProperty("hasMaterial").GetBoolean().ShouldBeTrue();
+    }
+
+    [Fact]
     public async Task SameTitleAgain_UpdatesInsteadOfMakingATwin()
     {
         var title = $"Twice {Guid.NewGuid():N}"[..20];
@@ -154,5 +178,63 @@ public class LibraryImportEndpointsTests : IClassFixture<ApiFactory>
             .ShouldBe(HttpStatusCode.Forbidden);
         (await _factory.CreateClientWithoutAuth().PostAsync(ImportUrl, Json(body), Ct)).StatusCode
             .ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task ANewVersion_KeepsTheKeysOfUnchangedElements_AndCopiesCarryThem()
+    {
+        var title = $"Keys {Guid.NewGuid():N}"[..20];
+        var first = await ImportAsync(Payload(title));
+        var id = first.GetProperty("item").GetProperty("id").GetGuid();
+
+        // The preview of a corrected file saves nothing and tells which elements keep their keys
+        var previewResponse = await _factory.CreateAdminClient()
+            .PostAsync($"{ImportUrl}/preview", Json(Payload(title, "Який артикль, нарешті?")), Ct);
+        previewResponse.StatusCode.ShouldBe(HttpStatusCode.OK, await previewResponse.Content.ReadAsStringAsync(Ct));
+        var preview = await previewResponse.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        preview.GetProperty("created").GetBoolean().ShouldBeFalse();
+        preview.GetProperty("keys").GetProperty("carried").GetInt32().ShouldBeGreaterThan(0);
+        preview.GetProperty("keys").GetProperty("ambiguous").GetArrayLength().ShouldBe(0);
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            (await db.LibraryItems.SingleAsync(x => x.Id == id, Ct)).Version.ShouldBe(1);
+        }
+
+        var userId = Guid.NewGuid();
+        var added = await _factory.CreateAuthenticatedClient(userId).PostAsync($"/api/library/{id}/import", null, Ct);
+        added.StatusCode.ShouldBe(HttpStatusCode.OK, await added.Content.ReadAsStringAsync(Ct));
+
+        await ImportAsync(Payload(title, "Який артикль, нарешті?"));
+
+        using var check = _factory.Services.CreateScope();
+        var data = check.ServiceProvider.GetRequiredService<AppDbContext>();
+        var item = await data.LibraryItems.SingleAsync(x => x.Id == id, Ct);
+        var snapshot = Application.Library.LibrarySnapshotJson.FromDocument(item.Snapshot);
+        var copy = await data.Materials
+            .Include(x => x.Questions)
+            .Include(x => x.Dictionaries).ThenInclude(x => x.Entries)
+            .SingleAsync(x => x.UserId == userId && x.ImportedFromLibraryItemId == id, Ct);
+
+        item.Version.ShouldBe(2);
+        copy.SyncSourceId.ShouldBe(id);
+        copy.SyncedVersion.ShouldBe(1);
+        // The questions that did not change keep the key the copy has; the edited one got a new key
+        var copyKeys = copy.Questions.Select(x => x.SourceKey).ToHashSet();
+        snapshot.Questions.Count(x => copyKeys.Contains(x.SourceKey)).ShouldBe(2);
+        copy.Dictionaries.Single().Entries.Select(x => x.SourceKey)
+            .ShouldBe(snapshot.Dictionaries[0].Entries.Select(x => x.SourceKey), ignoreOrder: true);
+    }
+
+    [Fact]
+    public async Task KeysForOldSnapshots_AreForTheAdminOnly_AndADryRunByDefault()
+    {
+        var user = await _factory.CreateAuthenticatedClient(Guid.NewGuid()).PostAsync("/api/admin/library/keys", null, Ct);
+        user.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+
+        var admin = await _factory.CreateAdminClient().PostAsync("/api/admin/library/keys", null, Ct);
+        admin.StatusCode.ShouldBe(HttpStatusCode.OK, await admin.Content.ReadAsStringAsync(Ct));
+        (await admin.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("dryRun").GetBoolean().ShouldBeTrue();
     }
 }

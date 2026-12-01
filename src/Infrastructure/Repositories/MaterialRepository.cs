@@ -64,6 +64,7 @@ public class MaterialRepository : IMaterialRepository
                         Title = n.Title,
                         Type = n.Type,
                         Order = n.Order,
+                        IsSynced = n.SourceKey != null,
                         CreatedAt = n.CreatedAt,
                         UpdatedAt = n.UpdatedAt,
                     })
@@ -76,6 +77,9 @@ public class MaterialRepository : IMaterialRepository
                 IsActive = m.IsActive,
                 IsImported = m.ImportedFromMaterialId != null || m.ImportedFromLibraryItemId != null,
                 IsFromLibrary = m.ImportedFromLibraryItemId != null,
+                IsLocked = m.LockedAt != null,
+                LibraryItemId = m.ImportedFromLibraryItemId,
+                SourceRemoved = m.SyncSourceGoneAt != null,
                 ImportedAt = m.ImportedAt,
             })
             .AsSplitQuery()

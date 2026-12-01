@@ -28,6 +28,8 @@ public class DictionaryEntry
     public string? Note { get; set; }
     public List<string> Synonyms { get; set; } = [];
     public int Position { get; set; }
+    // Key of the element in the source the copy follows (library snapshot or material); null for the user's own rows
+    public Guid? SourceKey { get; set; }
     public bool IsArchived { get; set; }
     public Question? Question { get; set; }
     // The essay correction this word was added from; the word stays when the essay goes

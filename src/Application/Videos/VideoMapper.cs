@@ -10,5 +10,6 @@ public static class VideoMapper
         video.Language,
         VideoTranscript.FromDocument(video.Transcript).Segments.Select(x => new VideoSegmentDto(x.Start, x.Text)).ToList(),
         video.IsClipped,
-        video.UpdatedAt);
+        video.UpdatedAt,
+        video.StaleAt);
 }

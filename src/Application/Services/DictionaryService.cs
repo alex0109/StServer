@@ -1,3 +1,4 @@
+using Application.Sync;
 using Application.MaterialHistory;
 using Application.DTOs.Dictionary;
 using Application.DTOs.Question;
@@ -13,6 +14,7 @@ public class DictionaryService : IDictionaryService
     private readonly IDictionaryRepository _dictionaryRepository;
     private readonly IContentLimits _limits;
     private readonly IMaterialActivityRecorder? _activity;
+    private readonly ICopyLocks? _locks;
     private readonly IMaterialRepository _materialRepository;
     private readonly IUserContext _user;
     private readonly ILimitLock _limitLock;
@@ -23,8 +25,10 @@ public class DictionaryService : IDictionaryService
         IUserContext user,
         ILimitLock limitLock,
         IContentLimits? limits = null,
-        IMaterialActivityRecorder? activity = null)
+        IMaterialActivityRecorder? activity = null,
+        ICopyLocks? locks = null)
     {
+        _locks = locks;
         _dictionaryRepository = dictionaryRepository;
         _materialRepository = materialRepository;
         _user = user;
@@ -77,6 +81,7 @@ public class DictionaryService : IDictionaryService
         var dictionary = await _dictionaryRepository.GetByIdAsync(dictionaryId, _user.UserId);
         if (dictionary is null) return null;
 
+        await SyncedContent.EnsureEditableAsync(_locks, dictionary.SourceKey, dictionary.MaterialId);
         DictionaryMapper.ApplyUpdate(dictionary, dto);
         await _dictionaryRepository.SaveChangesAsync();
 
@@ -85,6 +90,9 @@ public class DictionaryService : IDictionaryService
 
     public async Task<bool> DeleteAsync(Guid dictionaryId)
     {
+        if (await _dictionaryRepository.GetByIdAsync(dictionaryId, _user.UserId) is { SourceKey: not null } dictionary)
+            await SyncedContent.EnsureEditableAsync(_locks, dictionary.SourceKey, dictionary.MaterialId);
+
         return await _dictionaryRepository.DeleteAsync(dictionaryId, _user.UserId);
     }
 
@@ -132,14 +140,26 @@ public class DictionaryService : IDictionaryService
         var entry = await _dictionaryRepository.GetEntryByIdAsync(entryId, _user.UserId);
         if (entry is null) return null;
 
+        // Archiving is the learner's own; the word itself belongs to the source
+        if (ChangesWord(dto))
+            await SyncedContent.EnsureEntryEditableAsync(_locks, entry.SourceKey, entry.DictionaryId);
+
         DictionaryMapper.ApplyEntryUpdate(entry, dto);
         await _dictionaryRepository.SaveChangesAsync();
 
         return DictionaryMapper.ToEntryDto(entry);
     }
 
+    private static bool ChangesWord(DictionaryEntryUpdateDto dto) =>
+        dto.Term is not null || dto.Translation is not null || dto.Transcription is not null
+        || dto.PartOfSpeech is not null || dto.Article is not null || dto.GrammarInfo is not null
+        || dto.Example is not null || dto.ExampleTranslation is not null || dto.Note is not null || dto.Synonyms is not null;
+
     public async Task<bool> DeleteEntryAsync(Guid entryId)
     {
+        if (await _dictionaryRepository.GetEntryByIdAsync(entryId, _user.UserId) is { SourceKey: not null } entry)
+            await SyncedContent.EnsureEntryEditableAsync(_locks, entry.SourceKey, entry.DictionaryId);
+
         return await _dictionaryRepository.DeleteEntryAsync(entryId, _user.UserId);
     }
 
@@ -154,6 +174,10 @@ public class DictionaryService : IDictionaryService
         // Порядок має містити рівно всі записи словника, без чужих і без пропусків
         if (ids.Count != entries.Count || ids.Any(id => !entriesById.ContainsKey(id)))
             return null;
+
+        // Words from the source keep the source's order, an update would put them back anyway
+        if (entries.FirstOrDefault(x => x.SourceKey is not null) is { } synced)
+            await SyncedContent.EnsureEntryEditableAsync(_locks, synced.SourceKey, synced.DictionaryId);
 
         var now = DateTime.UtcNow;
         for (var i = 0; i < ids.Count; i++)

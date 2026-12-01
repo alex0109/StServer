@@ -75,7 +75,7 @@ public static partial class LibraryRules
         ReviewedAt = request.ReviewedAt,
     };
 
-    public static LibraryItemSummaryDto ToSummaryDto(LibraryItem item, Guid? userId, bool isImported) => new()
+    public static LibraryItemSummaryDto ToSummaryDto(LibraryItem item, Guid? userId, bool isImported, bool hasMaterial = false) => new()
     {
         Id = item.Id,
         Title = item.Title,
@@ -90,6 +90,7 @@ public static partial class LibraryRules
         UpdatedAt = item.UpdatedAt,
         IsMine = item.AuthorUserId == userId,
         IsImported = isImported,
+        HasMaterial = hasMaterial,
     };
 
     // Takes the snapshot's title, type and counts into the item

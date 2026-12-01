@@ -28,4 +28,8 @@ public enum AdminAction
     MigrateEssayNotes = 14,
     // Essay notes deleted after their essays were checked
     DeleteMovedEssayNotes = 15,
+    // Keys given once to library snapshots made before keys, so copies can follow updates
+    AssignLibraryKeys = 16,
+    // Library copies made before locking, locked when they still match the library
+    LockLibraryCopies = 17,
 }

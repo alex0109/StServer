@@ -119,3 +119,24 @@ public sealed class NoEssayJobs : IEssayJobs
     {
     }
 }
+
+public sealed class HangfireCopySyncJobs : ICopySyncJobs
+{
+    private readonly IBackgroundJobClient _jobs;
+
+    public HangfireCopySyncJobs(IBackgroundJobClient jobs)
+    {
+        _jobs = jobs;
+    }
+
+    public void SyncSource(Domain.Utility.Material.SyncSourceType type, Guid sourceId) =>
+        _jobs.Enqueue<CopySyncJob>(x => x.SyncSource(type, sourceId));
+}
+
+// Tests update copies by calling the sync service themselves
+public sealed class NoCopySyncJobs : ICopySyncJobs
+{
+    public void SyncSource(Domain.Utility.Material.SyncSourceType type, Guid sourceId)
+    {
+    }
+}

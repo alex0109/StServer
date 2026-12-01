@@ -22,4 +22,7 @@ public interface IMaterialService
     
     Task<MaterialResponseDto?> DeleteTagFromMaterialAsync(Guid materialId, Guid tagId);
 
+    // Makes a locked library copy the user's own for good: everything editable, no more updates
+    Task<MaterialResponseDto?> UnlockAsync(Guid materialId, MaterialUnlockDto dto);
+
 }

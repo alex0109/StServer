@@ -6,6 +6,8 @@ namespace Application.DTOs.Question;
 
 public class QuestionResponseDto
 {
+    // Came from the source the copy follows; in a locked copy it can't be changed or deleted
+    public bool IsSynced { get; set; }
     public Guid Id { get; set; }
     public Guid MaterialId { get; set; }
     public Guid? NoteId { get; set; }

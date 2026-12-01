@@ -232,7 +232,7 @@ public class EssayCopyTests
         note.Type.ShouldBe(Domain.Utility.Note.NoteType.essay);
         note.EssayTask.ShouldBe("Skriv til Kari.");
 
-        var imported = Application.Library.LibrarySnapshotMapper.ToMaterial(snapshot, Guid.NewGuid(), Guid.NewGuid(), Now);
+        var imported = Application.Library.LibrarySnapshotMapper.ToMaterial(snapshot, Guid.NewGuid(), 1, Guid.NewGuid(), Now);
         imported.Notes.ShouldBeEmpty();
         var essay = imported.Essays.Single();
         essay.Drafts.Single().Text.ShouldBe("Hei, Kari!\nHvordan har du det?");

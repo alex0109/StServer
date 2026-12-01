@@ -5,6 +5,8 @@ namespace Application.DTOs.Note;
 
 public class NoteResponseDto
 {
+    // Came from the source the copy follows; in a locked copy it can't be changed or deleted
+    public bool IsSynced { get; set; }
     public Guid Id { get; set; }
     public Guid MaterialId { get; set; }
     public required string Title { get; set; }

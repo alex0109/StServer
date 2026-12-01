@@ -28,6 +28,8 @@ public class Question
     // Second of the material's video where the answer is; set for questions made from its subtitles
     public int? VideoSeconds { get; set; }
     public int Version { get; set; } = 1;
+    // Key of the element in the source the copy follows (library snapshot or material); null for the user's own rows
+    public Guid? SourceKey { get; set; }
     public bool IsActive { get; set; } = true;
     public required DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }

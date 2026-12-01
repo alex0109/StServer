@@ -1,3 +1,4 @@
+using Application.Sync;
 using Application.MaterialHistory;
 using Application.Constants;
 using Application.Content;
@@ -18,6 +19,7 @@ public class NoteService : INoteService
     private readonly IUserContext _user;
     private readonly ILimitLock _limitLock;
     private readonly IEssayRepository? _essayRepo;
+    private readonly ICopyLocks? _locks;
 
     public NoteService(
         INoteRepository repo,
@@ -25,8 +27,10 @@ public class NoteService : INoteService
         ILimitLock limitLock,
         IContentLimits? limits = null,
         IMaterialActivityRecorder? activity = null,
-        IEssayRepository? essayRepo = null)
+        IEssayRepository? essayRepo = null,
+        ICopyLocks? locks = null)
     {
+        _locks = locks;
         _repo = repo;
         _user = user;
         _limitLock = limitLock;
@@ -113,6 +117,8 @@ public class NoteService : INoteService
         if (note is null)
             return null;
 
+        await SyncedContent.EnsureEditableAsync(_locks, note.SourceKey, note.MaterialId);
+
         // Essay notes left from before the essays section are read-only: essays are written there
         if (note.Type == NoteType.essay)
             throw new BadRequestException("Essays are written in the essays section now");
@@ -131,6 +137,9 @@ public class NoteService : INoteService
 
     public async Task<bool> DeleteAsync(Guid noteId, Guid materialId)
     {
+        if (await _repo.GetByIdAsync(noteId, materialId, _user.UserId) is { SourceKey: not null } note)
+            await SyncedContent.EnsureEditableAsync(_locks, note.SourceKey, note.MaterialId);
+
         var result = await _repo.DeleteAsync(noteId, materialId, _user.UserId);
         
         await _repo.SaveChangesAsync();

@@ -40,5 +40,13 @@ public interface ILibraryAdminService
     // A ready material from a file goes to the library at once; the same title updates it
     Task<LibraryAdminImportResultDto> ImportAsync(LibraryAdminImportDto dto);
 
+    // What ImportAsync would do with the file, nothing saved
+    Task<LibraryAdminImportPreviewDto> PreviewImportAsync(LibraryAdminImportDto dto);
+
+    // Gives keys to the published snapshots made before keys; a dry run only reports
+    Task<LibraryKeysReportDto> AssignKeysAsync(bool dryRun);
+
+    Task<List<LibraryCopyStatsDto>> GetCopyStatsAsync();
+
     Task<bool> RemoveItemAsync(Guid itemId);
 }

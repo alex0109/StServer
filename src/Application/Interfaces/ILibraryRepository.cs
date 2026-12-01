@@ -15,6 +15,11 @@ public interface ILibraryRepository
 
     Task<LibraryItem?> GetItemAsync(Guid itemId);
 
+    Task<List<Guid>> GetPublishedItemIdsAsync();
+
+    // Copies of every item that has any, counted by how they follow it
+    Task<List<LibraryCopyStatsDto>> GetCopyStatsAsync();
+
     Task<LibraryItem?> GetPublishedItemAsync(Guid authorUserId, string title);
 
     Task<bool> HasImportedAsync(Guid itemId, Guid userId);

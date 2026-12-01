@@ -11,4 +11,6 @@ public class Option
     public required string Name { get; set; }
     public int Position { get; set; }
     public bool IsCorrect { get; set; }
+    // Key of the element in the source the copy follows (library snapshot or material); null for the user's own rows
+    public Guid? SourceKey { get; set; }
 }
