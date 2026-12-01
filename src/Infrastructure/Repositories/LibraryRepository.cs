@@ -21,6 +21,8 @@ public class LibraryRepository : ILibraryRepository
         _db.Materials
             .AsNoTracking()
             .Include(m => m.Notes)
+            .Include(m => m.Essays)
+                .ThenInclude(e => e.Drafts)
             .Include(m => m.Questions)
                 .ThenInclude(q => q.Options)
             .Include(m => m.Dictionaries)
@@ -66,6 +68,9 @@ public class LibraryRepository : ILibraryRepository
                 UpdatedAt = x.UpdatedAt,
                 IsMine = x.AuthorUserId == userId,
                 IsImported = _db.Materials.Any(m => m.UserId == userId && m.ImportedFromLibraryItemId == x.Id),
+                // As FindCopyAsync: a copy, or the author's original
+                HasMaterial = _db.Materials.Any(m => m.UserId == userId
+                                                     && (m.ImportedFromLibraryItemId == x.Id || m.Id == x.SourceMaterialId)),
             })
             .ToListAsync();
 
@@ -74,6 +79,51 @@ public class LibraryRepository : ILibraryRepository
 
     public Task<LibraryItem?> GetItemAsync(Guid itemId) =>
         _db.LibraryItems.FirstOrDefaultAsync(x => x.Id == itemId);
+
+    public Task<List<Guid>> GetPublishedItemIdsAsync() =>
+        _db.LibraryItems
+            .Where(x => x.Status == LibraryItemStatus.Published)
+            .OrderBy(x => x.PublishedAt)
+            .Select(x => x.Id)
+            .ToListAsync();
+
+    public async Task<List<LibraryCopyStatsDto>> GetCopyStatsAsync()
+    {
+        var versions = await _db.LibraryItems.ToDictionaryAsync(x => x.Id, x => x.Version);
+
+        // Small rows, counted here: the admin panel asks rarely
+        var copies = await _db.Materials
+            .Where(m => m.ImportedFromLibraryItemId != null)
+            .Select(m => new
+            {
+                ItemId = m.ImportedFromLibraryItemId!.Value,
+                IsLocked = m.LockedAt != null && m.SyncSourceGoneAt == null,
+                IsUnlocked = m.UnlockedAt != null,
+                m.SyncedVersion,
+                m.SyncedAt,
+            })
+            .ToListAsync();
+
+        return copies
+            .GroupBy(x => x.ItemId)
+            .Select(g =>
+            {
+                var version = versions.GetValueOrDefault(g.Key);
+                var locked = g.Where(x => x.IsLocked).ToList();
+                var unlocked = g.Count(x => x.IsUnlocked);
+                return new LibraryCopyStatsDto
+                {
+                    ItemId = g.Key,
+                    Version = version,
+                    Locked = locked.Count,
+                    Lagging = locked.Count(x => x.SyncedVersion is null || x.SyncedVersion < version),
+                    Unlocked = unlocked,
+                    Free = g.Count() - locked.Count - unlocked,
+                    LastSyncedAt = locked.Max(x => x.SyncedAt),
+                };
+            })
+            .ToList();
+    }
 
     public Task<LibraryItem?> GetPublishedItemAsync(Guid authorUserId, string title) =>
         _db.LibraryItems.FirstOrDefaultAsync(x =>

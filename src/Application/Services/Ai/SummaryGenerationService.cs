@@ -1,3 +1,4 @@
+using Application.Sync;
 using Domain.Utility.Ai;
 using Application.Ai.Pricing;
 using System.Text.Json;
@@ -52,6 +53,9 @@ public class SummaryGenerationService : ISummaryGenerationService
 
         if (summary.Type != NoteType.summary)
             throw new BadRequestException("Only a summary note can be generated");
+
+        // Checked before the AI is asked, so a refused summary costs nothing
+        if (summary.SourceKey is not null) SyncedContent.EnsureMaterialEditable(material);
 
         var notes = (await _noteRepository.GetAllAsync(materialId, userId))
             .Where(x => x.Id != noteId && x.Type is NoteType.text or NoteType.essay)

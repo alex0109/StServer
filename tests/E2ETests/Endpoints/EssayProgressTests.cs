@@ -46,7 +46,6 @@ public class EssayProgressTests : IClassFixture<ApiFactory>
         _factory = factory;
         _host = factory.WithWebHostBuilder(builder =>
         {
-            builder.UseSetting("Essays:Enabled", "true");
             builder.ConfigureServices(services =>
             {
                 services.RemoveAll<IAiProvider>();
@@ -125,7 +124,6 @@ public class EssayProgressTests : IClassFixture<ApiFactory>
         // The shared test host has no speech keys, like a server without Azure
         var host = _factory.WithWebHostBuilder(builder =>
         {
-            builder.UseSetting("Essays:Enabled", "true");
             builder.ConfigureServices(services =>
             {
                 services.RemoveAll<IAiProvider>();

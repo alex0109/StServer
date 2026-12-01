@@ -33,6 +33,17 @@ public class Material
     // Set when the material is a copy of a library material, no FK: it may leave the library
     public Guid? ImportedFromLibraryItemId { get; set; }
     public DateTime? ImportedAt { get; set; }
+    // The source a copy follows: its content comes from there and is updated from there while the copy is locked
+    public SyncSourceType? SyncSourceType { get; set; }
+    public Guid? SyncSourceId { get; set; }
+    // Version of the source last applied to the copy, and when
+    public int? SyncedVersion { get; set; }
+    public DateTime? SyncedAt { get; set; }
+    // Set while the copy is locked: rows from the source can't be edited, updates come in. Unlocking is for good
+    public DateTime? LockedAt { get; set; }
+    public DateTime? UnlockedAt { get; set; }
+    // The source is gone (removed from the library): the copy keeps what it has and gets no more updates
+    public DateTime? SyncSourceGoneAt { get; set; }
     // Optional date the user wants to be ready by, in their own calendar
     public DateOnly? Deadline { get; set; }
     // Set on the "From my essays" material of one essay language, made when a correction is first turned into a word

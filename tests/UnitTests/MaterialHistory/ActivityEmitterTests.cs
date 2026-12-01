@@ -319,12 +319,12 @@ public class ActivityEmitterTests
         notes.Setup(x => x.MaterialExistsAsync(_materialId, _userId)).ReturnsAsync(true);
         var sut = new NoteService(notes.Object, _user.Object, LimitLock().Object, activity: _activity.Object);
 
-        var note = await sut.CreateAsync(_materialId, new NoteCreateDto { Title = "Essay", Type = NoteType.essay });
+        var note = await sut.CreateAsync(_materialId, new NoteCreateDto { Title = "Notes", Type = NoteType.text });
 
         var activity = _recorded.ShouldHaveSingleItem();
         activity.Type.ShouldBe(MaterialActivityType.NoteCreated);
         activity.DedupeKey.ShouldBe(MaterialActivities.NoteKey(note!.Id));
-        MaterialActivities.Read<NotePayload>(activity)!.NoteType.ShouldBe(NoteType.essay);
+        MaterialActivities.Read<NotePayload>(activity)!.NoteType.ShouldBe(NoteType.text);
     }
 
     [Fact]
@@ -341,42 +341,6 @@ public class ActivityEmitterTests
         _recorded.ShouldBeEmpty();
     }
 
-    [Fact]
-    public async Task EssayCheck_RecordsOnce_KeyedByTheStoredCheckTime()
-    {
-        const string answer = """
-            {
-              "taskResponse": {"score": 70, "comment": "Ok."},
-              "coherence": {"score": 70, "comment": "Ok."},
-              "vocabulary": {"score": 70, "comment": "Ok."},
-              "grammar": {"score": 70, "comment": "Ok."},
-              "strengths": [], "improvements": [],
-              "corrections": [{"original": "alot", "correction": "a lot", "explanation": "Two words.", "category": "spelling"}]
-            }
-            """;
-        var notes = new Mock<INoteRepository>();
-        var note = new Note
-        {
-            Id = Guid.NewGuid(), UserId = _userId, MaterialId = _materialId, Title = "City", Type = NoteType.essay,
-            TextContent = Text(string.Join(' ', Enumerable.Repeat("Cities grow fast and people move.", 8))),
-        };
-        notes.Setup(x => x.GetByIdAsync(note.Id, _materialId, _userId)).ReturnsAsync(note);
-        var ai = new Mock<IAiService>();
-        ai.Setup(x => x.RunAsync(It.IsAny<IAiPrompt<EssayReviewDraft>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((IAiPrompt<EssayReviewDraft> prompt, CancellationToken _) =>
-                new AiResult<EssayReviewDraft>(prompt.Parse(answer), FakeAiProvider.Completion("A", answer)));
-        var time = new Mock<TimeProvider>();
-        time.Setup(x => x.GetUtcNow()).Returns(new DateTimeOffset(2026, 11, 28, 9, 30, 0, TimeSpan.Zero));
-        var sut = new EssayReviewService(notes.Object, ai.Object, _user.Object, time.Object, activity: _activity.Object);
-
-        await sut.ReviewAsync(_materialId, note.Id, TestContext.Current.CancellationToken);
-
-        var activity = _recorded.ShouldHaveSingleItem();
-        activity.Type.ShouldBe(MaterialActivityType.EssayChecked);
-        var stored = note.EssayReview!.RootElement.GetProperty("checkedAt").GetString()!;
-        activity.DedupeKey.ShouldBe(MaterialActivities.EssayKey(note.Id, stored));
-        MaterialActivities.Read<EssayPayload>(activity).ShouldBe(new EssayPayload(note.Id, 70, 48, 1, null));
-    }
 
     // ---- Material status
 

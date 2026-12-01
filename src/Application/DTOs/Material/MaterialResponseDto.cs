@@ -24,6 +24,12 @@ public class MaterialResponseDto
     public bool IsImported { get; set; }
     // Imported from the global library (not from a share link)
     public bool IsFromLibrary { get; set; }
+    // A copy that follows the library: its library rows can't be edited, updates come in
+    public bool IsLocked { get; set; }
+    // The library material it was added from, also after it was made the user's own
+    public Guid? LibraryItemId { get; set; }
+    // A locked copy whose library material was removed: it keeps what it has, no more updates come
+    public bool SourceRemoved { get; set; }
     public DateTime? ImportedAt { get; set; }
     public DateOnly? Deadline { get; set; }
 }

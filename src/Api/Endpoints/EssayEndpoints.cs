@@ -11,11 +11,9 @@ public static class EssayEndpoints
 {
     public static void MapEssayEndpoints(this WebApplication app)
     {
-        // Behind the essays flag: off, the section does not exist for the user
         var essays = app.MapGroup("api/essays")
             .RequireAuthorization()
-            .RequireRateLimiting("api")
-            .AddEndpointFilter(OnlyWhenOn);
+            .RequireRateLimiting("api");
 
         essays.MapGet("/", List);
         essays.MapPost("/", Create);
@@ -44,8 +42,7 @@ public static class EssayEndpoints
 
         var prompts = app.MapGroup("api/essay-prompts")
             .RequireAuthorization()
-            .RequireRateLimiting("api")
-            .AddEndpointFilter(OnlyWhenOn);
+            .RequireRateLimiting("api");
 
         prompts.MapGet("/", ListPrompts);
 
@@ -65,11 +62,8 @@ public static class EssayEndpoints
 
         migration.MapPost("/migrate-notes", MigrateNotes);
         migration.MapGet("/migration-check", CheckMigration);
-
-        static async ValueTask<object?> OnlyWhenOn(EndpointFilterInvocationContext context, EndpointFilterDelegate next) =>
-            context.HttpContext.RequestServices.GetRequiredService<IEssayService>().IsOn
-                ? await next(context)
-                : TypedResults.NotFound();
+        // Deletes essay notes whose essay is verified; never undone, so it only runs when the owner asks
+        migration.MapPost("/delete-moved-notes", DeleteMovedNotes);
 
         static async Task<IResult> List(IEssayService service, string? language = null, EssayStatus? status = null,
             EssayTaskType? taskType = null, Guid? materialId = null) =>
@@ -210,5 +204,12 @@ public static class EssayEndpoints
         }
 
         static async Task<IResult> CheckMigration(EssayNoteMigrationJob job) => TypedResults.Ok(await job.Check());
+
+        static async Task<IResult> DeleteMovedNotes(EssayNoteCleanupJob job, IAdminAudit audit)
+        {
+            var report = await job.Run();
+            await audit.RecordAsync(AdminAction.DeleteMovedEssayNotes, null, $"deleted {report.Deleted}, kept {report.Kept}");
+            return TypedResults.Ok(report);
+        }
     }
 }

@@ -41,7 +41,6 @@ public class EssayLearningTests : IClassFixture<ApiFactory>
     {
         _host = factory.WithWebHostBuilder(builder =>
         {
-            builder.UseSetting("Essays:Enabled", "true");
             builder.ConfigureServices(services =>
             {
                 services.RemoveAll<IAiProvider>();

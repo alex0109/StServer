@@ -5,6 +5,8 @@ namespace Application.DTOs.Dictionary;
 
 public class DictionaryEntryResponseDto
 {
+    // Came from the source the copy follows; in a locked copy it can't be changed or deleted
+    public bool IsSynced { get; set; }
     public Guid Id { get; set; }
     public Guid DictionaryId { get; set; }
     public required string Term { get; set; }

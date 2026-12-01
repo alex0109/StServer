@@ -39,6 +39,8 @@ public static class DependencyInjection
         services.AddScoped<INotificationRepository, NotificationRepository>();
         services.AddScoped<IFeedbackLogRepository, FeedbackLogRepository>();
         services.AddScoped<ILibraryRepository, LibraryRepository>();
+        services.AddScoped<ICopyLocks, CopyLocks>();
+        services.AddScoped<ICopySyncRepository, CopySyncRepository>();
         services.AddScoped<IAdminStatsRepository, AdminStatsRepository>();
         services.AddScoped<IAdminBillingRepository, AdminBillingRepository>();
         services.AddScoped<ICreditRepository, CreditRepository>();

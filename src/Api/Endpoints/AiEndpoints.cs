@@ -23,7 +23,6 @@ public static class AiEndpoints
         aiGroup.MapPost("/dictionaries/{dictionaryId:guid}/entries", GenerateEntries);
         aiGroup.MapPost("/materials/{materialId:guid}/notes/{noteId:guid}/summary", GenerateSummary);
         aiGroup.MapPost("/attempts/{attemptId:guid}/explanations", ExplainMistakes);
-        aiGroup.MapPost("/materials/{materialId:guid}/notes/{noteId:guid}/essay-review", ReviewEssay);
         // Everyday examples for a dictionary word; nothing is saved
         aiGroup.MapPost("/dictionaries/entries/{entryId:guid}/explanation", ExplainWord);
         // A podcast of a material: the script is written now, the voices are recorded in the background
@@ -36,10 +35,8 @@ public static class AiEndpoints
         static async Task<IResult> GenerateEssayTopic(
             EssayTopicGenerateDto dto,
             IEssayTopicService service,
-            IEssayService essays,
             CancellationToken cancellationToken)
         {
-            if (!essays.IsOn) return TypedResults.NotFound();
             return TypedResults.Ok(await service.GenerateAsync(dto, cancellationToken));
         }
 
@@ -96,19 +93,6 @@ public static class AiEndpoints
             CancellationToken cancellationToken)
         {
             var result = await service.ExplainAsync(attemptId, cancellationToken);
-
-            if (result is null) return TypedResults.NotFound();
-
-            return TypedResults.Ok(result);
-        }
-
-        static async Task<IResult> ReviewEssay(
-            Guid materialId,
-            Guid noteId,
-            IEssayReviewService service,
-            CancellationToken cancellationToken)
-        {
-            var result = await service.ReviewAsync(materialId, noteId, cancellationToken);
 
             if (result is null) return TypedResults.NotFound();
 

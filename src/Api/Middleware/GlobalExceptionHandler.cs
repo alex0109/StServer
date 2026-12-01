@@ -87,6 +87,7 @@ public class GlobalExceptionHandler : IExceptionHandler
             BillingUnavailableException => (StatusCodes.Status503ServiceUnavailable, "Billing unavailable"),
             LimitExceededException => (StatusCodes.Status409Conflict, "Limit exceeded"),
             ConflictException => (StatusCodes.Status409Conflict, "Conflict"),
+            ForbiddenException => (StatusCodes.Status403Forbidden, "Forbidden"),
             ReauthRequiredException => (StatusCodes.Status403Forbidden, "Reauthentication required"),
             ArticleImportException => (StatusCodes.Status422UnprocessableEntity, "Import failed"),
             BadRequestException => (StatusCodes.Status400BadRequest, "Bad request"),

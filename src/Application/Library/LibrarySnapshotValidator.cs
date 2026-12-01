@@ -56,6 +56,8 @@ public static class LibrarySnapshotValidator
         foreach (var (question, index) in snapshot.Questions.Select((x, i) => (x, i + 1)))
             CheckQuestion(question, $"Question {index}", noteKeys, entryKeys, problems);
 
+        problems.AddRange(LibrarySnapshotKeys.FindKeyProblems(snapshot));
+
         return problems;
     }
 

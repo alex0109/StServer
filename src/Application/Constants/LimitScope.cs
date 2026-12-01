@@ -12,4 +12,6 @@ public enum LimitScope
     AiUsage = 7,
     Feedback = 8,
     LibraryRequests = 9,
+    // Not a limit: one update of a locked copy at a time, keyed by the copy
+    CopySync = 10,
 }

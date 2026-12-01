@@ -83,6 +83,7 @@ public static class QuestionMapper
                 IsCorrect = o.IsCorrect
             }).ToList(),
             IsActive = entity.IsActive,
+            IsSynced = entity.SourceKey != null,
             Version = entity.Version,
             CreatedAt = entity.CreatedAt,
             UpdatedAt = entity.UpdatedAt,

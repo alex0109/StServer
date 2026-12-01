@@ -4,6 +4,8 @@ namespace Application.DTOs.Dictionary;
 
 public class DictionaryResponseDto
 {
+    // Came from the source the copy follows; in a locked copy it can't be changed or deleted
+    public bool IsSynced { get; set; }
     public Guid Id { get; set; }
     public Guid MaterialId { get; set; }
     [MaxLength(70)]

@@ -32,6 +32,8 @@ public class Note
     public JsonDocument? EssayReview { get; set; }
 
     public int Order { get; set; }
+    // Key of the element in the source the copy follows (library snapshot or material); null for the user's own rows
+    public Guid? SourceKey { get; set; }
 
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }

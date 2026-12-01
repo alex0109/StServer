@@ -79,84 +79,16 @@ public class EssayReviewTests
         return note;
     }
 
-    private EssayReviewService Service() => new(_notes.Object, _ai.Object, _user.Object, _time.Object, _profiles.Object);
 
     private void AiAnswers() =>
         _ai.Setup(x => x.RunAsync(It.IsAny<IAiPrompt<EssayReviewDraft>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IAiPrompt<EssayReviewDraft> prompt, CancellationToken _) =>
                 new AiResult<EssayReviewDraft>(prompt.Parse(Answer), FakeAiProvider.Completion("A", Answer)));
 
-    [Fact]
-    public async Task Review_SavesScoresWithTheMeanAsOverall()
-    {
-        var note = Essay(LongEnoughEssay);
-        AiAnswers();
 
-        var result = await Service().ReviewAsync(_materialId, note.Id, TestContext.Current.CancellationToken);
 
-        var review = result!.Note.EssayReview!;
-        // (72 + 80 + 65 + 70) / 4 = 71.75
-        review.Score.ShouldBe(72);
-        review.Criteria.Select(x => x.Criterion).ShouldBe(
-            [EssayCriterion.TaskResponse, EssayCriterion.Coherence, EssayCriterion.Vocabulary, EssayCriterion.Grammar]);
-        review.WordCount.ShouldBe(48);
-        review.CheckedAt.ShouldBe(Now.UtcDateTime);
-        review.Corrections.Count.ShouldBe(2);
-        review.Corrections[1].Category.ShouldBe(EssayCorrectionCategory.Spelling);
 
-        // Stored with the note and read back the same way after a reload
-        NoteMapper.ToDto(note).EssayReview!.Score.ShouldBe(72);
-        // Checking changes no text, the note keeps its date
-        note.UpdatedAt.ShouldBe(new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc));
-        _notes.Verify(x => x.SaveChangesAsync(), Times.Once);
-    }
 
-    [Fact]
-    public async Task Review_WritesFeedbackInTheChosenLanguage()
-    {
-        var note = Essay(LongEnoughEssay);
-        IAiPrompt<EssayReviewDraft>? sent = null;
-        _ai.Setup(x => x.RunAsync(It.IsAny<IAiPrompt<EssayReviewDraft>>(), It.IsAny<CancellationToken>()))
-            .Callback((IAiPrompt<EssayReviewDraft> prompt, CancellationToken _) => sent = prompt)
-            .ReturnsAsync((IAiPrompt<EssayReviewDraft> prompt, CancellationToken _) =>
-                new AiResult<EssayReviewDraft>(prompt.Parse(Answer), FakeAiProvider.Completion("A", Answer)));
-
-        await Service().ReviewAsync(_materialId, note.Id, TestContext.Current.CancellationToken);
-
-        var request = sent!.BuildRequest();
-        request.UserPrompt.ShouldContain("in Ukrainian, whatever language the essay is in");
-        request.UserPrompt.ShouldContain("Do the advantages of city life outweigh the disadvantages?");
-    }
-
-    [Fact]
-    public async Task Review_TooShortEssay_FailsBeforeAskingAi()
-    {
-        var note = Essay("Cities are big.");
-
-        await Should.ThrowAsync<BadRequestException>(() => Service().ReviewAsync(_materialId, note.Id));
-
-        _ai.VerifyNoOtherCalls();
-        note.EssayReview.ShouldBeNull();
-    }
-
-    [Fact]
-    public async Task Review_OnlyForEssays()
-    {
-        var note = Essay(LongEnoughEssay, task: null);
-        note.Type = NoteType.text;
-
-        await Should.ThrowAsync<BadRequestException>(() => Service().ReviewAsync(_materialId, note.Id));
-
-        _ai.VerifyNoOtherCalls();
-    }
-
-    [Fact]
-    public async Task Review_SomeoneElsesNote_IsNotFound()
-    {
-        (await Service().ReviewAsync(_materialId, Guid.NewGuid())).ShouldBeNull();
-
-        _ai.VerifyNoOtherCalls();
-    }
 
     [Fact]
     public void Prompt_ScoresFourCriteria_WithinRange()
@@ -258,24 +190,6 @@ public class EssayReviewTests
         EssayRules.FromDocument(null).ShouldBeNull();
     }
 
-    [Fact]
-    public void Update_SetsTheTaskOfAnEssayOnly()
-    {
-        var essay = new Note { Title = "E", Type = NoteType.essay };
-        var text = new Note { Title = "T", Type = NoteType.text };
-
-        NoteMapper.ApplyUpdate(essay, new NoteUpdateDto { EssayTask = "  Discuss both views.  " });
-        NoteMapper.ApplyUpdate(text, new NoteUpdateDto { EssayTask = "Discuss both views." });
-
-        essay.EssayTask.ShouldBe("Discuss both views.");
-        text.EssayTask.ShouldBeNull();
-
-        // An empty task removes it, a missing one leaves it
-        NoteMapper.ApplyUpdate(essay, new NoteUpdateDto { Title = "New" });
-        essay.EssayTask.ShouldBe("Discuss both views.");
-        NoteMapper.ApplyUpdate(essay, new NoteUpdateDto { EssayTask = " " });
-        essay.EssayTask.ShouldBeNull();
-    }
 
     [Fact]
     public void Update_JsonNullDrawing_LeavesTheNoteAlone()
@@ -288,46 +202,7 @@ public class EssayReviewTests
         essay.DrawingContent.ShouldBeNull();
     }
 
-    [Fact]
-    public async Task Update_TooLongTask_IsRefused()
-    {
-        var note = Essay(LongEnoughEssay);
-        var service = new NoteService(_notes.Object, _user.Object, new Mock<ILimitLock>().Object);
 
-        await Should.ThrowAsync<BadRequestException>(() => service.UpdateAsync(note.Id, _materialId,
-            new NoteUpdateDto { EssayTask = new string('a', EssayRules.MaxTaskLength + 1) }));
-
-        _notes.Verify(x => x.SaveChangesAsync(), Times.Never);
-    }
-
-    [Fact]
-    public void Copies_KeepTheTask_ButNotTheOwnersReview()
-    {
-        var note = Essay(LongEnoughEssay);
-        note.EssayReview = JsonDocument.Parse("{}");
-        var material = new Material
-        {
-            Id = _materialId,
-            UserId = _userId,
-            Title = "English",
-            Type = MaterialType.practice,
-            Status = MaterialStatus.inprocess,
-            IsActive = true,
-            CreatedAt = DateTime.UtcNow,
-            Notes = [note],
-        };
-
-        var shared = MaterialCopyMapper.Copy(material, Guid.NewGuid(), DateTime.UtcNow).Notes.Single();
-        shared.EssayTask.ShouldBe(note.EssayTask);
-        shared.EssayReview.ShouldBeNull();
-
-        var snapshot = LibrarySnapshotMapper.FromMaterial(material);
-        snapshot.Notes.Single().EssayTask.ShouldBe(note.EssayTask);
-        var imported = LibrarySnapshotMapper.ToMaterial(snapshot, Guid.NewGuid(), Guid.NewGuid(), DateTime.UtcNow).Notes.Single();
-        imported.Type.ShouldBe(NoteType.essay);
-        imported.EssayTask.ShouldBe(note.EssayTask);
-        imported.EssayReview.ShouldBeNull();
-    }
 
     [Fact]
     public void LibraryFile_WithTooLongTask_IsRefused()

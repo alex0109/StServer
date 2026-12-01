@@ -24,6 +24,8 @@ public class LibrarySnapshot
 
 public class LibraryNoteSnapshot
 {
+    // Stable across versions of the same library material, so copies keep progress; null in snapshots made before keys
+    public Guid? SourceKey { get; set; }
     public int Key { get; set; }
     public required string Title { get; set; }
     public NoteType Type { get; set; }
@@ -37,6 +39,8 @@ public class LibraryNoteSnapshot
 
 public class LibraryQuestionSnapshot
 {
+    // Stable across versions of the same library material, so copies keep progress; null in snapshots made before keys
+    public Guid? SourceKey { get; set; }
     public required string Title { get; set; }
     public string? Answer { get; set; }
     public QuestionType QuestionType { get; set; }
@@ -51,6 +55,8 @@ public class LibraryQuestionSnapshot
 
 public class LibraryOptionSnapshot
 {
+    // Stable across versions of the same library material, so copies keep progress; null in snapshots made before keys
+    public Guid? SourceKey { get; set; }
     public required string Name { get; set; }
     public int Position { get; set; }
     public bool IsCorrect { get; set; }
@@ -58,6 +64,8 @@ public class LibraryOptionSnapshot
 
 public class LibraryDictionarySnapshot
 {
+    // Stable across versions of the same library material, so copies keep progress; null in snapshots made before keys
+    public Guid? SourceKey { get; set; }
     public required string Title { get; set; }
     public string? Description { get; set; }
     public List<LibraryEntrySnapshot> Entries { get; set; } = [];
@@ -65,6 +73,8 @@ public class LibraryDictionarySnapshot
 
 public class LibraryEntrySnapshot
 {
+    // Stable across versions of the same library material, so copies keep progress; null in snapshots made before keys
+    public Guid? SourceKey { get; set; }
     public int Key { get; set; }
     public required string Term { get; set; }
     public required string Translation { get; set; }

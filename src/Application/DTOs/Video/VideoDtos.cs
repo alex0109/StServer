@@ -8,4 +8,6 @@ public record MaterialVideoDto(
     string Language,
     IReadOnlyList<VideoSegmentDto> Segments,
     bool IsClipped,
-    DateTime UpdatedAt);
+    DateTime UpdatedAt,
+    // Set when the material's link changed after the subtitles were made (an update of a locked copy)
+    DateTime? StaleAt = null);

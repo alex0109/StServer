@@ -28,4 +28,6 @@ public class MaterialVideo
 
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
+    // Set when the material's link changed after the subtitles were made, e.g. by an update of a locked copy
+    public DateTime? StaleAt { get; set; }
 }

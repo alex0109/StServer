@@ -99,7 +99,39 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Question>()
             .HasIndex(q => q.DeletedAt, "IX_Questions_DeletedAt")
             .HasFilter("\"DeletedAt\" IS NOT NULL");
-        
+
+        // The plain foreign key indexes stay: the source key indexes below are partial and can't replace them
+        modelBuilder.Entity<Question>().HasIndex(x => x.MaterialId, "IX_Questions_MaterialId");
+        modelBuilder.Entity<Option>().HasIndex(x => x.QuestionId, "IX_Options_QuestionId");
+
+        // A row of a copy that came from its source has the source's key, once per container. A question deleted
+        // from the source stays for its history, so only live ones count
+        modelBuilder.Entity<Question>()
+            .HasIndex(x => new { x.MaterialId, x.SourceKey }, "IX_Questions_MaterialId_SourceKey")
+            .IsUnique()
+            .HasFilter("\"SourceKey\" IS NOT NULL AND \"DeletedAt\" IS NULL");
+        modelBuilder.Entity<Note>()
+            .HasIndex(x => new { x.MaterialId, x.SourceKey }, "IX_Notes_MaterialId_SourceKey")
+            .IsUnique()
+            .HasFilter("\"SourceKey\" IS NOT NULL");
+        modelBuilder.Entity<Dictionary>()
+            .HasIndex(x => new { x.MaterialId, x.SourceKey }, "IX_Dictionaries_MaterialId_SourceKey")
+            .IsUnique()
+            .HasFilter("\"SourceKey\" IS NOT NULL");
+        modelBuilder.Entity<DictionaryEntry>()
+            .HasIndex(x => new { x.DictionaryId, x.SourceKey }, "IX_DictionaryEntries_DictionaryId_SourceKey")
+            .IsUnique()
+            .HasFilter("\"SourceKey\" IS NOT NULL");
+        modelBuilder.Entity<Option>()
+            .HasIndex(x => new { x.QuestionId, x.SourceKey }, "IX_Options_QuestionId_SourceKey")
+            .IsUnique()
+            .HasFilter("\"SourceKey\" IS NOT NULL");
+
+        // Locked copies of a source, for its updates
+        modelBuilder.Entity<Material>()
+            .HasIndex(x => new { x.SyncSourceType, x.SyncSourceId, x.SyncedVersion }, "IX_Materials_SyncSource")
+            .HasFilter("\"LockedAt\" IS NOT NULL");
+
         modelBuilder.Entity<Assessment>()
             .Property(x => x.Id)
             .HasDefaultValueSql("gen_random_uuid()");

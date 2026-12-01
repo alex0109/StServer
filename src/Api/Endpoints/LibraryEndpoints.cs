@@ -36,7 +36,14 @@ public static class LibraryEndpoints
         admin.MapPost("/items", Publish);
         admin.MapPost("/items/import", ImportItem)
             .WithBodyLimit(RequestLimits.LibraryImportBodyBytes);
+        admin.MapPost("/items/import/preview", PreviewImportItem)
+            .WithBodyLimit(RequestLimits.LibraryImportBodyBytes);
         admin.MapDelete("/items/{itemId:guid}", Remove);
+        // Once, for snapshots published before keys: a dry run by default, the real run must say so
+        admin.MapPost("/keys", AssignKeys);
+        admin.MapGet("/copies", CopyStats);
+        // Once, for copies made before locking: a dry run by default, the real run must say so
+        admin.MapPost("/copies/lock", LockCopies);
 
         static async Task<IResult> List(
             ILibraryService service, string? search = null, MaterialType? type = null, int page = 1, int pageSize = 24) =>
@@ -98,6 +105,40 @@ public static class LibraryEndpoints
             await audit.RecordAsync(
                 AdminAction.PublishItem, result.Item.Id, $"{(result.Created ? "Import" : "Re-import")}: {result.Item.Title}");
             return TypedResults.Ok(result);
+        }
+
+        static async Task<IResult> PreviewImportItem(LibraryAdminImportDto dto, ILibraryAdminService service) =>
+            TypedResults.Ok(await service.PreviewImportAsync(dto));
+
+        static async Task<IResult> LockCopies(
+            Application.Sync.ILibraryCopyLockService service, IAdminAudit audit, CancellationToken cancellationToken,
+            bool dryRun = true)
+        {
+            var report = await service.LockExistingAsync(dryRun, cancellationToken);
+
+            if (!dryRun)
+            {
+                await audit.RecordAsync(AdminAction.LockLibraryCopies, null,
+                    $"Copies {report.Copies}: {report.Locked} locked, {report.Modified} changed, {report.Ambiguous} unclear, {report.Failed} failed");
+            }
+
+            return TypedResults.Ok(report);
+        }
+
+        static async Task<IResult> CopyStats(ILibraryAdminService service) =>
+            TypedResults.Ok(await service.GetCopyStatsAsync());
+
+        static async Task<IResult> AssignKeys(ILibraryAdminService service, IAdminAudit audit, bool dryRun = true)
+        {
+            var report = await service.AssignKeysAsync(dryRun);
+
+            if (!dryRun)
+            {
+                await audit.RecordAsync(AdminAction.AssignLibraryKeys, null,
+                    $"Keyed {report.Keyed} of {report.Items}: {report.FromAuthor} from the author, {report.New} new, {report.Ambiguous} unclear");
+            }
+
+            return TypedResults.Ok(report);
         }
 
         static async Task<IResult> Remove(Guid itemId, ILibraryAdminService service, IAdminAudit audit)

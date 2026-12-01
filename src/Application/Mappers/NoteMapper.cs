@@ -25,8 +25,6 @@ public static class NoteMapper
 
     public static NoteResponseDto ToDto(Note entity)
     {
-        var review = EssayRules.FromDocument(entity.EssayReview);
-
         return new NoteResponseDto()
         {
             Id = entity.Id,
@@ -35,10 +33,8 @@ public static class NoteMapper
             Type = entity.Type,
             TextContent = RichTextJson.Parse(entity.TextContent),
             DrawingContent = entity.DrawingContent,
-            EssayTask = entity.EssayTask,
-            EssayFormat = EssayFormat.FromCode(entity.EssayFormat)?.Code,
-            EssayReview = review is null ? null : EssayReviewMapper.ToDto(review),
             Order = entity.Order,
+            IsSynced = entity.SourceKey != null,
             CreatedAt = entity.CreatedAt,
             UpdatedAt = entity.UpdatedAt
         };
@@ -58,12 +54,8 @@ public static class NoteMapper
             entity.DrawingContent = JsonSerializer.SerializeToDocument(dto.DrawingContent);
 
         // Other notes have no task, the database refuses one
-        if (dto.EssayTask is not null && entity.Type == NoteType.essay)
-            entity.EssayTask = EssayRules.NormalizeTask(dto.EssayTask);
 
         // Checked by the service before: an empty string or an unknown code makes it a general essay
-        if (dto.EssayFormat is not null && entity.Type == NoteType.essay)
-            entity.EssayFormat = EssayFormat.FromCode(dto.EssayFormat)?.Code;
         
         entity.UpdatedAt = DateTime.UtcNow;
     }

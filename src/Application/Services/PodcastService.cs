@@ -95,6 +95,7 @@ public class PodcastService : IPodcastService
         podcast.CreatedAt = now;
         podcast.UpdatedAt = now;
         podcast.CompletedAt = null;
+        podcast.StaleAt = null;
 
         await _podcasts.SaveChangesAsync();
         _jobs.RecordAudio(podcast.Id);

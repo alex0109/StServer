@@ -1,13 +1,9 @@
 namespace Application.Essays;
 
-// The essays section. Off: the API answers 404 and essays stay notes in materials, as before. The move of essay
-// notes runs either way, so the section has everything once it is turned on. PreviewUserIds see it while it is off
+// Settings of the essays section, the one place essays are written since essay notes were retired
 public class EssaysOptions
 {
     public const string SectionName = "Essays";
-
-    public bool Enabled { get; set; }
-    public List<Guid> PreviewUserIds { get; set; } = [];
 
     // Longest text of one draft, about 3000 words
     public int MaxChars { get; set; } = EssayRules.MaxEssayLength;
@@ -22,6 +18,4 @@ public class EssaysOptions
     public int ExamGraceSeconds { get; set; } = 30;
 
     public bool LocksOnExpiry => string.Equals(ExamOnExpiry, "Lock", StringComparison.OrdinalIgnoreCase);
-
-    public bool IsOnFor(Guid userId) => Enabled || PreviewUserIds.Contains(userId);
 }

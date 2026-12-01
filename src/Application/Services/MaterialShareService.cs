@@ -1,3 +1,4 @@
+using Application.Sync;
 using System.Security.Cryptography;
 using Application.Constants;
 using Application.DTOs.Material;
@@ -46,6 +47,10 @@ public class MaterialShareService : IMaterialShareService
 
         var material = await _materialRepository.GetByIdAsync(materialId, userId);
         if (material is null) return null;
+
+        // A locked copy is the library's material: the library has its own link to it
+        if (SyncedContent.IsLocked(material))
+            throw new ForbiddenException("A library material is shared with its library link");
 
         // One active link per material, sharing twice returns the same link
         var existing = await _shareRepository.GetActiveByMaterialIdAsync(materialId, userId);

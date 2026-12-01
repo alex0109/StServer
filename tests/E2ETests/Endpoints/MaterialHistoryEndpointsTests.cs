@@ -79,12 +79,16 @@ public class MaterialHistoryEndpointsTests : IClassFixture<ApiFactory>
     // An essay with a check stored as the AI check stores it, so no AI is called
     private async Task AddCheckedEssayAsync(HttpClient client, Guid materialId, string text, int score, int errors)
     {
-        var note = await ReadAsync<NoteResponseDto>(await client.PostAsJsonAsync($"/api/materials/{materialId}/notes",
-            new NoteCreateDto { Title = "Essay", Type = NoteType.essay }, JsonOptions, Ct));
-
+        // An essay note as it was stored before the essays section; new ones can't be made through the API
+        var userId = Guid.Parse(client.DefaultRequestHeaders.GetValues(TestAuthHandler.UserIdHeader).First());
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var stored = await db.Notes.SingleAsync(x => x.Id == note.Id, Ct);
+        var stored = new Domain.Entities.Note
+        {
+            Id = Guid.NewGuid(), UserId = userId, MaterialId = materialId, Title = "Essay", Type = NoteType.essay,
+            CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow,
+        };
+        db.Notes.Add(stored);
         stored.TextContent = JsonSerializer.SerializeToDocument(new RichTextDocument
         {
             Content = [new Node { Type = "paragraph", Content = [new Node { Type = "text", Text = text }] }],

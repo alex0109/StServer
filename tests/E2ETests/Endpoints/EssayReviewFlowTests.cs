@@ -51,7 +51,6 @@ public class EssayReviewFlowTests : IClassFixture<ApiFactory>
         _factory = factory;
         _host = factory.WithWebHostBuilder(builder =>
         {
-            builder.UseSetting("Essays:Enabled", "true");
             builder.ConfigureServices(services =>
             {
                 services.RemoveAll<IAiProvider>();

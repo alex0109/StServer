@@ -33,8 +33,14 @@ public static class DependencyInjection
         ContentLimitsOptions? contentLimitsOptions = null,
         PricingOptions? pricingOptions = null,
         MaterialHistoryOptions? materialHistoryOptions = null,
-        Application.Essays.EssaysOptions? essaysOptions = null)
+        Application.Essays.EssaysOptions? essaysOptions = null,
+        Application.Sync.CopySyncOptions? copySyncOptions = null)
     {
+        services.AddSingleton(copySyncOptions ?? new Application.Sync.CopySyncOptions());
+        services.AddScoped<Application.Interfaces.ISyncSource, Application.Sync.LibrarySnapshotSource>();
+        services.AddScoped<Application.Sync.ICopySyncService, Application.Sync.CopySyncService>();
+        services.AddScoped<Application.Sync.ILibraryCopyLockService, Application.Sync.LibraryCopyLockService>();
+        services.AddScoped<Application.Jobs.CopySyncJob>();
         services.AddSingleton(pricingOptions ?? new PricingOptions());
         services.AddScoped<IMaterialService, MaterialService>();
         services.AddScoped<IQuestionService, QuestionService>();
@@ -95,6 +101,7 @@ public static class DependencyInjection
         services.AddScoped<IEssayPromptSeeder, Application.Essays.EssayPromptSeeder>();
         // Also run by an admin from the API, not only by Hangfire
         services.AddScoped<Application.Jobs.EssayNoteMigrationJob>();
+        services.AddScoped<Application.Jobs.EssayNoteCleanupJob>();
         services.AddScoped<IEssaySubmissionService, EssaySubmissionService>();
         services.AddScoped<IEssayLearningService, EssayLearningService>();
         services.AddScoped<IEssayAudioService, EssayAudioService>();
@@ -139,7 +146,6 @@ public static class DependencyInjection
         services.AddScoped<IDictionaryGenerationService, DictionaryGenerationService>();
         services.AddScoped<ISummaryGenerationService, SummaryGenerationService>();
         services.AddScoped<IMistakeExplanationService, MistakeExplanationService>();
-        services.AddScoped<IEssayReviewService, EssayReviewService>();
         services.AddScoped<IEssayTopicService, EssayTopicService>();
         services.AddScoped<IEssayReviewer, AiEssayReviewer>();
         services.AddScoped<IWordExplanationService, WordExplanationService>();

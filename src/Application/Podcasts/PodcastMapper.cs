@@ -41,6 +41,7 @@ public static class PodcastMapper
             IsContentTruncated = isContentTruncated,
             CreatedAt = podcast.CreatedAt,
             CompletedAt = podcast.CompletedAt,
+            StaleAt = podcast.StaleAt,
         };
     }
 

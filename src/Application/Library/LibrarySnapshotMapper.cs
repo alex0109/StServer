@@ -17,9 +17,11 @@ public static class LibrarySnapshotMapper
         var noteKeys = new Dictionary<Guid, int>();
         var entryKeys = new Dictionary<Guid, int>();
 
-        // PDF notes depend on files in storage, those don't go to the library
+        // PDF notes depend on files in storage, those don't go to the library. An essay note left from before goes
+        // only when it has no essay; essays of the essays section go as essay notes, the library's way to keep them
+        var moved = material.Essays.Where(x => x.LegacyNoteId is not null).Select(x => x.LegacyNoteId!.Value).ToHashSet();
         var notes = material.Notes
-            .Where(x => x.Type != NoteType.pdfAnnotation)
+            .Where(x => x.Type != NoteType.pdfAnnotation && !(x.Type == NoteType.essay && moved.Contains(x.Id)))
             .OrderBy(x => x.CreatedAt)
             .ThenBy(x => x.Id)
             .Select(note =>
@@ -30,6 +32,7 @@ public static class LibrarySnapshotMapper
                 return new LibraryNoteSnapshot
                 {
                     Key = key,
+                    SourceKey = SourceKeys.FromOrigin(note.Id),
                     Title = note.Title,
                     Type = note.Type,
                     // The library shows text in the editor's shape, not in the database one
@@ -41,10 +44,27 @@ public static class LibrarySnapshotMapper
             })
             .ToList();
 
+        foreach (var essay in material.Essays.OrderBy(x => x.CreatedAt))
+        {
+            var text = essay.Drafts.OrderBy(x => x.VersionNumber).LastOrDefault()?.Text ?? "";
+            notes.Add(new LibraryNoteSnapshot
+            {
+                Key = notes.Count + 1,
+                SourceKey = SourceKeys.FromOrigin(essay.Id),
+                Title = essay.Title,
+                Type = NoteType.essay,
+                TextContent = System.Text.Json.JsonSerializer.SerializeToElement(EssayNoteConverter.ToDocument(text),
+                    new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)),
+                EssayTask = essay.Task,
+                EssayFormat = essay.Format,
+            });
+        }
+
         var dictionaries = material.Dictionaries
             .OrderBy(x => x.CreatedAt)
             .Select(dictionary => new LibraryDictionarySnapshot
             {
+                SourceKey = SourceKeys.FromOrigin(dictionary.Id),
                 Title = dictionary.Title,
                 Description = dictionary.Description,
                 Entries = dictionary.Entries
@@ -57,6 +77,7 @@ public static class LibrarySnapshotMapper
                         return new LibraryEntrySnapshot
                         {
                             Key = key,
+                            SourceKey = SourceKeys.FromOrigin(entry.Id),
                             Term = entry.Term,
                             Translation = entry.Translation,
                             Transcription = entry.Transcription,
@@ -80,6 +101,7 @@ public static class LibrarySnapshotMapper
             .ThenBy(x => x.Id)
             .Select(question => new LibraryQuestionSnapshot
             {
+                SourceKey = SourceKeys.FromOrigin(question.Id),
                 Title = question.Title,
                 Answer = question.Answer,
                 QuestionType = question.QuestionType,
@@ -90,7 +112,13 @@ public static class LibrarySnapshotMapper
                 EntryKey = question.DictionaryEntryId is Guid entryId && entryKeys.TryGetValue(entryId, out var entryKey) ? entryKey : null,
                 Options = question.Options
                     .OrderBy(x => x.Position)
-                    .Select(x => new LibraryOptionSnapshot { Name = x.Name, Position = x.Position, IsCorrect = x.IsCorrect })
+                    .Select(x => new LibraryOptionSnapshot
+                    {
+                        SourceKey = SourceKeys.FromOrigin(x.Id),
+                        Name = x.Name,
+                        Position = x.Position,
+                        IsCorrect = x.IsCorrect,
+                    })
                     .ToList(),
             })
             .ToList();
@@ -108,8 +136,10 @@ public static class LibrarySnapshotMapper
         };
     }
 
-    // A new material of the user, marked as imported from the library
-    public static Material ToMaterial(LibrarySnapshot snapshot, Guid libraryItemId, Guid userId, DateTime now)
+    // A new material of the user, marked as imported from the library. Every row taken from the snapshot keeps its
+    // key, so later versions can update it. Locked only when asked and when the snapshot has all its keys
+    public static Material ToMaterial(
+        LibrarySnapshot snapshot, Guid libraryItemId, int version, Guid userId, DateTime now, bool locked = false)
     {
         var material = new Material
         {
@@ -127,6 +157,11 @@ public static class LibrarySnapshotMapper
             Version = 1,
             ImportedFromLibraryItemId = libraryItemId,
             ImportedAt = now,
+            SyncSourceType = SyncSourceType.Library,
+            SyncSourceId = libraryItemId,
+            SyncedVersion = version,
+            SyncedAt = now,
+            LockedAt = locked && LibrarySnapshotKeys.IsKeyed(snapshot) ? now : null,
         };
 
         material.Assessments.Add(new Assessment { Id = Guid.NewGuid(), MaterialId = material.Id, UserId = userId });
@@ -135,6 +170,24 @@ public static class LibrarySnapshotMapper
         var order = 0;
         foreach (var note in snapshot.Notes)
         {
+            // An essay of the library goes to the essays section of the copy, not to its notes
+            if (note.Type == NoteType.essay)
+            {
+                var source = new Note
+                {
+                    Id = Guid.NewGuid(),
+                    UserId = userId,
+                    MaterialId = material.Id,
+                    Title = note.Title,
+                    Type = NoteType.essay,
+                    TextContent = ToStoredText(note.TextContent),
+                    EssayTask = EssayRules.NormalizeTask(note.EssayTask),
+                    EssayFormat = EssayFormat.FromCode(note.EssayFormat)?.Code,
+                };
+                if (EssayNoteConverter.FromCopiedNote(source, null, now) is { } essay) material.Essays.Add(essay);
+                continue;
+            }
+
             var copy = new Note
             {
                 Id = Guid.NewGuid(),
@@ -144,11 +197,8 @@ public static class LibrarySnapshotMapper
                 Type = note.Type,
                 TextContent = ToStoredText(note.TextContent),
                 DrawingContent = ToDocument(note.DrawingContent),
-                // A task on any other note would be refused by the database
-                EssayTask = note.Type == NoteType.essay ? EssayRules.NormalizeTask(note.EssayTask) : null,
-                // An unknown format makes it a general essay rather than refusing the material
-                EssayFormat = note.Type == NoteType.essay ? EssayFormat.FromCode(note.EssayFormat)?.Code : null,
                 Order = order++,
+                SourceKey = note.SourceKey,
                 // A millisecond apart (the database keeps microseconds), so notes keep the library order
                 CreatedAt = now.AddMilliseconds(order),
                 UpdatedAt = now,
@@ -156,10 +206,6 @@ public static class LibrarySnapshotMapper
 
             material.Notes.Add(copy);
             noteIds[note.Key] = copy.Id;
-
-            // An essay also moves into the essays section of the copy; the note stays like every moved essay note
-            if (copy.Type == NoteType.essay && EssayNoteConverter.FromCopiedNote(copy, null, now) is { } essay)
-                material.Essays.Add(essay);
         }
 
         var entryIds = new Dictionary<int, Guid>();
@@ -173,6 +219,7 @@ public static class LibrarySnapshotMapper
                 MaterialId = material.Id,
                 Title = dictionary.Title,
                 Description = dictionary.Description,
+                SourceKey = dictionary.SourceKey,
                 CreatedAt = now.AddMilliseconds(++dictionaryIndex),
                 UpdatedAt = now,
             };
@@ -194,6 +241,7 @@ public static class LibrarySnapshotMapper
                     Note = entry.Note,
                     Synonyms = [..entry.Synonyms],
                     Position = entry.Position,
+                    SourceKey = entry.SourceKey,
                     IsArchived = false,
                     CreatedAt = now,
                     UpdatedAt = now,
@@ -224,6 +272,7 @@ public static class LibrarySnapshotMapper
                 QuestionDifficulty = question.QuestionDifficulty,
                 Explanation = question.Explanation,
                 VideoSeconds = question.VideoSeconds,
+                SourceKey = question.SourceKey,
                 Version = 1,
                 IsActive = true,
                 CreatedAt = now.AddMilliseconds(++questionIndex),
@@ -236,6 +285,7 @@ public static class LibrarySnapshotMapper
                         Name = x.Name,
                         Position = x.Position,
                         IsCorrect = x.IsCorrect,
+                        SourceKey = x.SourceKey,
                     })
                     .ToList(),
             });

@@ -37,9 +37,26 @@ public static class MaterialCopyMapper
 
         var noteIds = new Dictionary<Guid, Guid>();
 
+        // Essays of the essays section go as essays; an essay note left from before only when it has no essay
+        foreach (var essay in source.Essays.OrderBy(x => x.CreatedAt))
+            material.Essays.Add(Application.Essays.EssayNoteConverter.CopyEssay(essay, userId, material.Id, now));
+        var moved = source.Essays.Where(x => x.LegacyNoteId is not null).Select(x => x.LegacyNoteId!.Value).ToHashSet();
+
         // PDF notes depend on files in storage, those are not copied
         foreach (var note in source.Notes.Where(x => x.Type != NoteType.pdfAnnotation).OrderBy(x => x.Order))
         {
+            if (note.Type == NoteType.essay)
+            {
+                if (!moved.Contains(note.Id)
+                    && Application.Essays.EssayNoteConverter.FromCopiedNote(note, null, now) is { } fromNote)
+                {
+                    fromNote.UserId = userId;
+                    fromNote.MaterialId = material.Id;
+                    material.Essays.Add(fromNote);
+                }
+                continue;
+            }
+
             var copy = new Note
             {
                 Id = Guid.NewGuid(),
@@ -49,9 +66,6 @@ public static class MaterialCopyMapper
                 Type = note.Type,
                 TextContent = Clone(note.TextContent),
                 DrawingContent = Clone(note.DrawingContent),
-                // The task travels with the essay; the review was written for the owner and stays
-                EssayTask = note.EssayTask,
-                EssayFormat = note.EssayFormat,
                 Order = note.Order,
                 CreatedAt = now,
                 UpdatedAt = now,
@@ -59,10 +73,6 @@ public static class MaterialCopyMapper
 
             material.Notes.Add(copy);
             noteIds[note.Id] = copy.Id;
-
-            // An essay also moves into the essays section of the copy; the note stays like every moved essay note
-            if (copy.Type == NoteType.essay && Application.Essays.EssayNoteConverter.FromCopiedNote(copy, null, now) is { } essay)
-                material.Essays.Add(essay);
         }
 
         var entryIds = new Dictionary<Guid, Guid>();

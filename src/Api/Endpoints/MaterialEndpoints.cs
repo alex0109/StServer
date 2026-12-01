@@ -29,6 +29,7 @@ public static class MaterialEndpoints
         materialGroup.MapGet("/{materialId:guid}/video", GetVideo);
         materialGroup.MapDelete("/{materialId:guid}/tags/{tagId:guid}", DeleteTagFromMaterial);
         materialGroup.MapDelete("/{materialId:guid}", DeleteMaterial);
+        materialGroup.MapPost("/{materialId:guid}/unlock", UnlockMaterial);
         
         // includeContent=false leaves out material and note content: the list stays small however
         // much is written. Without the parameter the full list is returned, as older clients expect
@@ -121,6 +122,9 @@ public static class MaterialEndpoints
             return TypedResults.Ok(result);
         }
         
+        static async Task<IResult> UnlockMaterial(Guid materialId, MaterialUnlockDto dto, IMaterialService service) =>
+            await service.UnlockAsync(materialId, dto) is { } material ? TypedResults.Ok(material) : TypedResults.NotFound();
+
         static async Task<IResult> DeleteMaterial(Guid materialId, IMaterialService service)
         {
             bool result = await service.DeleteAsync(materialId);

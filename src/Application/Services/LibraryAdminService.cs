@@ -1,3 +1,4 @@
+using Domain.Utility.Material;
 using Application.DTOs.Library;
 using Application.Exceptions;
 using Application.Interfaces;
@@ -16,9 +17,11 @@ public class LibraryAdminService : ILibraryAdminService
     private readonly ILibraryRepository _library;
     private readonly IUserContext _user;
     private readonly TimeProvider _time;
+    private readonly ICopySyncJobs? _copySync;
 
-    public LibraryAdminService(ILibraryRepository library, IUserContext user, TimeProvider time)
+    public LibraryAdminService(ILibraryRepository library, IUserContext user, TimeProvider time, ICopySyncJobs? copySync = null)
     {
+        _copySync = copySync;
         _library = library;
         _user = user;
         _time = time;
@@ -65,7 +68,12 @@ public class LibraryAdminService : ILibraryAdminService
         {
             case LibraryRequestType.Publish:
             {
-                var item = NewItem(request.Snapshot!, request.AuthorNickname, request.UserId, request.MaterialId, now);
+                // Requests sent before keys existed get them here
+                var snapshot = LibrarySnapshotJson.FromDocument(request.Snapshot!);
+                LibrarySnapshotKeys.Complete(snapshot, current: null);
+
+                var item = NewItem(
+                    LibrarySnapshotJson.ToDocument(snapshot), request.AuthorNickname, request.UserId, request.MaterialId, now);
                 await _library.AddItemAsync(item);
                 request.LibraryItemId = item.Id;
                 break;
@@ -74,6 +82,10 @@ public class LibraryAdminService : ILibraryAdminService
             {
                 var item = await GetPublishedAsync(request.LibraryItemId);
                 var snapshot = LibrarySnapshotJson.FromDocument(request.Snapshot!);
+
+                // The author's rows keep their keys by themselves; a row made again, or a request sent before keys,
+                // takes the key of the same content in the current version. An unclear match gets a new key
+                LibrarySnapshotKeys.Complete(snapshot, LibrarySnapshotJson.FromDocument(item.Snapshot));
 
                 // A copy of the request's snapshot: the request keeps its own for history
                 LibraryRules.Apply(item, snapshot, LibrarySnapshotJson.ToDocument(snapshot));
@@ -96,6 +108,10 @@ public class LibraryAdminService : ILibraryAdminService
         request.ReviewedAt = now;
         request.ReviewedBy = _user.UserId;
         await _library.SaveChangesAsync();
+
+        // Locked copies take the new version, or learn that the material left the library
+        if (request.Type is LibraryRequestType.Update or LibraryRequestType.Remove && request.LibraryItemId is Guid itemId)
+            _copySync?.SyncSource(SyncSourceType.Library, itemId);
 
         return LibraryRules.ToDto(request);
     }
@@ -126,6 +142,7 @@ public class LibraryAdminService : ILibraryAdminService
         if (material is null) return null;
 
         var snapshot = LibrarySnapshotMapper.FromMaterial(material);
+        LibrarySnapshotKeys.Complete(snapshot, current: null);
         var item = NewItem(LibraryRules.ToCheckedDocument(snapshot), nickname, userId, material.Id, _time.GetUtcNow().UtcDateTime);
 
         await _library.AddItemAsync(item);
@@ -138,15 +155,18 @@ public class LibraryAdminService : ILibraryAdminService
     {
         var userId = _user.UserId;
         var nickname = LibraryRules.NormalizeNickname(dto.AuthorNickname);
+        var (item, snapshot, keys) = await PrepareImportAsync(dto);
 
-        LibrarySnapshotValidator.EnsureValid(dto.Snapshot);
+        // A wrong guess would move a learner's progress onto another question, so an unclear match stops the import
+        if (keys.HasAmbiguous)
+        {
+            throw new ConflictException(
+                $"{keys.Ambiguous.Count} elements match more than one element of the published version " +
+                $"({string.Join("; ", keys.Ambiguous.Take(5))}). Give them keys in the file, or check the preview");
+        }
 
-        var document = LibraryRules.ToCheckedDocument(dto.Snapshot);
+        var document = LibraryRules.ToCheckedDocument(snapshot);
         var now = _time.GetUtcNow().UtcDateTime;
-
-        // The same title from the same owner is the same material: importing a corrected file keeps
-        // its address, its place in search and its counters instead of making a twin
-        var item = await _library.GetPublishedItemAsync(userId, dto.Snapshot.Title);
         var created = item is null;
 
         if (item is null)
@@ -156,21 +176,101 @@ public class LibraryAdminService : ILibraryAdminService
         }
         else
         {
-            var snapshot = LibrarySnapshotJson.FromDocument(document);
-
-            LibraryRules.Apply(item, snapshot, LibrarySnapshotJson.ToDocument(snapshot));
+            LibraryRules.Apply(item, snapshot, document);
             item.AuthorNickname = nickname;
             item.UpdatedAt = now;
             item.Version++;
         }
 
         await _library.SaveChangesAsync();
+        if (!created) _copySync?.SyncSource(SyncSourceType.Library, item.Id);
 
         return new LibraryAdminImportResultDto
         {
             Item = LibraryRules.ToSummaryDto(item, userId, isImported: false),
             Created = created,
+            Keys = LibraryKeyReportDto.From(keys),
         };
+    }
+
+    public async Task<LibraryAdminImportPreviewDto> PreviewImportAsync(LibraryAdminImportDto dto)
+    {
+        LibraryRules.NormalizeNickname(dto.AuthorNickname);
+        var (item, snapshot, keys) = await PrepareImportAsync(dto);
+
+        return new LibraryAdminImportPreviewDto
+        {
+            Title = snapshot.Title,
+            Created = item is null,
+            Keys = LibraryKeyReportDto.From(keys),
+        };
+    }
+
+    public Task<List<LibraryCopyStatsDto>> GetCopyStatsAsync() => _library.GetCopyStatsAsync();
+
+    public async Task<LibraryKeysReportDto> AssignKeysAsync(bool dryRun)
+    {
+        var report = new LibraryKeysReportDto { DryRun = dryRun };
+
+        // One item at a time, each saved on its own: a failure leaves the items before it keyed and the rest as they were
+        foreach (var itemId in await _library.GetPublishedItemIdsAsync())
+        {
+            var item = await _library.GetItemAsync(itemId);
+            if (item is null) continue;
+
+            report.Items++;
+            var snapshot = LibrarySnapshotJson.FromDocument(item.Snapshot);
+
+            if (LibrarySnapshotKeys.IsKeyed(snapshot))
+            {
+                report.AlreadyKeyed++;
+                report.Details.Add(new LibraryKeysItemReportDto { ItemId = item.Id, Title = item.Title, AlreadyKeyed = true });
+                continue;
+            }
+
+            // Matched to the author's rows, the keys are the ones the author's next update brings by itself
+            var author = item.SourceMaterialId is Guid materialId
+                ? await _library.GetMaterialForSnapshotAsync(materialId, item.AuthorUserId)
+                : null;
+            var keys = LibrarySnapshotKeys.Complete(
+                snapshot, author is null ? null : LibrarySnapshotMapper.FromMaterial(author));
+
+            report.Keyed++;
+            report.FromAuthor += keys.Carried;
+            report.New += keys.Created;
+            report.Ambiguous += keys.Ambiguous.Count;
+            report.Details.Add(new LibraryKeysItemReportDto
+            {
+                ItemId = item.Id,
+                Title = item.Title,
+                HasAuthorMaterial = author is not null,
+                Keys = LibraryKeyReportDto.From(keys),
+            });
+
+            if (dryRun) continue;
+
+            // Keys are not content: the version, the date and the counters stay
+            item.Snapshot = LibrarySnapshotJson.ToDocument(snapshot);
+            await _library.SaveChangesAsync();
+        }
+
+        return report;
+    }
+
+    // The checked file with keys for every element: the same title from the same owner is the same material, so
+    // importing a corrected file keeps its address, counters and keys instead of making a twin
+    private async Task<(LibraryItem? Item, LibrarySnapshot Snapshot, SnapshotKeyReport Keys)> PrepareImportAsync(
+        LibraryAdminImportDto dto)
+    {
+        LibrarySnapshotValidator.EnsureValid(dto.Snapshot);
+
+        // Read back the way it will be stored, so it compares with the published version on equal terms
+        var snapshot = LibrarySnapshotJson.FromDocument(LibraryRules.ToCheckedDocument(dto.Snapshot));
+        var item = await _library.GetPublishedItemAsync(_user.UserId, dto.Snapshot.Title);
+        var keys = LibrarySnapshotKeys.Complete(
+            snapshot, item is null ? null : LibrarySnapshotJson.FromDocument(item.Snapshot));
+
+        return (item, snapshot, keys);
     }
 
     public async Task<bool> RemoveItemAsync(Guid itemId)
@@ -181,6 +281,7 @@ public class LibraryAdminService : ILibraryAdminService
         item.Status = LibraryItemStatus.Removed;
         item.RemovedAt = _time.GetUtcNow().UtcDateTime;
         await _library.SaveChangesAsync();
+        _copySync?.SyncSource(SyncSourceType.Library, item.Id);
 
         return true;
     }

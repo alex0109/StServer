@@ -21,6 +21,8 @@ public class PodcastDto
     public bool IsContentTruncated { get; init; }
     public DateTime CreatedAt { get; init; }
     public DateTime? CompletedAt { get; init; }
+    // Set when the material's text or notes changed after it was made (an update of a locked copy)
+    public DateTime? StaleAt { get; init; }
 }
 
 public class PodcastChapterDto

@@ -96,6 +96,7 @@ public class VideoService : IVideoService
         }
 
         video.IsClipped = result.IsClipped;
+        video.StaleAt = null;
         video.UpdatedAt = now;
         await _videos.SaveChangesAsync();
 

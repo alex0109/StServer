@@ -138,6 +138,20 @@ public class EssayRepository : IEssayRepository
             .Where(x => userIds.Contains(x.UserId))
             .ToDictionaryAsync(x => x.UserId, x => x.StudyLanguage);
 
+    public async Task<int> DeleteEssayNotesAsync(IReadOnlyCollection<Guid> noteIds)
+    {
+        await using var transaction = await _db.Database.BeginTransactionAsync();
+        // A question's note link cascades: unlinked first, so no question goes with its note
+        await _db.Questions
+            .Where(q => q.NoteId != null && noteIds.Contains(q.NoteId.Value))
+            .ExecuteUpdateAsync(s => s.SetProperty(q => q.NoteId, (Guid?)null));
+        var deleted = await _db.Notes
+            .Where(n => noteIds.Contains(n.Id) && n.Type == NoteType.essay)
+            .ExecuteDeleteAsync();
+        await transaction.CommitAsync();
+        return deleted;
+    }
+
     public void RemoveReviews(IEnumerable<EssayReview> reviews) => _db.EssayReviews.RemoveRange(reviews);
 
     public async Task<Dictionary<Guid, Guid>> GetEssayIdsForNotesAsync(IReadOnlyCollection<Guid> noteIds) =>

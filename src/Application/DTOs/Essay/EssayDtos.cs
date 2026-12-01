@@ -265,6 +265,18 @@ public class EssayMigrationReportDto
     public required int CorrectionsUnanchored { get; init; }
 }
 
+// What deleting the moved essay notes did: deleted ones had a verified essay; the rest stay, by reason
+public class EssayNoteCleanupReportDto
+{
+    public required int Checked { get; init; }
+    public required int Deleted { get; init; }
+    public required int Kept { get; init; }
+    public required int KeptWithoutEssay { get; init; }
+    public required int KeptChangedSinceMove { get; init; }
+    public required int KeptNotMatching { get; init; }
+    public required List<Guid> KeptNoteIds { get; init; }
+}
+
 public class EssayMigrationCheckDto
 {
     public required int EssayNotes { get; init; }

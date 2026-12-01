@@ -134,6 +134,7 @@ if (builder.Environment.IsEnvironment("Testing"))
     builder.Services.AddSingleton<IPodcastJobs, NoPodcastJobs>();
     builder.Services.AddSingleton<IEssayJobs, NoEssayJobs>();
     builder.Services.AddSingleton<IEssayAudioJobs, NoEssayAudioJobs>();
+    builder.Services.AddSingleton<ICopySyncJobs, NoCopySyncJobs>();
 }
 else
 {
@@ -142,6 +143,7 @@ else
     builder.Services.AddScoped<IPodcastJobs, HangfirePodcastJobs>();
     builder.Services.AddScoped<IEssayJobs, HangfireEssayJobs>();
     builder.Services.AddScoped<IEssayAudioJobs, HangfireEssayAudioJobs>();
+    builder.Services.AddScoped<ICopySyncJobs, HangfireCopySyncJobs>();
 }
 
 builder.Services.AddInfrastructure();
@@ -175,7 +177,10 @@ builder.Services.AddApplication(
         .Get<MaterialHistoryOptions>(),
     builder.Configuration
         .GetSection(Application.Essays.EssaysOptions.SectionName)
-        .Get<Application.Essays.EssaysOptions>());
+        .Get<Application.Essays.EssaysOptions>(),
+    builder.Configuration
+        .GetSection(Application.Sync.CopySyncOptions.SectionName)
+        .Get<Application.Sync.CopySyncOptions>());
 
 // Models and endpoints come from configuration, API keys only from environment variables
 builder.Services.AddAiProviders(options =>
@@ -483,6 +488,12 @@ if (!app.Environment.IsEnvironment("Testing"))
             x => x.Run(),
             Cron.Daily(4, 15));
         recurringJobManager.Trigger("essay-notes-migration");
+
+        // Locked library copies that an update run missed
+        recurringJobManager.AddOrUpdate<CopySyncJob>(
+            "copy-sync-catch-up",
+            x => x.CatchUp(),
+            scope.ServiceProvider.GetRequiredService<Application.Sync.CopySyncOptions>().CatchUpCron);
 
         // Reviews a lost process left pending become failed, so their drafts can be sent again
         recurringJobManager.AddOrUpdate<EssayReviewJob>(

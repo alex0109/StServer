@@ -57,7 +57,7 @@ public class LibrarySnapshotMapperTests
         var snapshot = LibrarySnapshotJson.FromDocument(
             LibrarySnapshotJson.ToDocument(LibrarySnapshotMapper.FromMaterial(LibraryTestData.Material(_author))));
 
-        var copy = LibrarySnapshotMapper.ToMaterial(snapshot, Guid.NewGuid(), _reader, DateTime.UtcNow);
+        var copy = LibrarySnapshotMapper.ToMaterial(snapshot, Guid.NewGuid(), 1, _reader, DateTime.UtcNow);
         var dto = MaterialMapper.ToDto(copy);
 
         dto.Content!.Content.Single().Content!.Single().Text.ShouldBe("Light");
@@ -108,7 +108,7 @@ public class LibrarySnapshotMapperTests
         var snapshot = LibrarySnapshotJson.FromDocument(
             LibrarySnapshotJson.ToDocument(LibrarySnapshotMapper.FromMaterial(LibraryTestData.Material(_author))));
 
-        var copy = LibrarySnapshotMapper.ToMaterial(snapshot, itemId, _reader, DateTime.UtcNow);
+        var copy = LibrarySnapshotMapper.ToMaterial(snapshot, itemId, 1, _reader, DateTime.UtcNow);
 
         copy.UserId.ShouldBe(_reader);
         copy.ImportedFromLibraryItemId.ShouldBe(itemId);

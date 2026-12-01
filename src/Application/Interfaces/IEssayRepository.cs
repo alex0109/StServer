@@ -69,6 +69,9 @@ public interface IEssayRepository
 
     Task<Dictionary<Guid, string?>> GetStudyLanguagesAsync(IReadOnlyCollection<Guid> userIds);
 
+    // Deletes these essay notes; questions made from them stay in the material without the link
+    Task<int> DeleteEssayNotesAsync(IReadOnlyCollection<Guid> noteIds);
+
     // Removes a migrated essay's review and corrections before they are copied again
     void RemoveReviews(IEnumerable<EssayReview> reviews);
 

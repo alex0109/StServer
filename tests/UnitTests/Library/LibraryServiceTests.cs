@@ -334,6 +334,26 @@ public class LibraryServiceTests
     }
 
     [Fact]
+    public async Task HasMaterial_IsWhatStartWouldOpen_NotWhoTheAuthorIs()
+    {
+        var item = await PublishedItemAsync();
+
+        // The author still has the original they sent
+        (await AsUser(_author).GetAsync(item.Id))!.HasMaterial.ShouldBeTrue();
+        (await AsUser(_reader).GetAsync(item.Id))!.HasMaterial.ShouldBeFalse();
+
+        // Without the original (deleted, or an admin's imported file) the author is offered a start like anyone else
+        _library.Materials.RemoveAll(x => x.Id == item.SourceMaterialId);
+        var author = (await AsUser(_author).GetAsync(item.Id))!;
+        author.IsMine.ShouldBeTrue();
+        author.HasMaterial.ShouldBeFalse();
+
+        await AsUser(_reader).StartAsync(item.Id);
+        _library.Materials.Add(_added.Single());
+        (await AsUser(_reader).GetAsync(item.Id))!.HasMaterial.ShouldBeTrue();
+    }
+
+    [Fact]
     public async Task Start_RemovedItem_IsNotFound()
     {
         var item = await PublishedItemAsync();
@@ -459,6 +479,126 @@ public class LibraryServiceTests
         await Should.ThrowAsync<BadRequestException>(() => AsAdmin().ImportAsync(dto));
     }
 
+    [Fact]
+    public async Task Approval_GivesEveryElementAKey()
+    {
+        var item = await PublishedItemAsync();
+
+        LibrarySnapshotKeys.IsKeyed(LibrarySnapshotJson.FromDocument(item.Snapshot)).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task UpdateRequest_KeepsTheKeysOfRowsThatStayed()
+    {
+        var item = await PublishedItemAsync();
+        var before = LibrarySnapshotJson.FromDocument(item.Snapshot);
+        var material = _library.Materials.Single();
+        material.Questions.First(x => x.QuestionType == Domain.Utility.Question.QuestionType.Open).Title = "What does it make? (edited)";
+
+        var request = await AsUser(_author).CreateRequestAsync(new LibraryRequestCreateDto
+        {
+            Type = LibraryRequestType.Update, LibraryItemId = item.Id, MaterialId = material.Id, AuthorNickname = "Olena",
+        });
+        await AsAdmin().ApproveAsync(request.Id);
+
+        var after = LibrarySnapshotJson.FromDocument(item.Snapshot);
+        after.Questions.Select(x => x.SourceKey).ShouldBe(before.Questions.Select(x => x.SourceKey));
+        after.Questions[0].Title.ShouldBe("What does it make? (edited)");
+    }
+
+    [Fact]
+    public async Task Import_SameTitleWithoutKeys_KeepsTheKeyOfAnUnchangedQuestion()
+    {
+        await AsAdmin().ImportAsync(ImportOf("German A1", "Same"));
+        var key = LibrarySnapshotJson.FromDocument(_library.Items.Single().Snapshot).Questions[0].SourceKey;
+
+        var result = await AsAdmin().ImportAsync(ImportOf("German A1", "Same"));
+
+        LibrarySnapshotJson.FromDocument(_library.Items.Single().Snapshot).Questions[0].SourceKey.ShouldBe(key);
+        result.Keys!.Carried.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Import_WithAnUnclearMatch_IsRefused_AndThePreviewShowsIt()
+    {
+        var twins = ImportOf("German A1", "Same");
+        twins.Snapshot.Questions.Add(ImportOf("German A1", "Same").Snapshot.Questions[0]);
+        await AsAdmin().ImportAsync(twins);
+        var stored = _library.Items.Single().Snapshot;
+
+        var again = ImportOf("German A1", "Same");
+        again.Snapshot.Questions.Add(ImportOf("German A1", "Same").Snapshot.Questions[0]);
+
+        var preview = await AsAdmin().PreviewImportAsync(again);
+        preview.Created.ShouldBeFalse();
+        preview.Keys.Ambiguous.Count.ShouldBe(2);
+
+        await Should.ThrowAsync<ConflictException>(() => AsAdmin().ImportAsync(again));
+        _library.Items.Single().Snapshot.ShouldBeSameAs(stored);
+        _library.Items.Single().Version.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task AssignKeys_DryRunChangesNothing_ThenKeysFollowTheAuthorsRows()
+    {
+        var item = await PublishedItemAsync();
+        var material = _library.Materials.Single();
+        // A snapshot from before keys
+        var old = LibrarySnapshotJson.FromDocument(item.Snapshot);
+        foreach (var note in old.Notes) note.SourceKey = null;
+        foreach (var dictionary in old.Dictionaries)
+        {
+            dictionary.SourceKey = null;
+            foreach (var entry in dictionary.Entries) entry.SourceKey = null;
+        }
+        foreach (var question in old.Questions)
+        {
+            question.SourceKey = null;
+            foreach (var option in question.Options) option.SourceKey = null;
+        }
+        item.Snapshot = LibrarySnapshotJson.ToDocument(old);
+        var stored = item.Snapshot;
+
+        var dryRun = await AsAdmin().AssignKeysAsync(dryRun: true);
+
+        item.Snapshot.ShouldBeSameAs(stored);
+        dryRun.Keyed.ShouldBe(1);
+        dryRun.New.ShouldBe(0);
+        dryRun.Details.Single().HasAuthorMaterial.ShouldBeTrue();
+
+        var run = await AsAdmin().AssignKeysAsync(dryRun: false);
+
+        var keyed = LibrarySnapshotJson.FromDocument(item.Snapshot);
+        LibrarySnapshotKeys.IsKeyed(keyed).ShouldBeTrue();
+        keyed.Questions[0].SourceKey.ShouldBe(SourceKeys.FromOrigin(material.Questions.First().Id));
+        run.FromAuthor.ShouldBe(dryRun.FromAuthor);
+        item.Version.ShouldBe(1);
+
+        var again = await AsAdmin().AssignKeysAsync(dryRun: false);
+        again.AlreadyKeyed.ShouldBe(1);
+        again.Keyed.ShouldBe(0);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ReaderCopy_FollowsTheItem_AndIsLockedOnlyWhenSwitchedOn(bool lockNewCopies)
+    {
+        var item = await PublishedItemAsync();
+        _materials.Setup(x => x.CountByUserIdAsync(_reader)).ReturnsAsync(0);
+        _user.Setup(x => x.UserId).Returns(_reader);
+        var sut = new LibraryService(_library, _materials.Object, _user.Object, _lock.Object, TimeProvider.System,
+            copySync: new Application.Sync.CopySyncOptions { LockNewCopies = lockNewCopies });
+
+        await sut.ImportAsync(item.Id);
+
+        var copy = _added.Single();
+        copy.SyncSourceId.ShouldBe(item.Id);
+        copy.SyncedVersion.ShouldBe(item.Version);
+        (copy.LockedAt is not null).ShouldBe(lockNewCopies);
+        copy.Questions.ShouldAllBe(x => x.SourceKey != null);
+    }
+
     private sealed class FakeLibraryRepository : ILibraryRepository
     {
         public List<Material> Materials { get; } = [];
@@ -477,6 +617,11 @@ public class LibraryServiceTests
         }
 
         public Task<LibraryItem?> GetItemAsync(Guid itemId) => Task.FromResult(Items.FirstOrDefault(x => x.Id == itemId));
+
+        public Task<List<LibraryCopyStatsDto>> GetCopyStatsAsync() => Task.FromResult(new List<LibraryCopyStatsDto>());
+
+        public Task<List<Guid>> GetPublishedItemIdsAsync() =>
+            Task.FromResult(Items.Where(x => x.Status == LibraryItemStatus.Published).Select(x => x.Id).ToList());
 
         public Task<LibraryItem?> GetPublishedItemAsync(Guid authorUserId, string title) =>
             Task.FromResult(Items.FirstOrDefault(x =>

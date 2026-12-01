@@ -1,3 +1,4 @@
+using Application.Sync;
 using Application.MaterialHistory;
 using Application.Constants;
 using Application.Content;
@@ -94,6 +95,11 @@ public class MaterialService : IMaterialService
         if (material is null)
             return null;
 
+        // The status is the learner's own; title, type, link and text belong to the source of a locked copy
+        if (materialUpdateDto.Title is not null || materialUpdateDto.Type is not null
+            || materialUpdateDto.Link is not null || materialUpdateDto.Content is not null)
+            SyncedContent.EnsureMaterialEditable(material);
+
         if (materialUpdateDto.Type is { } type) EnsureKnownType(type);
 
         // A link is shown as <a href>, so only web addresses: "javascript:" links would run code on click
@@ -164,6 +170,26 @@ public class MaterialService : IMaterialService
             return null;
         
         return MaterialMapper.ToDto(updatedMaterial);
+    }
+
+    public async Task<MaterialResponseDto?> UnlockAsync(Guid materialId, MaterialUnlockDto dto)
+    {
+        if (!dto.Confirm)
+            throw new BadRequestException("Unlocking can't be undone and must be confirmed");
+
+        var material = await _repo.GetByIdAsync(materialId, _user.UserId);
+        if (material is null) return null;
+
+        if (!SyncedContent.IsLocked(material))
+            throw new ConflictException("This material is not a locked copy");
+
+        var now = DateTime.UtcNow;
+        material.LockedAt = null;
+        material.UnlockedAt = now;
+        material.UpdatedAt = now;
+        await _repo.SaveChangesAsync();
+
+        return MaterialMapper.ToDto(material);
     }
 
     public async Task<bool> DeleteAsync(Guid materialId)

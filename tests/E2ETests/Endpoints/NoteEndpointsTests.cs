@@ -68,7 +68,6 @@ public class NoteEndpointsTests : IClassFixture<ApiFactory>
     [Theory]
     [InlineData(NoteType.text)]
     [InlineData(NoteType.drawing)]
-    [InlineData(NoteType.essay)]
     public async Task Delete_RemovesTheNoteWithItsQuestions(NoteType type)
     {
         var client = _factory.CreateAuthenticatedClient();
@@ -111,7 +110,7 @@ public class NoteEndpointsTests : IClassFixture<ApiFactory>
     {
         var client = _factory.CreateAuthenticatedClient();
         var materialId = await CreateMaterialAsync(client);
-        var note = await CreateNoteAsync(client, materialId, NoteType.essay);
+        var note = await CreateNoteAsync(client, materialId, NoteType.text);
 
         (await client.DeleteAsync($"/api/materials/{materialId}/notes/{note.Id}", Ct)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
         (await client.DeleteAsync($"/api/materials/{materialId}/notes/{note.Id}", Ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
