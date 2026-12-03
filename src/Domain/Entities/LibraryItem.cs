@@ -29,6 +29,14 @@ public class LibraryItem
     public int DictionariesCount { get; set; }
     public int WordsCount { get; set; }
     public int ImportsCount { get; set; }
+    // The language it is in (a language code or "other"), the CEFR level and the exam it prepares for.
+    // Items published before labels have no language until the admin gives one
+    [MaxLength(8)]
+    public string? Language { get; set; }
+    [MaxLength(4)]
+    public string? Level { get; set; }
+    [MaxLength(16)]
+    public string? ExamFormat { get; set; }
 
     public LibraryItemStatus Status { get; set; } = LibraryItemStatus.Published;
     public int Version { get; set; } = 1;

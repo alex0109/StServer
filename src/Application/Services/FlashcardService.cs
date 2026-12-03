@@ -1,3 +1,5 @@
+using Application.Languages;
+using Application.Evaluators;
 using Application.MaterialHistory;
 using Application.Constants;
 using Application.DTOs.Flashcard;
@@ -23,6 +25,13 @@ public class FlashcardService : IFlashcardService
     private readonly ILearningSettingsProvider? _learning;
     private readonly IUserTimeZoneProvider? _timeZones;
     private readonly IMaterialActivityRecorder? _activity;
+    private readonly IUserProfileRepository? _profiles;
+    private readonly WordTypingOptions _typing;
+    private readonly IAiUsageService? _aiUsage;
+    private readonly IOnboardingRepository? _onboarding;
+
+    // A typed word or phrase; anything longer isn't a word
+    private const int MaxTypedLength = 200;
 
     public FlashcardService(
         IFlashcardRepository flashcardRepository,
@@ -31,8 +40,16 @@ public class FlashcardService : IFlashcardService
         IUserContext user,
         ILearningSettingsProvider? learning = null,
         IUserTimeZoneProvider? timeZones = null,
-        IMaterialActivityRecorder? activity = null)
+        IMaterialActivityRecorder? activity = null,
+        IUserProfileRepository? profiles = null,
+        WordTypingOptions? typing = null,
+        IAiUsageService? aiUsage = null,
+        IOnboardingRepository? onboarding = null)
     {
+        _aiUsage = aiUsage;
+        _onboarding = onboarding;
+        _profiles = profiles;
+        _typing = typing ?? new WordTypingOptions();
         _flashcardRepository = flashcardRepository;
         _schedulers = schedulers;
         _progressRebuilder = progressRebuilder;
@@ -80,12 +97,14 @@ public class FlashcardService : IFlashcardService
         if (cards.Count == 0)
             throw new ConflictException("There are no cards to review");
 
-        var session = FlashcardMapper.ToSessionEntity(dictionaryId, userId, dto.Mode, cards.Count, now);
+        EnsureKnownExercise(dto.Exercise);
+        var session = FlashcardMapper.ToSessionEntity(dictionaryId, userId, dto.Mode, cards.Count, now, exercise: dto.Exercise);
 
         await _flashcardRepository.AddSessionAsync(session);
         await _flashcardRepository.SaveChangesAsync();
 
-        return FlashcardMapper.ToSessionDto(session, cards);
+        var (ai, language, level) = await AiSettingsAsync(dto.Exercise, dictionaryId);
+        return FlashcardMapper.ToSessionDto(session, cards, ai, language, level);
     }
 
     public async Task<FlashcardSessionResponseDto> StartTodaySessionAsync(
@@ -118,12 +137,14 @@ public class FlashcardService : IFlashcardService
 
         var now = DateTime.UtcNow;
         var mode = dto.Mode == FlashcardSessionMode.Custom ? FlashcardSessionMode.Custom : FlashcardSessionMode.Due;
-        var session = FlashcardMapper.ToSessionEntity(null, userId, mode, cards.Count, now, FlashcardSessionScope.Today);
+        EnsureKnownExercise(dto.Exercise);
+        var session = FlashcardMapper.ToSessionEntity(null, userId, mode, cards.Count, now, FlashcardSessionScope.Today, dto.Exercise);
 
         await _flashcardRepository.AddSessionAsync(session);
         await _flashcardRepository.SaveChangesAsync();
 
-        return FlashcardMapper.ToSessionDto(session, Shuffle(cards));
+        var (ai, language, level) = await AiSettingsAsync(dto.Exercise, null);
+        return FlashcardMapper.ToSessionDto(session, Shuffle(cards), ai, language, level);
     }
 
     public async Task<FlashcardSessionSummaryDto?> GetSessionAsync(Guid sessionId)
@@ -179,6 +200,57 @@ public class FlashcardService : IFlashcardService
         // A "Today" session takes words from any of the user's dictionaries
         if (entry is null || (session.DictionaryId is Guid dictionaryId && entry.DictionaryId != dictionaryId)) return null;
 
+        var (review, progress) = await RecordAsync(session, entry, dto.Id, dto.Rating, dto.DurationMs, FlashcardExercise.Card, null, false);
+        return FlashcardMapper.ToReviewDto(review, progress);
+    }
+
+    // Whether AI exercises are offered, and where a definition starts: the learner's level from onboarding, else the
+    // library material's, decides; up to A2 or without one in the learner's own language
+    private async Task<(bool Ai, Domain.Utility.WordExercise.AnswerLanguage Language, string? Level)> AiSettingsAsync(
+        SessionExercise exercise, Guid? dictionaryId)
+    {
+        if (exercise is not (SessionExercise.Mixed or SessionExercise.Ai) || _aiUsage is null)
+            return (false, Domain.Utility.WordExercise.AnswerLanguage.Native, null);
+
+        var userId = _user.UserId;
+        var ai = await _aiUsage.CanUseAsync(userId, Domain.Utility.Ai.AiFeature.WordCheck);
+        var level = (_onboarding is null ? null : (await _onboarding.GetAsync(userId))?.Level)
+                    ?? (dictionaryId is { } id ? await _flashcardRepository.GetLibraryLevelAsync(id) : null);
+        return (ai, DefinitionLanguageFor(level), level);
+    }
+
+    public static Domain.Utility.WordExercise.AnswerLanguage DefinitionLanguageFor(string? level) =>
+        level is "B1" or "B2" or "C1" or "C2"
+            ? Domain.Utility.WordExercise.AnswerLanguage.Target
+            : Domain.Utility.WordExercise.AnswerLanguage.Native;
+
+    // An AI-checked sentence or definition goes into the schedule like a typed word; the same review id twice is one review
+    public async Task<FlashcardReviewResponseDto?> RecordCheckedAsync(
+        Guid sessionId, Guid entryId, Guid reviewId, FlashcardExercise exercise, ExerciseVerdict verdict, int? durationMs)
+    {
+        var userId = _user.UserId;
+        if (await _flashcardRepository.GetReviewAsync(reviewId, userId) is { } existing)
+        {
+            var existingEntry = await _flashcardRepository.GetEntryWithProgressAsync(existing.EntryId, userId);
+            return FlashcardMapper.ToReviewDto(existing, existingEntry?.Progress);
+        }
+
+        var session = await _flashcardRepository.GetSessionAsync(sessionId, userId);
+        var entry = await _flashcardRepository.GetEntryWithProgressAsync(entryId, userId);
+        if (session is null || entry is null) return null;
+
+        var (review, progress) = await RecordAsync(
+            session, entry, reviewId, ExerciseVerdicts.Rating(verdict), durationMs, exercise, verdict, false);
+        return FlashcardMapper.ToReviewDto(review, progress);
+    }
+
+    // One answer, whatever the exercise: the card's new schedule, the review and its place in the history
+    private async Task<(FlashcardReview Review, DictionaryEntryProgress Progress)> RecordAsync(
+        FlashcardSession session, DictionaryEntry entry, Guid reviewId, ReviewRating rating, int? durationMs,
+        FlashcardExercise exercise, ExerciseVerdict? verdict, bool overridden)
+    {
+        var userId = _user.UserId;
+        var sessionId = session.Id;
         var scheduler = _learning is null
             ? _schedulers.Current
             : UserFlashcardScheduler.For(_schedulers.Current, (await _learning.GetAsync(userId)).Overrides);
@@ -191,7 +263,7 @@ public class FlashcardService : IFlashcardService
 
         var now = DateTime.UtcNow;
         var before = FlashcardMapper.ToCard(entry.Progress, now);
-        var after = scheduler.Schedule(before, dto.Rating, now);
+        var after = scheduler.Schedule(before, rating, now);
 
         var progress = entry.Progress;
         if (progress is null)
@@ -207,7 +279,10 @@ public class FlashcardService : IFlashcardService
         progress.Algorithm = scheduler.Algorithm;
 
         var review = FlashcardMapper.ToReviewEntity(
-            dto.Id, userId, sessionId, entry.Id, dto.Rating, dto.DurationMs, before, now);
+            reviewId, userId, sessionId, entry.Id, rating, durationMs, before, now);
+        review.Exercise = exercise;
+        review.Verdict = verdict;
+        review.Overridden = overridden;
 
         await _flashcardRepository.AddReviewAsync(review);
         // The entry comes with its dictionary, which tells the material, also in a "Today" session
@@ -216,7 +291,7 @@ public class FlashcardService : IFlashcardService
         await _flashcardRepository.SaveChangesAsync();
         AppMetrics.Review("word", session.Scope == FlashcardSessionScope.Today ? "today" : "dictionary");
 
-        return FlashcardMapper.ToReviewDto(review, progress);
+        return (review, progress);
     }
 
     public async Task<bool> UndoReviewAsync(Guid sessionId, Guid reviewId)
@@ -228,6 +303,15 @@ public class FlashcardService : IFlashcardService
 
         var session = await _flashcardRepository.GetSessionAsync(sessionId, userId);
         if (session is null) return false;
+
+        await UndoAsync(session, review);
+        return true;
+    }
+
+    // The card goes back to how it was before the answer, and the answer leaves the history
+    private async Task<DictionaryEntry?> UndoAsync(FlashcardSession session, FlashcardReview review)
+    {
+        var userId = _user.UserId;
 
         if (session.FinishedAt is not null)
             throw new ConflictException("Session is already finished");
@@ -254,7 +338,126 @@ public class FlashcardService : IFlashcardService
             await _activity.ForgetAsync(MaterialActivities.FlashcardKey(review.Id));
         await _flashcardRepository.SaveChangesAsync();
 
-        return true;
+        return entry;
+    }
+
+    public async Task<FlashcardTypingResponseDto?> TypeAsync(Guid sessionId, FlashcardTypingDto dto)
+    {
+        var userId = _user.UserId;
+
+        if (dto.ReviewId == Guid.Empty)
+            throw new BadRequestException("Review id is required");
+        if (dto.Answer?.Length > MaxTypedLength)
+            throw new BadRequestException($"An answer is at most {MaxTypedLength} characters");
+
+        var session = await _flashcardRepository.GetSessionAsync(sessionId, userId);
+        if (session is null) return null;
+
+        // Retried request: the first check stands
+        if (await _flashcardRepository.GetReviewAsync(dto.ReviewId, userId) is { } existing)
+        {
+            if (existing.SessionId != sessionId || existing.EntryId != dto.EntryId || existing.Exercise != FlashcardExercise.Typing)
+                throw new ConflictException("Review id is already used");
+
+            var existingEntry = await _flashcardRepository.GetEntryWithProgressAsync(existing.EntryId, userId);
+            var verdict = existing.Verdict ?? ExerciseVerdict.Wrong;
+            return new FlashcardTypingResponseDto
+            {
+                Verdict = verdict,
+                Reason = verdict == ExerciseVerdict.Correct ? TypingReason.Exact
+                    : verdict == ExerciseVerdict.Almost ? TypingReason.Typo : TypingReason.Different,
+                Expected = existingEntry is null ? "" : Expected(existingEntry, dto.Reversed).Answer,
+                Review = FlashcardMapper.ToReviewDto(existing, existingEntry?.Progress),
+            };
+        }
+
+        if (session.FinishedAt is not null)
+            throw new ConflictException("Session is already finished");
+
+        var entry = await _flashcardRepository.GetEntryWithProgressAsync(dto.EntryId, userId);
+        if (entry is null || (session.DictionaryId is Guid dictionaryId && entry.DictionaryId != dictionaryId)) return null;
+
+        // The words' language gives special letters and its rules; the translation is checked without them
+        var language = entry.Dictionary?.Language ?? (_profiles is null ? null : (await _profiles.GetAsync(userId))?.StudyLanguage);
+        var (answer, alternatives) = Expected(entry, dto.Reversed);
+        var result = WordTypingEvaluator.Evaluate(
+            answer, dto.Answer, alternatives, dto.Reversed ? null : LanguageRules.For(language), _typing);
+
+        var rating = ExerciseVerdicts.Rating(result.Verdict);
+        var (review, progress) = await RecordAsync(
+            session, entry, dto.ReviewId, rating, dto.DurationMs, FlashcardExercise.Typing, result.Verdict, false);
+
+        return new FlashcardTypingResponseDto
+        {
+            Verdict = result.Verdict,
+            Reason = result.Reason,
+            Expected = result.Expected,
+            Highlight = result.Highlight,
+            Hint = result.Hint,
+            Review = FlashcardMapper.ToReviewDto(review, progress),
+        };
+    }
+
+    // "I was right": a wrong typed answer is taken back and counted as known. It helps the learner's own schedule;
+    // the flag keeps it out of every ranking and group's points
+    public async Task<FlashcardReviewResponseDto?> OverrideAsync(Guid sessionId, Guid reviewId)
+    {
+        var userId = _user.UserId;
+        var overrideId = OverrideIdOf(reviewId);
+
+        // Retried request: already taken back
+        if (await _flashcardRepository.GetReviewAsync(overrideId, userId) is { } done)
+        {
+            if (done.SessionId != sessionId) return null;
+            var doneEntry = await _flashcardRepository.GetEntryWithProgressAsync(done.EntryId, userId);
+            return FlashcardMapper.ToReviewDto(done, doneEntry?.Progress);
+        }
+
+        var review = await _flashcardRepository.GetReviewAsync(reviewId, userId);
+        if (review is null || review.SessionId != sessionId) return null;
+
+        if (review is not { Exercise: FlashcardExercise.Typing, Verdict: ExerciseVerdict.Wrong, Overridden: false })
+            throw new ConflictException("Only a wrong typed answer can be taken back");
+
+        var session = await _flashcardRepository.GetSessionAsync(sessionId, userId);
+        if (session is null) return null;
+
+        var durationMs = review.DurationMs;
+        var entry = await UndoAsync(session, review);
+        if (entry is null) return null;
+
+        var (overridden, progress) = await RecordAsync(
+            session, entry, overrideId, ReviewRating.Good, durationMs, FlashcardExercise.Typing, ExerciseVerdict.Wrong, true);
+        return FlashcardMapper.ToReviewDto(overridden, progress);
+    }
+
+    // The word, with its article for a noun, or the translation; what else counts as right
+    private static (string Answer, IReadOnlyCollection<string> Alternatives) Expected(DictionaryEntry entry, bool reversed)
+    {
+        if (reversed)
+        {
+            // "стіл, таблиця": each meaning on its own is right
+            var meanings = entry.Translation.Split([',', ';', '/'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            return (entry.Translation, meanings.Length > 1 ? meanings : []);
+        }
+
+        var article = DictionaryMapper.ArticleOf(entry.PartOfSpeech, entry.Article);
+        var word = article is not null && !entry.Term.StartsWith($"{article} ", StringComparison.OrdinalIgnoreCase)
+            ? $"{article} {entry.Term}"
+            : entry.Term;
+        return (word, entry.Alternatives);
+    }
+
+    // The same id for every retry of one "I was right"
+    private static Guid OverrideIdOf(Guid reviewId)
+    {
+        var bytes = System.Security.Cryptography.MD5.HashData([..reviewId.ToByteArray(), ..System.Text.Encoding.UTF8.GetBytes("override")]);
+        return new Guid(bytes);
+    }
+
+    private static void EnsureKnownExercise(SessionExercise exercise)
+    {
+        if (!Enum.IsDefined(exercise)) throw new BadRequestException("Unknown exercise");
     }
 
     public async Task<bool> ResetProgressAsync(Guid entryId)

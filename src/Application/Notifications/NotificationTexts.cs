@@ -1,6 +1,8 @@
 using System.Globalization;
 using Application.DTOs.Notification;
 
+using Domain.Utility.Group;
+
 namespace Application.Notifications;
 
 // Email texts in the languages of the site. In-app reminders are worded on the client
@@ -22,7 +24,7 @@ public static class NotificationTexts
                 [
                     $"Сьогодні час повторити {Join(UkWords(words), UkQuestions(questions), " і ")}"
                     + (fresh > 0 ? $", а ще є {fresh} {Uk(fresh, "нове слово", "нові слова", "нових слів")}." : "."),
-                    "Кілька хвилин зараз — і вони залишаться в пам'яті на тижні.",
+                    Away(language, data.DaysAway) ?? "Кілька хвилин зараз — і вони залишаться в пам'яті на тижні.",
                 ],
                 "Повторити зараз",
                 TodayPath),
@@ -32,7 +34,7 @@ public static class NotificationTexts
                 [
                     $"I dag er det på tide å repetere {Join(words > 0 ? $"{words} ord" : null, questions > 0 ? $"{questions} spørsmål" : null, " og ")}"
                     + (fresh > 0 ? $", og {fresh} nye ord venter også." : "."),
-                    "Noen minutter nå, og de sitter i minnet i ukevis.",
+                    Away(language, data.DaysAway) ?? "Noen minutter nå, og de sitter i minnet i ukevis.",
                 ],
                 "Repeter nå",
                 TodayPath),
@@ -42,7 +44,7 @@ public static class NotificationTexts
                 [
                     $"Today it's time to review {Join(EnWords(words), EnQuestions(questions), " and ")}"
                     + (fresh > 0 ? $", and {fresh} new {En(fresh, "word is", "words are")} waiting too." : "."),
-                    "A few minutes now keeps them in your memory for weeks.",
+                    Away(language, data.DaysAway) ?? "A few minutes now keeps them in your memory for weeks.",
                 ],
                 "Review now",
                 TodayPath),
@@ -50,6 +52,21 @@ public static class NotificationTexts
     }
 
     private const string TodayPath = "/app";
+
+    // Gentler or firmer after days away, never blaming: a day or two, a few days, a week or more
+    private static string? Away(string language, int days) => (language, days) switch
+    {
+        (_, <= 0) => null,
+        ("uk", <= 2) => "Пропустив день чи два — нічого страшного. Кілька хвилин сьогодні, і ти знову в ритмі.",
+        ("nb", <= 2) => "Gått glipp av en dag eller to? Ikke noe problem. Noen minutter i dag, så er du i gang igjen.",
+        (_, <= 2) => "Missed a day or two? No problem. A few minutes today and you're back on track.",
+        ("uk", <= 6) => "Кілька днів без повторень — і слова починають забуватися. П'ять хвилин зараз повернуть їх.",
+        ("nb", <= 6) => "Noen dager uten repetisjon, og ordene begynner å glemmes. Fem minutter nå henter dem tilbake.",
+        (_, <= 6) => "A few days without review and words start to fade. Five minutes now brings them back.",
+        ("uk", _) => "Давно не бачились 👋 Почни з малого: одне коротке повторення сьогодні.",
+        ("nb", _) => "Det er en stund siden 👋 Start i det små: én kort repetisjon i dag.",
+        _ => "It's been a while 👋 Start small: one short review today.",
+    };
 
     private static string? UkWords(int n) => n > 0 ? $"{n} {Uk(n, "слово", "слова", "слів")}" : null;
     private static string? UkQuestions(int n) => n > 0 ? $"{n} {Uk(n, "питання", "питання", "питань")}" : null;
@@ -59,32 +76,162 @@ public static class NotificationTexts
     private static string Join(string? first, string? second, string and) =>
         first is not null && second is not null ? $"{first}{and}{second}" : first ?? second ?? "";
 
-    public static EmailText StreakAtRisk(string language, StreakAtRiskData data) => language switch
+    // The user's own streak, the groups that wait for them, or both. Without a streak of their own the message
+    // is about the groups only
+    public static EmailText StreakAtRisk(string language, StreakAtRiskData data)
     {
-        "uk" => new(
-            $"🔥 Серія з {data.StreakDays} {Uk(data.StreakDays, "дня", "днів", "днів")} обірветься опівночі",
-            "Серія під загрозою",
-            [
-                "Сьогодні ще не було жодного заняття.",
-                "Однієї короткої сесії достатньо, щоб зберегти серію.",
-            ],
-            "Зберегти серію"),
-        "nb" => new(
-            $"🔥 Rekken din på {data.StreakDays} {(data.StreakDays == 1 ? "dag" : "dager")} slutter ved midnatt",
-            "Rekken er i fare",
-            [
-                "Du har ikke studert i dag ennå.",
-                "Én kort økt er nok til å holde rekken i live.",
-            ],
-            "Behold rekken"),
-        _ => new(
-            $"🔥 Your {data.StreakDays}-day streak ends at midnight",
-            "Your streak is at risk",
-            [
-                "You haven't studied today yet.",
-                "One short session is enough to keep the streak going.",
-            ],
-            "Keep the streak"),
+        var groups = data.Groups ?? [];
+        var groupLines = groups.Select(x => WaitingLine(language, x)).ToList();
+
+        if (data.StreakDays == 0 && groups.Count > 0)
+        {
+            return language switch
+            {
+                "uk" => new("👥 Група чекає на тебе сьогодні", "Група чекає",
+                    [..groupLines, "Одного заняття досить, щоб спільна серія тривала."], "Повчитися зараз", GroupsPath(groups.Select(x => x.GroupId))),
+                "nb" => new("👥 Gruppen venter på deg i dag", "Gruppen venter",
+                    [..groupLines, "Én økt er nok til at den felles rekken fortsetter."], "Studer nå", GroupsPath(groups.Select(x => x.GroupId))),
+                _ => new("👥 Your group is waiting for you today", "Your group is waiting",
+                    [..groupLines, "One session is enough to keep the shared streak going."], "Study now", GroupsPath(groups.Select(x => x.GroupId))),
+            };
+        }
+
+        return language switch
+        {
+            "uk" => new(
+                $"🔥 Серія з {data.StreakDays} {Uk(data.StreakDays, "дня", "днів", "днів")} обірветься опівночі",
+                "Серія під загрозою",
+                [
+                    "Сьогодні ще не було жодного заняття.",
+                    "Однієї короткої сесії достатньо, щоб зберегти серію.",
+                    ..groupLines,
+                ],
+                "Зберегти серію"),
+            "nb" => new(
+                $"🔥 Rekken din på {data.StreakDays} {(data.StreakDays == 1 ? "dag" : "dager")} slutter ved midnatt",
+                "Rekken er i fare",
+                [
+                    "Du har ikke studert i dag ennå.",
+                    "Én kort økt er nok til å holde rekken i live.",
+                    ..groupLines,
+                ],
+                "Behold rekken"),
+            _ => new(
+                $"🔥 Your {data.StreakDays}-day streak ends at midnight",
+                "Your streak is at risk",
+                [
+                    "You haven't studied today yet.",
+                    "One short session is enough to keep the streak going.",
+                    ..groupLines,
+                ],
+                "Keep the streak"),
+        };
+    }
+
+    private static string WaitingLine(string language, GroupWaitingData group) => language switch
+    {
+        "uk" => $"«{group.Name}»: сьогодні вже вчилися {group.Active} з {group.Expected}"
+                + (group.Streak > 0 ? $", спільна серія {group.Streak} {Uk(group.Streak, "день", "дні", "днів")}" : ""),
+        "nb" => $"«{group.Name}»: {group.Active} av {group.Expected} har studert i dag"
+                + (group.Streak > 0 ? $", felles rekke {group.Streak} {(group.Streak == 1 ? "dag" : "dager")}" : ""),
+        _ => $"\"{group.Name}\": {group.Active} of {group.Expected} studied today"
+             + (group.Streak > 0 ? $", shared streak {group.Streak} {En(group.Streak, "day", "days")}" : ""),
+    };
+
+    // Yesterday in the user's groups: who joined, the shared streak, a move in the week's places
+    public static EmailText GroupDigest(string language, GroupDigestData data)
+    {
+        var lines = data.Groups.Select(group =>
+        {
+            var parts = new List<string>();
+            if (group.Joined.Count > 0)
+                parts.Add(Pick(language, $"долучилися {string.Join(", ", group.Joined)}", $"nye medlemmer: {string.Join(", ", group.Joined)}",
+                    $"joined: {string.Join(", ", group.Joined)}"));
+            if (group.GroupStreakKept == true && group.GroupStreak is { } streak)
+                parts.Add(Pick(language, $"спільна серія {streak} {Uk(streak, "день", "дні", "днів")} ✅",
+                    $"felles rekke {streak} {(streak == 1 ? "dag" : "dager")} ✅", $"shared streak {streak} {En(streak, "day", "days")} ✅"));
+            if (group.GroupStreakKept == false)
+                parts.Add(Pick(language, "учора вчилися не всі, спільна серія почнеться знову", "ikke alle studerte i går, den felles rekken starter på nytt",
+                    "not everyone studied yesterday, the shared streak starts again"));
+            if (group.Rank is { } rank && group.RankChange is { } change)
+                parts.Add(Pick(language, $"тепер ти на {rank} місці ({Arrow(change)})", $"du er nå på plass {rank} ({Arrow(change)})",
+                    $"you're now in place {rank} ({Arrow(change)})"));
+            return $"«{group.Name}»: {string.Join("; ", parts)}";
+        }).ToList();
+
+        var path = GroupsPath(data.Groups.Select(x => x.GroupId));
+        return language switch
+        {
+            "uk" => new("👥 Учора у твоїх групах", "Учора в групах", lines, "Відкрити", path),
+            "nb" => new("👥 I går i gruppene dine", "I går i gruppene", lines, "Åpne", path),
+            _ => new("👥 Yesterday in your groups", "Yesterday in your groups", lines, "Open", path),
+        };
+    }
+
+    // Monday: last week's places in every group, one message
+    public static EmailText WeeklyRanking(string language, WeeklyRankingData data)
+    {
+        var lines = data.Groups.Select(group => language switch
+        {
+            "uk" => $"«{group.Name}»: {group.Rank} місце з {group.Members}, {group.Points} {Uk(group.Points, "бал", "бали", "балів")}"
+                    + (group.Leader is null ? ", перше місце твоє 🎉" : $", перше місце — {group.Leader}"),
+            "nb" => $"«{group.Name}»: plass {group.Rank} av {group.Members}, {group.Points} poeng"
+                    + (group.Leader is null ? ", førsteplassen er din 🎉" : $", førsteplass: {group.Leader}"),
+            _ => $"\"{group.Name}\": place {group.Rank} of {group.Members}, {group.Points} {En(group.Points, "point", "points")}"
+                 + (group.Leader is null ? ", first place is yours 🎉" : $", first place: {group.Leader}"),
+        }).ToList();
+
+        var path = GroupsPath(data.Groups.Select(x => x.GroupId));
+        return language switch
+        {
+            "uk" => new("🏆 Підсумки тижня у твоїх групах", "Підсумки тижня", [..lines, "Новий тиждень уже почався, рахунок з нуля."], "Відкрити", path),
+            "nb" => new("🏆 Ukens resultater i gruppene dine", "Ukens resultater", [..lines, "En ny uke har begynt, alle starter på null."], "Åpne", path),
+            _ => new("🏆 Last week in your groups", "Last week", [..lines, "A new week has begun, everyone starts from zero."], "Open", path),
+        };
+    }
+
+    public static string NudgeText(string language, NudgePhrase phrase) => (language, phrase) switch
+    {
+        ("uk", NudgePhrase.GroupWaits) => "Група чекає на тебе 🔥",
+        ("uk", NudgePhrase.FiveMinutes) => "П'ять хвилин — і день зараховано 💪",
+        ("uk", _) => "Сьогодні ще не було заняття? 👀",
+        ("nb", NudgePhrase.GroupWaits) => "Gruppen venter på deg 🔥",
+        ("nb", NudgePhrase.FiveMinutes) => "Fem minutter, så teller dagen 💪",
+        ("nb", _) => "Ikke studert i dag ennå? 👀",
+        (_, NudgePhrase.GroupWaits) => "The group is waiting for you 🔥",
+        (_, NudgePhrase.FiveMinutes) => "Five minutes and today counts 💪",
+        _ => "No study yet today? 👀",
+    };
+
+    // A phrase from another member: who, from which group, and the phrase itself
+    public static EmailText Nudge(string language, NudgeData data)
+    {
+        var phrase = NudgeText(language, data.Phrase);
+        return language switch
+        {
+            "uk" => new($"👀 {data.From}: {phrase}", "Тебе підштовхнули", [$"{data.From} з групи «{data.GroupName}»: {phrase}"],
+                "Відкрити групу", $"/groups/{data.GroupId}"),
+            "nb" => new($"👀 {data.From}: {phrase}", "En liten dytt", [$"{data.From} fra gruppen «{data.GroupName}»: {phrase}"],
+                "Åpne gruppen", $"/groups/{data.GroupId}"),
+            _ => new($"👀 {data.From}: {phrase}", "A nudge for you", [$"{data.From} from \"{data.GroupName}\": {phrase}"],
+                "Open the group", $"/groups/{data.GroupId}"),
+        };
+    }
+
+    // One group opens its page; several open "Today", where all of them are listed
+    private static string GroupsPath(IEnumerable<Guid> groups)
+    {
+        var ids = groups.Distinct().ToList();
+        return ids.Count == 1 ? $"/groups/{ids[0]}" : TodayPath;
+    }
+
+    private static string Arrow(int change) => change > 0 ? $"↑{change}" : $"↓{-change}";
+
+    private static string Pick(string language, string uk, string nb, string en) => language switch
+    {
+        "uk" => uk,
+        "nb" => nb,
+        _ => en,
     };
 
     public static EmailText WeeklyDigest(string language, WeeklyDigestData data)

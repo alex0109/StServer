@@ -10,6 +10,13 @@ public class NotificationSettingsDto
     public bool EmailDailyReminder { get; init; }
     public bool EmailWeeklyDigest { get; init; }
     public bool EmailStreakReminder { get; init; }
+    // Sent only while a Telegram chat is connected
+    public bool TelegramDailyReminder { get; init; }
+    public bool TelegramWeeklyDigest { get; init; }
+    public bool TelegramStreakReminder { get; init; }
+    public bool TelegramGroups { get; init; }
+    // Phrases from other members of the user's groups
+    public bool AllowNudges { get; init; } = true;
 }
 
 // Only the sent fields change
@@ -20,4 +27,9 @@ public class NotificationSettingsUpdateDto
     public bool? EmailDailyReminder { get; set; }
     public bool? EmailWeeklyDigest { get; set; }
     public bool? EmailStreakReminder { get; set; }
+    public bool? TelegramDailyReminder { get; set; }
+    public bool? TelegramWeeklyDigest { get; set; }
+    public bool? TelegramStreakReminder { get; set; }
+    public bool? TelegramGroups { get; set; }
+    public bool? AllowNudges { get; set; }
 }

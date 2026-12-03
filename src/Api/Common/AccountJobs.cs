@@ -140,3 +140,40 @@ public sealed class NoCopySyncJobs : ICopySyncJobs
     {
     }
 }
+
+// Updates are handled in the background, so Telegram gets its answer at once; the update itself is the argument
+public sealed class HangfireTelegramJobs : ITelegramJobs
+{
+    private readonly IBackgroundJobClient _jobs;
+
+    public HangfireTelegramJobs(IBackgroundJobClient jobs)
+    {
+        _jobs = jobs;
+    }
+
+    public Task ProcessUpdateAsync(string update)
+    {
+        _jobs.Enqueue<TelegramJob>(x => x.ProcessUpdate(update));
+        return Task.CompletedTask;
+    }
+
+    public void DeliverSoon() => _jobs.Enqueue<TelegramJob>(x => x.Deliver());
+}
+
+// Tests see what an update does in the same request; sending is driven by the tests themselves
+public sealed class InlineTelegramJobs : ITelegramJobs
+{
+    private readonly IServiceProvider _services;
+
+    public InlineTelegramJobs(IServiceProvider services)
+    {
+        _services = services;
+    }
+
+    public Task ProcessUpdateAsync(string update) =>
+        _services.GetRequiredService<ITelegramBotService>().HandleJsonAsync(update);
+
+    public void DeliverSoon()
+    {
+    }
+}

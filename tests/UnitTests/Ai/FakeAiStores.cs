@@ -17,6 +17,9 @@ internal sealed class FakeAiUsageRepository : IAiUsageRepository
     public Task<int> SumUnitsAsync(Guid userId, AiFeature feature, AiUsageSource source, DateTime since) =>
         Task.FromResult(Counted(userId, source, since).Where(x => x.Feature == feature).Sum(x => x.Units));
 
+    public Task<int> SumUnitsAsync(Guid userId, IReadOnlyCollection<AiFeature> features, AiUsageSource source, DateTime since) =>
+        Task.FromResult(Counted(userId, source, since).Where(x => features.Contains(x.Feature)).Sum(x => x.Units));
+
     public Task<Dictionary<AiFeature, int>> SumUnitsByFeatureAsync(Guid userId, AiUsageSource source, DateTime since) =>
         Task.FromResult(Counted(userId, source, since).GroupBy(x => x.Feature).ToDictionary(g => g.Key, g => g.Sum(x => x.Units)));
 

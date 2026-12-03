@@ -31,6 +31,18 @@ public static class PricingValidator
                 violations.Add($"{feature.Feature}: {feature.Credits} credits bring {Usd(feature.Revenue)}, below 2 × {Usd(feature.Cost)}");
         }
 
+        // A feature drawing on another's quota must cost no more per unit, or the pool's worst case no longer holds
+        foreach (var feature in Enum.GetValues<AiFeature>())
+        {
+            if (options.FeatureOf(feature)?.QuotaPool is not { } pool) continue;
+            if (pool == feature || options.FeatureOf(pool)?.QuotaPool is not null)
+                violations.Add($"{feature}: its quota pool {pool} must be another feature with a quota of its own");
+            else if (options.BlendedCost(feature) > options.BlendedCost(pool))
+                violations.Add($"{feature}: costs more per unit than {pool}, whose quota it shares");
+            if (options.Plans.Values.Any(plan => plan.Quotas.ContainsKey(feature) || plan.LifetimeTrial.ContainsKey(feature)))
+                violations.Add($"{feature}: shares {pool}'s quota, so no plan may give it one of its own");
+        }
+
         if (options.Packs.Count == 0) violations.Add("No credit packs");
         if (lowestNet <= 0) violations.Add("A credit pack earns nothing after VAT and fees");
 

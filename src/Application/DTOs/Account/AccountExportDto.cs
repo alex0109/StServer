@@ -39,6 +39,7 @@ public record AccountExportDto
     public required List<ExportLibraryItem> LibraryItems { get; init; }
     public ExportProfile? Profile { get; init; }
     public ExportSettings? Settings { get; init; }
+    public ExportTelegram? Telegram { get; init; }
     public ExportSubscription? Subscription { get; init; }
     public required List<ExportNotification> Notifications { get; init; }
     public required List<ExportAiUsage> AiUsage { get; init; }
@@ -281,7 +282,15 @@ public record ExportSettings(
     string? Email,
     bool EmailDailyReminder,
     bool EmailWeeklyDigest,
-    bool EmailStreakReminder);
+    bool EmailStreakReminder,
+    bool TelegramDailyReminder = false,
+    bool TelegramWeeklyDigest = false,
+    bool TelegramStreakReminder = false,
+    bool TelegramGroups = false,
+    bool AllowNudges = true);
+
+// The connected Telegram chat: its id is the Telegram user's id
+public record ExportTelegram(long ChatId, DateTime LinkedAt, DateTime? BlockedAt);
 
 public record ExportSubscription(SubscriptionTier Tier, DateTime? CurrentPeriodEnd, DateTime CreatedAt);
 
@@ -291,7 +300,8 @@ public record ExportNotification(
     JsonDocument Data,
     DateTime CreatedAt,
     DateTime? ReadAt,
-    DateTime? EmailSentAt);
+    DateTime? EmailSentAt,
+    DateTime? TelegramSentAt = null);
 
 public record ExportAiUsage(
     AiFeature Feature,

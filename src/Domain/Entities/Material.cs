@@ -50,6 +50,8 @@ public class Material
     // or a card for an essay without a material. One per user and language
     [MaxLength(8)]
     public string? AutoEssayLanguage { get; set; }
+    // The client's id of the request that made it: a retry finds this material instead of making another
+    public Guid? CreateRequestId { get; set; }
     
     public void AddTag(Guid tagId)
     {

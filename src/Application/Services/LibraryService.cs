@@ -47,14 +47,15 @@ public class LibraryService : ILibraryService
         _profiles = profiles;
     }
 
-    public async Task<LibraryPageDto> ListAsync(string? search, MaterialType? type, int page, int pageSize)
+    public async Task<LibraryPageDto> ListAsync(string? search, MaterialType? type, int page, int pageSize, string? language = null)
     {
+        language = string.IsNullOrWhiteSpace(language) ? null : language.Trim();
         page = Math.Max(page, 1);
         pageSize = Math.Clamp(pageSize, 1, MaxPageSize);
         search = string.IsNullOrWhiteSpace(search) ? null : search.Trim()[..Math.Min(search.Trim().Length, 100)];
 
         var (items, total) = await _library.ListPublishedAsync(
-            _user.CurrentUserId, search, type, (page - 1) * pageSize, pageSize);
+            _user.CurrentUserId, search, type, (page - 1) * pageSize, pageSize, language);
 
         return new LibraryPageDto { Items = items, Total = total, Page = page, PageSize = pageSize };
     }
@@ -81,6 +82,9 @@ public class LibraryService : ILibraryService
             DictionariesCount = summary.DictionariesCount,
             WordsCount = summary.WordsCount,
             ImportsCount = summary.ImportsCount,
+            Language = summary.Language,
+            Level = summary.Level,
+            ExamFormat = summary.ExamFormat,
             PublishedAt = summary.PublishedAt,
             UpdatedAt = summary.UpdatedAt,
             IsMine = summary.IsMine,
@@ -106,7 +110,7 @@ public class LibraryService : ILibraryService
 
         var copy = LibrarySnapshotMapper.ToMaterial(
             LibrarySnapshotJson.FromDocument(item.Snapshot), item.Id, item.Version, userId, _time.GetUtcNow().UtcDateTime,
-            locked: _copySync.LockNewCopies);
+            locked: _copySync.LockNewCopies, dictionaryLanguage: item.Language);
         item.ImportsCount++;
 
         await _materials.AddAsync(copy);
@@ -153,6 +157,14 @@ public class LibraryService : ILibraryService
         };
 
         request.Comment = comment;
+        // A removal needs no labels; the others may carry the author's suggestion
+        if (request.Type != LibraryRequestType.Remove)
+        {
+            var labels = LibraryLabels.Check(dto.Language, dto.Level, dto.ExamFormat, languageRequired: false);
+            request.ProposedLanguage = labels.Language;
+            request.ProposedLevel = labels.Level;
+            request.ProposedExamFormat = labels.ExamFormat;
+        }
 
         await _library.AddRequestAsync(request);
         await _library.SaveChangesAsync();
@@ -215,6 +227,10 @@ public class LibraryService : ILibraryService
         // A library copy goes back only through its own library material
         if (material.ImportedFromLibraryItemId is not null)
             throw new BadRequestException("Materials imported from the library can't be sent to it");
+
+        // A group copy is someone else's material while it follows it
+        if (material is { SyncSourceType: SyncSourceType.Material, LockedAt: not null })
+            throw new BadRequestException("A copy from a study group can't be sent to the library");
 
         if (await _library.HasPendingForMaterialAsync(material.Id))
             throw new ConflictException("This material already waits for review");

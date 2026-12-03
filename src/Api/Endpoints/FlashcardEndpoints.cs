@@ -17,6 +17,8 @@ public static class FlashcardEndpoints
         flashcardGroup.MapPost("/flashcards/sessions/{sessionId:guid}/finish", FinishSession);
         flashcardGroup.MapPost("/flashcards/sessions/{sessionId:guid}/reviews", AddReview);
         flashcardGroup.MapDelete("/flashcards/sessions/{sessionId:guid}/reviews/{reviewId:guid}", UndoReview);
+        flashcardGroup.MapPost("/flashcards/sessions/{sessionId:guid}/typing", Type);
+        flashcardGroup.MapPost("/flashcards/sessions/{sessionId:guid}/reviews/{reviewId:guid}/override", Override);
         flashcardGroup.MapPost("/entries/{entryId:guid}/progress/reset", ResetProgress);
 
         static async Task<IResult> GetStats(Guid dictionaryId, IFlashcardService service)
@@ -63,6 +65,12 @@ public static class FlashcardEndpoints
 
             return TypedResults.Created($"/api/dictionaries/flashcards/sessions/{sessionId}/reviews/{result.Id}", result);
         }
+
+        static async Task<IResult> Type(Guid sessionId, FlashcardTypingDto dto, IFlashcardService service) =>
+            await service.TypeAsync(sessionId, dto) is { } result ? TypedResults.Ok(result) : TypedResults.NotFound();
+
+        static async Task<IResult> Override(Guid sessionId, Guid reviewId, IFlashcardService service) =>
+            await service.OverrideAsync(sessionId, reviewId) is { } result ? TypedResults.Ok(result) : TypedResults.NotFound();
 
         static async Task<IResult> UndoReview(Guid sessionId, Guid reviewId, IFlashcardService service)
         {

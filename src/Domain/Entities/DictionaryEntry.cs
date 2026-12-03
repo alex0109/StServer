@@ -27,6 +27,8 @@ public class DictionaryEntry
     [MaxLength(1000)]
     public string? Note { get; set; }
     public List<string> Synonyms { get; set; } = [];
+    // Other spellings accepted when the word is typed, e.g. Norwegian variants; the learner's own, also in a copy
+    public List<string> Alternatives { get; set; } = [];
     public int Position { get; set; }
     // Key of the element in the source the copy follows (library snapshot or material); null for the user's own rows
     public Guid? SourceKey { get; set; }

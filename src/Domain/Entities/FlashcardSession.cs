@@ -11,6 +11,7 @@ public class FlashcardSession
     public Dictionary? Dictionary { get; set; }
     public FlashcardSessionScope Scope { get; set; } = FlashcardSessionScope.Dictionary;
     public FlashcardSessionMode Mode { get; set; }
+    public SessionExercise Exercise { get; set; }
     public int CardsTotal { get; set; }
     public ICollection<FlashcardReview> Reviews { get; set; } = new List<FlashcardReview>();
     public required DateTime StartedAt { get; set; }

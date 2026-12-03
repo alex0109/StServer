@@ -23,6 +23,8 @@ public static class DependencyInjection
     public static IServiceCollection AddInfrastructure(this IServiceCollection services)
     {
         services.AddScoped<IMaterialRepository, MaterialRepository>();
+        services.AddScoped<IOnboardingRepository, OnboardingRepository>();
+        services.AddScoped<IWordExerciseRepository, WordExerciseRepository>();
         services.AddScoped<IQuestionRepository, QuestionRepository>();
         services.AddScoped<IAssessmentRepository, AssessmentRepository>();
         services.AddScoped<IAttemptRepository, AttemptRepository>();
@@ -37,6 +39,8 @@ public static class DependencyInjection
         services.AddScoped<IAiUsageRepository, AiUsageRepository>();
         services.AddScoped<ILimitsRepository, LimitsRepository>();
         services.AddScoped<INotificationRepository, NotificationRepository>();
+        services.AddScoped<ITelegramRepository, TelegramRepository>();
+        services.AddScoped<IStudyGroupRepository, StudyGroupRepository>();
         services.AddScoped<IFeedbackLogRepository, FeedbackLogRepository>();
         services.AddScoped<ILibraryRepository, LibraryRepository>();
         services.AddScoped<ICopyLocks, CopyLocks>();
@@ -102,6 +106,12 @@ public static class DependencyInjection
         services.AddScoped<IAdminAlerts, AdminAlertService>();
 
         services.AddHttpClient(ResendEmailSender.HttpClientName);
+
+        // The bot token is in every URL: this client logs nothing. Long polling waits up to 25 seconds
+        services.AddHttpClient(Infrastructure.Telegram.TelegramBotClient.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(40))
+            .RemoveAllLoggers();
+        services.AddSingleton(Infrastructure.Telegram.TelegramSettings.FromEnvironment());
+        services.AddSingleton<ITelegramClient, Infrastructure.Telegram.TelegramBotClient>();
 
         services.AddHttpClient(SupabaseAuthAdmin.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(15));
         services.AddSingleton<IAuthUserAdmin, SupabaseAuthAdmin>();

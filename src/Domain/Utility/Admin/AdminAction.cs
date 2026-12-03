@@ -32,4 +32,6 @@ public enum AdminAction
     AssignLibraryKeys = 16,
     // Library copies made before locking, locked when they still match the library
     LockLibraryCopies = 17,
+    // Language, level and exam of a library material
+    SetLibraryLabels = 18,
 }

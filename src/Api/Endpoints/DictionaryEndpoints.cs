@@ -16,6 +16,7 @@ public static class DictionaryEndpoints
         dictionaryGroup.MapPost("/materials/{materialId:guid}", CreateDictionary);
         dictionaryGroup.MapGet("/{dictionaryId:guid}", GetDictionary);
         dictionaryGroup.MapPut("/{dictionaryId:guid}", UpdateDictionary);
+        dictionaryGroup.MapPut("/{dictionaryId:guid}/language", SetDictionaryLanguage);
         dictionaryGroup.MapDelete("/{dictionaryId:guid}", DeleteDictionary);
         dictionaryGroup.MapPost("/{dictionaryId:guid}/entries", CreateDictionaryEntry);
         // AI suggestion for a word selected while reading; nothing is saved
@@ -143,5 +144,8 @@ public static class DictionaryEndpoints
 
             return TypedResults.Ok(result);
         }
+
+        static async Task<IResult> SetDictionaryLanguage(Guid dictionaryId, DictionaryLanguageDto dto, IDictionaryService service) =>
+            await service.SetLanguageAsync(dictionaryId, dto) is { } result ? TypedResults.Ok(result) : TypedResults.NotFound();
     }
 }

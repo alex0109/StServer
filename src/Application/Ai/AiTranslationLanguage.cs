@@ -20,7 +20,8 @@ public static class AiTranslationLanguage
                 : throw new BadRequestException("Language must be a language name, e.g. \"Ukrainian\""));
         }
 
-        if (AiLanguageName.IsValid(profile?.NativeLanguage)) return Task.FromResult(profile!.NativeLanguage!);
+        // The profile keeps a code; its plain name goes into the prompt
+        if (Languages.LanguageCodes.PromptName(profile?.NativeLanguage) is { } native) return Task.FromResult(native);
 
         return Task.FromResult(profile is not null && ProfileLanguages.PromptName(profile.InterfaceLanguage) is { } interfaceName
             ? interfaceName

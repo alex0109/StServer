@@ -80,6 +80,7 @@ public class MaterialRepository : IMaterialRepository
                 IsLocked = m.LockedAt != null,
                 LibraryItemId = m.ImportedFromLibraryItemId,
                 SourceRemoved = m.SyncSourceGoneAt != null,
+                IsFromGroup = m.SyncSourceType == Domain.Utility.Material.SyncSourceType.Material,
                 ImportedAt = m.ImportedAt,
             })
             .AsSplitQuery()
@@ -103,6 +104,16 @@ public class MaterialRepository : IMaterialRepository
         
         return material;
     }
+
+    public Task<Material?> GetByCreateRequestAsync(Guid userId, Guid requestId) =>
+        _db.Materials
+            .Include(m => m.MaterialTags)
+            .ThenInclude(mt => mt.Tag)
+            .Include(m => m.Assessments)
+            .Include(m => m.Notes.OrderBy(n => n.CreatedAt).ThenBy(n => n.Id))
+            .Include(m => m.Dictionaries)
+            .AsSplitQuery()
+            .FirstOrDefaultAsync(x => x.UserId == userId && x.CreateRequestId == requestId);
 
     public async Task AddAsync(Material material)
     {

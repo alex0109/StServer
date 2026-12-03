@@ -14,4 +14,8 @@ public enum LimitScope
     LibraryRequests = 9,
     // Not a limit: one update of a locked copy at a time, keyed by the copy
     CopySync = 10,
+    // Groups one user owns, keyed by the user
+    Groups = 11,
+    // Joining one group, keyed by the group: the last free place goes to one person only
+    GroupJoin = 12,
 }

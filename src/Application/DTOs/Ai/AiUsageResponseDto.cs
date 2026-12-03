@@ -30,4 +30,6 @@ public class AiFeatureUsageDto
     // Credits per block of units; null: not sold for credits
     public int? Credits { get; init; }
     public int CreditBlock { get; init; } = 1;
+    // Set when the feature uses another feature's quota: Used and Limit are that shared quota's
+    public AiFeature? QuotaPool { get; init; }
 }

@@ -10,6 +10,8 @@ public interface IMaterialRepository
     Task<List<MaterialResponseDto>> GetListAsync(Guid userId);
     Task<Material?> GetByIdAsync(Guid materialId, Guid userId);
     Task AddAsync(Material material);
+    // The material a create request made, with its notes and dictionaries
+    Task<Material?> GetByCreateRequestAsync(Guid userId, Guid requestId);
     Task<bool> DeleteAsync(Guid materialId, Guid userId);
     Task<int> CountByUserIdAsync(Guid userId);
     // Materials the user made or got by a share link, without library copies

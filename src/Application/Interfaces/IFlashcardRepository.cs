@@ -29,4 +29,7 @@ public interface IFlashcardRepository
     // Sessions left open: finished at their last review, or at start when nothing was reviewed
     Task<int> CloseStaleSessionsAsync(DateTime startedBefore);
     Task SaveChangesAsync();
+
+    // The level of the library material a dictionary was copied from; null for the learner's own
+    Task<string?> GetLibraryLevelAsync(Guid dictionaryId);
 }

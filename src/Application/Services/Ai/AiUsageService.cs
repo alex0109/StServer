@@ -61,7 +61,8 @@ public class AiUsageService : IAiUsageService
 
         var plan = await _plans.GetAiPlanAsync(userId);
         var quota = _pricing.QuotaOf(plan.Tier, feature);
-        var remaining = quota - await _repo.SumUnitsAsync(userId, feature, AiUsageSource.Quota, plan.Start);
+        // A shared quota counts what every feature of its pool took
+        var remaining = quota - await _repo.SumUnitsAsync(userId, _pricing.PoolMembers(feature), AiUsageSource.Quota, plan.Start);
 
         var usage = new AiUsage
         {
@@ -180,6 +181,27 @@ public class AiUsageService : IAiUsageService
         return stale.Count;
     }
 
+    // Whether a request of this feature would be paid now, without reserving anything: quota, trial, or credits
+    // the user lets study AI take. A session uses it to offer AI exercises or not
+    public async Task<bool> CanUseAsync(Guid userId, AiFeature feature, int units = 1)
+    {
+        if (!_options.Enabled) return false;
+        var plan = await _plans.GetAiPlanAsync(userId);
+        var quota = _pricing.QuotaOf(plan.Tier, feature);
+        if (quota - await _repo.SumUnitsAsync(userId, _pricing.PoolMembers(feature), AiUsageSource.Quota, plan.Start) >= units) return true;
+        if (await TrialLeftAsync(userId, plan.Tier, feature) is { } trialLeft && trialLeft >= units) return true;
+
+        // The same rules as paying with credits: only what study AI may take by itself, never media
+        var pricing = _pricing.FeatureOf(feature);
+        if (pricing?.Credits is null || AiBuckets.Of(feature) != AiBucket.Study) return false;
+        var wallet = await _credits.GetWalletAsync(userId);
+        if (wallet is not { AutoUseForStudy: true }) return false;
+        var paidBefore = pricing.SharedCreditBlocks
+            ? await _repo.SumUnitsAsync(userId, feature, AiUsageSource.Credits, DateTime.MinValue)
+            : 0;
+        return wallet.Balance >= CreditMath.CreditsFor(pricing, units, paidBefore);
+    }
+
     public async Task<AiUsageResponseDto> GetUsageAsync(Guid userId)
     {
         var plan = await _plans.GetAiPlanAsync(userId);
@@ -200,8 +222,10 @@ public class AiUsageService : IAiUsageService
                 {
                     Feature = feature,
                     Bucket = AiBuckets.Of(feature),
-                    Used = used.GetValueOrDefault(feature),
+                    // A shared quota shows the same use on each of its features
+                    Used = _pricing.PoolMembers(feature).Sum(x => used.GetValueOrDefault(x)),
                     Limit = _pricing.QuotaOf(plan.Tier, feature),
+                    QuotaPool = _pricing.PoolOf(feature) == feature ? null : _pricing.PoolOf(feature),
                     TrialUsed = trialUsed.GetValueOrDefault(feature),
                     TrialLimit = _pricing.TrialOf(plan.Tier, feature),
                     Credits = _pricing.FeatureOf(feature)?.Credits,

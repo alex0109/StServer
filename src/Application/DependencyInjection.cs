@@ -34,10 +34,31 @@ public static class DependencyInjection
         PricingOptions? pricingOptions = null,
         MaterialHistoryOptions? materialHistoryOptions = null,
         Application.Essays.EssaysOptions? essaysOptions = null,
-        Application.Sync.CopySyncOptions? copySyncOptions = null)
+        Application.Sync.CopySyncOptions? copySyncOptions = null,
+        Application.Telegram.TelegramOptions? telegramOptions = null,
+        Application.Groups.GroupsOptions? groupsOptions = null,
+        Application.Evaluators.WordTypingOptions? wordTypingOptions = null,
+        Application.Onboarding.OnboardingOptions? onboardingOptions = null,
+        Application.WordExercises.WordExercisesOptions? wordExercisesOptions = null)
     {
+        services.AddSingleton(wordExercisesOptions ?? new Application.WordExercises.WordExercisesOptions());
+        services.AddScoped<IWordExerciseService, WordExerciseService>();
+        services.AddSingleton(onboardingOptions ?? new Application.Onboarding.OnboardingOptions());
+        services.AddScoped<IOnboardingService, OnboardingService>();
+        services.AddSingleton(wordTypingOptions ?? new Application.Evaluators.WordTypingOptions());
+        services.AddSingleton(telegramOptions ?? new Application.Telegram.TelegramOptions());
+        services.AddScoped<ITelegramLinkService, TelegramLinkService>();
+        services.AddScoped<ITelegramWebhookService, TelegramWebhookService>();
+        services.AddScoped<ITelegramBotService, TelegramBotService>();
+        services.AddScoped<ITelegramDeliveryService, TelegramDeliveryService>();
         services.AddSingleton(copySyncOptions ?? new Application.Sync.CopySyncOptions());
         services.AddScoped<Application.Interfaces.ISyncSource, Application.Sync.LibrarySnapshotSource>();
+        services.AddScoped<Application.Interfaces.ISyncSource, Application.Groups.MaterialSyncSource>();
+        services.AddScoped<Application.Groups.MaterialSourcePublisher>();
+        services.AddScoped<Application.Groups.GroupStandings>();
+        services.AddScoped<IGroupNotifications, Application.Groups.GroupNotifications>();
+        services.AddSingleton(groupsOptions ?? new Application.Groups.GroupsOptions());
+        services.AddScoped<IStudyGroupService, StudyGroupService>();
         services.AddScoped<Application.Sync.ICopySyncService, Application.Sync.CopySyncService>();
         services.AddScoped<Application.Sync.ILibraryCopyLockService, Application.Sync.LibraryCopyLockService>();
         services.AddScoped<Application.Jobs.CopySyncJob>();

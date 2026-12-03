@@ -25,12 +25,20 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         // Material history is behind a flag; tests of the flag itself turn it off for their host
         builder.UseSetting("MaterialHistory:Enabled", "true");
         builder.UseSetting("MaterialHistory:CardsEnabled", "true");
+        builder.UseSetting("Telegram:BotUsername", "studytracker_test_bot");
+        // Onboarding is off by default; a test of the flag turns it off for its host
+        builder.UseSetting("Onboarding:Enabled", "true");
         
         builder.ConfigureServices(services =>
         {
             services.RemoveAll<DbContextOptions<AppDbContext>>();
             services.AddDbContext<AppDbContext>(options =>
                 options.UseNpgsql(_db.GetConnectionString()));
+
+            // Never the real Bot API
+            services.RemoveAll<Application.Interfaces.ITelegramClient>();
+            services.AddSingleton<FakeTelegramClient>();
+            services.AddSingleton<Application.Interfaces.ITelegramClient>(sp => sp.GetRequiredService<FakeTelegramClient>());
 
             services.AddAuthentication(TestAuthHandler.SchemeName)
                 .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(

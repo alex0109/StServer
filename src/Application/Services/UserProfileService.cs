@@ -1,3 +1,4 @@
+using Application.Languages;
 using Application.Ai;
 using Application.DTOs.Profile;
 using Application.Exceptions;
@@ -68,8 +69,9 @@ public class UserProfileService : IUserProfileService
         if (dto.TimeZone is not null) profile.TimeZone = dto.TimeZone;
         if (dto.InterfaceLanguage is not null) profile.InterfaceLanguage = dto.InterfaceLanguage;
         if (dto.ExplanationLanguage is not null) profile.ExplanationLanguage = EmptyToNull(dto.ExplanationLanguage);
-        if (dto.NativeLanguage is not null) profile.NativeLanguage = EmptyToNull(dto.NativeLanguage);
-        if (dto.StudyLanguage is not null) profile.StudyLanguage = EmptyToNull(dto.StudyLanguage);
+        // Codes only; a name an older app sends is turned into its code
+        if (dto.NativeLanguage is not null) profile.NativeLanguage = LanguageCodes.Normalize(dto.NativeLanguage);
+        if (dto.StudyLanguage is not null) profile.StudyLanguage = LanguageCodes.Normalize(dto.StudyLanguage);
         if (dto.Nickname is not null) profile.Nickname = nickname;
         if (dto.DailyGoal is not null) profile.DailyGoal = dto.DailyGoal == 0 ? null : dto.DailyGoal;
 
@@ -125,10 +127,10 @@ public class UserProfileService : IUserProfileService
         if (!string.IsNullOrEmpty(dto.ExplanationLanguage) && !ProfileLanguages.IsExplanation(dto.ExplanationLanguage))
             throw new BadRequestException("Unknown explanation language");
 
-        foreach (var name in new[] { dto.NativeLanguage, dto.StudyLanguage })
+        foreach (var value in new[] { dto.NativeLanguage, dto.StudyLanguage })
         {
-            if (!string.IsNullOrWhiteSpace(name) && !AiLanguageName.IsValid(name.Trim()))
-                throw new BadRequestException("Language must be a language name, e.g. \"Norwegian\"");
+            if (!string.IsNullOrWhiteSpace(value) && LanguageCodes.Normalize(value) is null)
+                throw new BadRequestException("Unknown language: choose one from the list, or \"other\"");
         }
 
         if (dto.DailyGoal is < 0 or > MaxDailyGoal)

@@ -11,6 +11,8 @@ public class DictionaryResponseDto
     [MaxLength(70)]
     public required string Title { get; set; }
     public string? Description { get; set; }
+    // A language code; null means the profile's study language
+    public string? Language { get; set; }
     public List<DictionaryEntryResponseDto>? Entries { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }

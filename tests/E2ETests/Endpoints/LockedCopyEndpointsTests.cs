@@ -24,7 +24,7 @@ public class LockedCopyEndpointsTests : IClassFixture<ApiFactory>
 
     private static string Payload(string title) => $$$"""
         {
-          "authorNickname": "Studytracker",
+          "authorNickname": "Studytracker", "language": "de",
           "snapshot": {
             "title": "{{{title}}}",
             "type": "practice",

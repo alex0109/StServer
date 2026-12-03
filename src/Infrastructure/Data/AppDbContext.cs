@@ -43,6 +43,16 @@ public class AppDbContext : DbContext
     public DbSet<CreditTransaction> CreditTransactions => Set<CreditTransaction>();
     public DbSet<UserNotificationSettings> UserNotificationSettings => Set<UserNotificationSettings>();
     public DbSet<UserNotification> UserNotifications => Set<UserNotification>();
+    public DbSet<TelegramLink> TelegramLinks => Set<TelegramLink>();
+    public DbSet<OnboardingProfile> OnboardingProfiles => Set<OnboardingProfile>();
+    public DbSet<WordExerciseAttempt> WordExerciseAttempts => Set<WordExerciseAttempt>();
+    public DbSet<TelegramLinkToken> TelegramLinkTokens => Set<TelegramLinkToken>();
+    public DbSet<TelegramUpdate> TelegramUpdates => Set<TelegramUpdate>();
+    public DbSet<StudyGroup> StudyGroups => Set<StudyGroup>();
+    public DbSet<GroupMember> GroupMembers => Set<GroupMember>();
+    public DbSet<MaterialSourceSnapshot> MaterialSourceSnapshots => Set<MaterialSourceSnapshot>();
+    public DbSet<GroupDay> GroupDays => Set<GroupDay>();
+    public DbSet<GroupNudge> GroupNudges => Set<GroupNudge>();
     public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
     public DbSet<FeedbackSubmission> FeedbackSubmissions => Set<FeedbackSubmission>();
     public DbSet<LibraryItem> LibraryItems => Set<LibraryItem>();
@@ -67,6 +77,24 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Material>()
             .Property(x => x.Content)
             .HasColumnType("jsonb");
+
+        // One row of answers per user
+        modelBuilder.Entity<OnboardingProfile>().HasKey(x => x.UserId);
+
+        // The id is the client's; a word's attempts go with the word
+        modelBuilder.Entity<WordExerciseAttempt>(entity =>
+        {
+            entity.Property(x => x.Id).ValueGeneratedNever();
+            entity.Property(x => x.Feedback).HasColumnType("jsonb");
+            entity.HasIndex(x => new { x.UserId, x.CreatedAt });
+            entity.HasOne<DictionaryEntry>().WithMany().HasForeignKey(x => x.EntryId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // One material per create request of a user
+        modelBuilder.Entity<Material>()
+            .HasIndex(x => new { x.UserId, x.CreateRequestId })
+            .IsUnique()
+            .HasFilter("\"CreateRequestId\" IS NOT NULL");
         
         modelBuilder.Entity<Question>()
             .Property(x => x.Id)
@@ -515,6 +543,120 @@ public class AppDbContext : DbContext
                 .IsUnique();
 
             entity.HasIndex(x => new { x.UserId, x.CreatedAt });
+
+            // What the Telegram sender still has to send: a few rows, read every minute
+            entity.HasIndex(x => x.TelegramNextAttemptAt, "IX_UserNotifications_TelegramPending")
+                .HasFilter("\"TelegramQueuedAt\" IS NOT NULL AND \"TelegramSentAt\" IS NULL AND \"TelegramFailedAt\" IS NULL");
+        });
+
+        modelBuilder.Entity<TelegramLink>(entity =>
+        {
+            entity.HasKey(x => x.UserId);
+
+            // One user per chat
+            entity.HasIndex(x => x.ChatId)
+                .IsUnique();
+        });
+
+        modelBuilder.Entity<TelegramLinkToken>(entity =>
+        {
+            entity.Property(x => x.Id)
+                .ValueGeneratedNever();
+
+            entity.HasIndex(x => x.TokenHash)
+                .IsUnique();
+
+            entity.HasIndex(x => x.UserId);
+        });
+
+        modelBuilder.Entity<StudyGroup>(entity =>
+        {
+            entity.Property(x => x.Id)
+                .ValueGeneratedNever();
+
+            entity.HasIndex(x => x.InviteToken)
+                .IsUnique();
+
+            entity.HasIndex(x => x.OwnerUserId);
+
+            // The groups that follow a source, for the job that keeps their copies current
+            entity.HasIndex(x => new { x.SourceType, x.SourceId })
+                .HasFilter("\"ArchivedAt\" IS NULL");
+        });
+
+        modelBuilder.Entity<GroupMember>(entity =>
+        {
+            entity.Property(x => x.Id)
+                .ValueGeneratedNever();
+
+            entity.Ignore(x => x.IsActive);
+
+            entity.HasOne(x => x.Group)
+                .WithMany(x => x.Members)
+                .HasForeignKey(x => x.GroupId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // A deleted copy leaves the membership without a material, not without a member
+            entity.HasOne<Material>()
+                .WithMany()
+                .HasForeignKey(x => x.MaterialId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasIndex(x => new { x.GroupId, x.UserId })
+                .IsUnique();
+
+            entity.HasIndex(x => x.UserId);
+        });
+
+        modelBuilder.Entity<GroupNudge>(entity =>
+        {
+            entity.Property(x => x.Id)
+                .ValueGeneratedNever();
+
+            entity.HasOne(x => x.Group)
+                .WithMany()
+                .HasForeignKey(x => x.GroupId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // One per pair a day
+            entity.HasIndex(x => new { x.FromUserId, x.ToUserId, x.LocalDate })
+                .IsUnique();
+
+            entity.HasIndex(x => x.ToUserId);
+            entity.HasIndex(x => x.CreatedAt);
+        });
+
+        modelBuilder.Entity<GroupDay>(entity =>
+        {
+            entity.HasKey(x => new { x.GroupId, x.LocalDate });
+
+            entity.HasOne(x => x.Group)
+                .WithMany()
+                .HasForeignKey(x => x.GroupId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<MaterialSourceSnapshot>(entity =>
+        {
+            entity.HasKey(x => x.MaterialId);
+
+            entity.HasOne(x => x.Material)
+                .WithMany()
+                .HasForeignKey(x => x.MaterialId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(x => x.Snapshot)
+                .HasColumnType("jsonb");
+        });
+
+        modelBuilder.Entity<TelegramUpdate>(entity =>
+        {
+            entity.HasKey(x => x.UpdateId);
+
+            entity.Property(x => x.UpdateId)
+                .ValueGeneratedNever();
+
+            entity.HasIndex(x => x.ReceivedAt);
         });
 
         modelBuilder.Entity<LibraryItem>(entity =>

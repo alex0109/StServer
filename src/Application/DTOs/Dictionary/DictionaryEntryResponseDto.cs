@@ -19,6 +19,8 @@ public class DictionaryEntryResponseDto
     public string? ExampleTranslation { get; set; }
     public string? Note { get; set; }
     public List<string> Synonyms { get; set; } = [];
+    // Other spellings accepted when the word is typed
+    public List<string> Alternatives { get; set; } = [];
     public int Position { get; set; }
     public bool IsArchived { get; set; }
     public FlashcardProgressResponseDto? Progress { get; set; }

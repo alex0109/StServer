@@ -338,6 +338,10 @@ namespace StServer.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
+                    b.Property<string>("Language")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
                     b.Property<Guid>("MaterialId")
                         .HasColumnType("uuid");
 
@@ -376,6 +380,10 @@ namespace StServer.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.PrimitiveCollection<List<string>>("Alternatives")
+                        .IsRequired()
+                        .HasColumnType("text[]");
 
                     b.Property<string>("Article")
                         .HasMaxLength(20)
@@ -940,6 +948,12 @@ namespace StServer.Migrations
                     b.Property<Guid>("EntryId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("Exercise")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("Overridden")
+                        .HasColumnType("boolean");
+
                     b.Property<double>("PrevDifficulty")
                         .HasColumnType("double precision");
 
@@ -979,6 +993,9 @@ namespace StServer.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
+                    b.Property<int?>("Verdict")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("SessionId");
@@ -1002,6 +1019,9 @@ namespace StServer.Migrations
 
                     b.Property<Guid?>("DictionaryId")
                         .HasColumnType("uuid");
+
+                    b.Property<int>("Exercise")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime?>("FinishedAt")
                         .HasColumnType("timestamp with time zone");
@@ -1028,6 +1048,106 @@ namespace StServer.Migrations
                     b.ToTable("FlashcardSessions");
                 });
 
+            modelBuilder.Entity("Domain.Entities.GroupDay", b =>
+                {
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("LocalDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Active")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("ComputedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Expected")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("Kept")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Mode")
+                        .HasColumnType("integer");
+
+                    b.HasKey("GroupId", "LocalDate");
+
+                    b.ToTable("GroupDays");
+                });
+
+            modelBuilder.Entity("Domain.Entities.GroupMember", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("JoinedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("LeftAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("MaterialId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("RemovedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MaterialId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("GroupId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("GroupMembers");
+                });
+
+            modelBuilder.Entity("Domain.Entities.GroupNudge", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FromUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("LocalDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Phrase")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ToUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("GroupId");
+
+                    b.HasIndex("ToUserId");
+
+                    b.HasIndex("FromUserId", "ToUserId", "LocalDate")
+                        .IsUnique();
+
+                    b.ToTable("GroupNudges");
+                });
+
             modelBuilder.Entity("Domain.Entities.LibraryItem", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1044,8 +1164,20 @@ namespace StServer.Migrations
                     b.Property<int>("DictionariesCount")
                         .HasColumnType("integer");
 
+                    b.Property<string>("ExamFormat")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
                     b.Property<int>("ImportsCount")
                         .HasColumnType("integer");
+
+                    b.Property<string>("Language")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.Property<string>("Level")
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)");
 
                     b.Property<int>("NotesCount")
                         .HasColumnType("integer");
@@ -1121,6 +1253,18 @@ namespace StServer.Migrations
                     b.Property<int>("MaterialType")
                         .HasColumnType("integer");
 
+                    b.Property<string>("ProposedExamFormat")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("ProposedLanguage")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.Property<string>("ProposedLevel")
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)");
+
                     b.Property<int?>("RejectionReason")
                         .HasColumnType("integer");
 
@@ -1177,6 +1321,9 @@ namespace StServer.Migrations
 
                     b.Property<JsonDocument>("Content")
                         .HasColumnType("jsonb");
+
+                    b.Property<Guid?>("CreateRequestId")
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -1248,6 +1395,10 @@ namespace StServer.Migrations
                     b.HasIndex("UserId", "AutoEssayLanguage")
                         .IsUnique()
                         .HasFilter("\"AutoEssayLanguage\" IS NOT NULL");
+
+                    b.HasIndex("UserId", "CreateRequestId")
+                        .IsUnique()
+                        .HasFilter("\"CreateRequestId\" IS NOT NULL");
 
                     b.HasIndex("UserId", "ImportedFromLibraryItemId");
 
@@ -1532,6 +1683,31 @@ namespace StServer.Migrations
                     b.ToTable("MaterialShares");
                 });
 
+            modelBuilder.Entity("Domain.Entities.MaterialSourceSnapshot", b =>
+                {
+                    b.Property<Guid>("MaterialId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Hash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<JsonDocument>("Snapshot")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("MaterialId");
+
+                    b.ToTable("MaterialSourceSnapshots");
+                });
+
             modelBuilder.Entity("Domain.Entities.MaterialTag", b =>
                 {
                     b.Property<Guid>("MaterialId")
@@ -1670,6 +1846,66 @@ namespace StServer.Migrations
 
                             t.HasCheckConstraint("CK_Note_TypeConsistency", "(\"Type\" = 0 AND \"DrawingContent\" IS NULL AND \"FileId\" IS NULL) OR\n(\"Type\" = 1 AND \"TextContent\" IS NULL AND \"FileId\" IS NULL) OR\n(\"Type\" = 3 AND \"DrawingContent\" IS NULL AND \"FileId\" IS NULL) OR\n(\"Type\" = 4 AND \"DrawingContent\" IS NULL AND \"FileId\" IS NULL)");
                         });
+                });
+
+            modelBuilder.Entity("Domain.Entities.OnboardingProfile", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CardDismissedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly?>("ExamDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("ExamFormat")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<int?>("Goal")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Level")
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)");
+
+                    b.Property<Guid?>("MaterialId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("NativeLanguage")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.Property<DateTime?>("SkippedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Step")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("Subject")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TargetLanguage")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("OnboardingProfiles");
                 });
 
             modelBuilder.Entity("Domain.Entities.Option", b =>
@@ -2111,6 +2347,66 @@ namespace StServer.Migrations
                     b.ToTable("SpeechUsages");
                 });
 
+            modelBuilder.Entity("Domain.Entities.StudyGroup", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ArchivedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("InviteToken")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<int>("MaxMembers")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<int?>("NextStreakMode")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly?>("NextStreakModeFrom")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("OwnerUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SourceType")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("StreakMode")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TimeZone")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InviteToken")
+                        .IsUnique();
+
+                    b.HasIndex("OwnerUserId");
+
+                    b.HasIndex("SourceType", "SourceId")
+                        .HasFilter("\"ArchivedAt\" IS NULL");
+
+                    b.ToTable("StudyGroups");
+                });
+
             modelBuilder.Entity("Domain.Entities.SubscriptionEvent", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2184,6 +2480,79 @@ namespace StServer.Migrations
                     b.ToTable("Tags");
                 });
 
+            modelBuilder.Entity("Domain.Entities.TelegramLink", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("BlockedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("ChatId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("LinkedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId");
+
+                    b.HasIndex("ChatId")
+                        .IsUnique();
+
+                    b.ToTable("TelegramLinks");
+                });
+
+            modelBuilder.Entity("Domain.Entities.TelegramLinkToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("PendingChatId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("UsedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("TelegramLinkTokens");
+                });
+
+            modelBuilder.Entity("Domain.Entities.TelegramUpdate", b =>
+                {
+                    b.Property<long>("UpdateId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UpdateId");
+
+                    b.HasIndex("ReceivedAt");
+
+                    b.ToTable("TelegramUpdates");
+                });
+
             modelBuilder.Entity("Domain.Entities.UserNotification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2210,6 +2579,21 @@ namespace StServer.Migrations
                     b.Property<DateTime?>("ReadAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("TelegramAttempts")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("TelegramFailedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("TelegramNextAttemptAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("TelegramQueuedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("TelegramSentAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<int>("Type")
                         .HasColumnType("integer");
 
@@ -2223,6 +2607,9 @@ namespace StServer.Migrations
                     b.HasIndex("UserId", "Type", "PeriodKey")
                         .IsUnique();
 
+                    b.HasIndex(new[] { "TelegramNextAttemptAt" }, "IX_UserNotifications_TelegramPending")
+                        .HasFilter("\"TelegramQueuedAt\" IS NOT NULL AND \"TelegramSentAt\" IS NULL AND \"TelegramFailedAt\" IS NULL");
+
                     b.ToTable("UserNotifications");
                 });
 
@@ -2231,6 +2618,9 @@ namespace StServer.Migrations
                     b.Property<Guid>("UserId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
+
+                    b.Property<bool>("AllowNudges")
+                        .HasColumnType("boolean");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -2252,6 +2642,18 @@ namespace StServer.Migrations
                         .IsRequired()
                         .HasMaxLength(8)
                         .HasColumnType("character varying(8)");
+
+                    b.Property<bool>("TelegramDailyReminder")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("TelegramGroups")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("TelegramStreakReminder")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("TelegramWeeklyDigest")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("TimeZone")
                         .IsRequired()
@@ -2410,6 +2812,58 @@ namespace StServer.Migrations
                     b.ToTable("UserSubscriptions");
                 });
 
+            modelBuilder.Entity("Domain.Entities.WordExerciseAttempt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AiUsageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Answer")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("EntryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Exercise")
+                        .HasColumnType("integer");
+
+                    b.Property<JsonDocument>("Feedback")
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("Language")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("Verdict")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EntryId");
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.ToTable("WordExerciseAttempts");
+                });
+
             modelBuilder.Entity("Domain.Entities.Assessment", b =>
                 {
                     b.HasOne("Domain.Entities.Material", "Material")
@@ -2550,6 +3004,44 @@ namespace StServer.Migrations
                     b.Navigation("Dictionary");
                 });
 
+            modelBuilder.Entity("Domain.Entities.GroupDay", b =>
+                {
+                    b.HasOne("Domain.Entities.StudyGroup", "Group")
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Group");
+                });
+
+            modelBuilder.Entity("Domain.Entities.GroupMember", b =>
+                {
+                    b.HasOne("Domain.Entities.StudyGroup", "Group")
+                        .WithMany("Members")
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.Material", null)
+                        .WithMany()
+                        .HasForeignKey("MaterialId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Group");
+                });
+
+            modelBuilder.Entity("Domain.Entities.GroupNudge", b =>
+                {
+                    b.HasOne("Domain.Entities.StudyGroup", "Group")
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Group");
+                });
+
             modelBuilder.Entity("Domain.Entities.MaterialActivityEvent", b =>
                 {
                     b.HasOne("Domain.Entities.Material", "Material")
@@ -2609,6 +3101,17 @@ namespace StServer.Migrations
                 {
                     b.HasOne("Domain.Entities.Material", "Material")
                         .WithMany("Shares")
+                        .HasForeignKey("MaterialId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Material");
+                });
+
+            modelBuilder.Entity("Domain.Entities.MaterialSourceSnapshot", b =>
+                {
+                    b.HasOne("Domain.Entities.Material", "Material")
+                        .WithMany()
                         .HasForeignKey("MaterialId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -2755,6 +3258,15 @@ namespace StServer.Migrations
                     b.Navigation("Question");
                 });
 
+            modelBuilder.Entity("Domain.Entities.WordExerciseAttempt", b =>
+                {
+                    b.HasOne("Domain.Entities.DictionaryEntry", null)
+                        .WithMany()
+                        .HasForeignKey("EntryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Domain.Entities.Assessment", b =>
                 {
                     b.Navigation("Attempts");
@@ -2839,6 +3351,11 @@ namespace StServer.Migrations
             modelBuilder.Entity("Domain.Entities.QuestionReviewSession", b =>
                 {
                     b.Navigation("Reviews");
+                });
+
+            modelBuilder.Entity("Domain.Entities.StudyGroup", b =>
+                {
+                    b.Navigation("Members");
                 });
 
             modelBuilder.Entity("Domain.Entities.Tag", b =>

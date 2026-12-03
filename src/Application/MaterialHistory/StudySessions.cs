@@ -10,7 +10,9 @@ public sealed record ActivityPoint(
     DateTime? ContainerStartedAt,
     bool? Correct,
     // The question, word or note it was about; none for status changes
-    Guid? ItemId = null);
+    Guid? ItemId = null,
+    // "I was right": a learner's own correction, no points for it
+    bool Overridden = false);
 
 public sealed record StudySession(Guid MaterialId, DateTime Start, DateTime End, int Events);
 

@@ -135,6 +135,7 @@ if (builder.Environment.IsEnvironment("Testing"))
     builder.Services.AddSingleton<IEssayJobs, NoEssayJobs>();
     builder.Services.AddSingleton<IEssayAudioJobs, NoEssayAudioJobs>();
     builder.Services.AddSingleton<ICopySyncJobs, NoCopySyncJobs>();
+    builder.Services.AddScoped<ITelegramJobs, InlineTelegramJobs>();
 }
 else
 {
@@ -144,6 +145,7 @@ else
     builder.Services.AddScoped<IEssayJobs, HangfireEssayJobs>();
     builder.Services.AddScoped<IEssayAudioJobs, HangfireEssayAudioJobs>();
     builder.Services.AddScoped<ICopySyncJobs, HangfireCopySyncJobs>();
+    builder.Services.AddScoped<ITelegramJobs, HangfireTelegramJobs>();
 }
 
 builder.Services.AddInfrastructure();
@@ -180,7 +182,29 @@ builder.Services.AddApplication(
         .Get<Application.Essays.EssaysOptions>(),
     builder.Configuration
         .GetSection(Application.Sync.CopySyncOptions.SectionName)
-        .Get<Application.Sync.CopySyncOptions>());
+        .Get<Application.Sync.CopySyncOptions>(),
+    builder.Configuration
+        .GetSection(Application.Telegram.TelegramOptions.SectionName)
+        .Get<Application.Telegram.TelegramOptions>(),
+    builder.Configuration
+        .GetSection(Application.Groups.GroupsOptions.SectionName)
+        .Get<Application.Groups.GroupsOptions>(),
+    builder.Configuration
+        .GetSection(Application.Evaluators.WordTypingOptions.SectionName)
+        .Get<Application.Evaluators.WordTypingOptions>(),
+    builder.Configuration
+        .GetSection(Application.Onboarding.OnboardingOptions.SectionName)
+        .Get<Application.Onboarding.OnboardingOptions>(),
+    builder.Configuration
+        .GetSection(Application.WordExercises.WordExercisesOptions.SectionName)
+        .Get<Application.WordExercises.WordExercisesOptions>());
+
+// Local development only: a webhook needs a public address
+if (!builder.Environment.IsEnvironment("Testing")
+    && builder.Configuration.GetValue<bool>($"{Application.Telegram.TelegramOptions.SectionName}:UsePolling"))
+{
+    builder.Services.AddHostedService<TelegramPolling>();
+}
 
 // Models and endpoints come from configuration, API keys only from environment variables
 builder.Services.AddAiProviders(options =>
@@ -267,6 +291,15 @@ builder.Services.AddRateLimiter(options =>
             _ => new FixedWindowRateLimiterOptions { Window = TimeSpan.FromHours(1), PermitLimit = 10 }));
 
     // Payment providers retry and send bursts, but never hundreds a minute from one address
+    // Group invites: a token can't be guessed by trying, from one address or one account
+    options.AddPolicy("invites", httpContext =>
+    {
+        var userId = httpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        return RateLimitPartition.GetFixedWindowLimiter(
+            userId is not null ? $"user:{userId}" : $"ip:{httpContext.Connection.RemoteIpAddress}",
+            _ => new FixedWindowRateLimiterOptions { Window = TimeSpan.FromMinutes(1), PermitLimit = 30 });
+    });
+
     options.AddPolicy("webhook", httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(
             $"ip:{httpContext.Connection.RemoteIpAddress}",
@@ -419,6 +452,10 @@ app.MapLimitEndpoints();
 app.MapAiEndpoints();
 app.MapFeedbackEndpoints();
 app.MapNotificationEndpoints();
+app.MapTelegramEndpoints();
+app.MapGroupEndpoints();
+app.MapOnboardingEndpoints();
+app.MapWordExerciseEndpoints();
 app.MapLibraryEndpoints();
 app.MapReviewEndpoints();
 app.MapAdminEndpoints();
@@ -516,6 +553,28 @@ if (!app.Environment.IsEnvironment("Testing"))
             "notifications",
             x => x.Run(),
             Cron.Hourly(5));
+
+        // Telegram: what the reminder job queued, retries after failures and pauses; old update ids and links
+        // Copies of group members follow what the owner changed in their material
+        recurringJobManager.AddOrUpdate<StudyGroupJob>(
+            "group-sources",
+            x => x.SyncSources(),
+            "*/5 * * * *");
+
+        // Every group's finished day, written once; groups live in different time zones
+        recurringJobManager.AddOrUpdate<StudyGroupJob>(
+            "group-days",
+            x => x.CloseDays(),
+            Cron.Hourly(20));
+
+        recurringJobManager.AddOrUpdate<TelegramJob>(
+            "telegram-delivery",
+            x => x.Deliver(),
+            Cron.Minutely());
+        recurringJobManager.AddOrUpdate<TelegramJob>(
+            "telegram-cleanup",
+            x => x.Cleanup(),
+            Cron.Daily(4, 40));
 
         recurringJobManager.AddOrUpdate<FlashcardSessionCleanupJob>(
             "cleanup-flashcard-sessions",

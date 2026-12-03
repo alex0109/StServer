@@ -6,6 +6,7 @@ using Application.DTOs.Material;
 using Application.Exceptions;
 using Application.Interfaces;
 using Application.Mappers;
+using Application.Materials;
 using Application.Observability;
 using Domain.Utility.Material;
 
@@ -21,6 +22,7 @@ public class MaterialService : IMaterialService
     private readonly IPodcastRepository? _podcasts;
     private readonly IAudioStorage? _audio;
     private readonly IMaterialActivityRecorder? _activity;
+    private readonly IUserProfileRepository? _profiles;
 
     public MaterialService(
         IMaterialRepository repo,
@@ -30,8 +32,10 @@ public class MaterialService : IMaterialService
         IContentLimits? limits = null,
         IPodcastRepository? podcasts = null,
         IAudioStorage? audio = null,
-        IMaterialActivityRecorder? activity = null)
+        IMaterialActivityRecorder? activity = null,
+        IUserProfileRepository? profiles = null)
     {
+        _profiles = profiles;
         _repo = repo;
         _assessmentRepo = assessmentRepo;
         _user = user;
@@ -64,27 +68,66 @@ public class MaterialService : IMaterialService
         return MaterialMapper.ToDto(material);
     }
 
-    public async Task<MaterialResponseDto> CreateAsync(MaterialCreateDto materialCreateDto)
+    // A material made from scratch starts with its type's template; copies and imports never get one
+    public async Task<MaterialCreateResponseDto> CreateAsync(MaterialCreateDto materialCreateDto)
     {
         EnsureKnownType(materialCreateDto.Type);
         ContentRules.EnsureTitle(materialCreateDto.Title, ContentRules.MaxMaterialTitleLength, "Material");
+        if (materialCreateDto.RequestId == Guid.Empty)
+            throw new BadRequestException("Request id can't be empty");
 
+        var info = MaterialTypeRegistry.For(materialCreateDto.Type);
+
+        // The user's creates take turns, so a retry always finds the first one's material
         await using var limitLock = await _limitLock.AcquireAsync(LimitScope.Materials, _user.UserId);
 
+        if (materialCreateDto.RequestId is Guid requestId
+            && await _repo.GetByCreateRequestAsync(_user.UserId, requestId) is { } made)
+        {
+            return Created(made, MaterialTypeRegistry.For(made.Type),
+                made.Notes.FirstOrDefault()?.Id, made.Dictionaries.OrderBy(x => x.CreatedAt).FirstOrDefault()?.Id);
+        }
+
         await _limits.EnsureMaterialPlaceAsync(_user.UserId, libraryCopy: false);
-        
+
         var material = MaterialMapper.ToEntity(materialCreateDto, _user.UserId);
+        material.CreateRequestId = materialCreateDto.RequestId;
         await _repo.AddAsync(material);
-        
+
         var assessment = AssessmentMapper.ToEntity(material.Id, _user.UserId);
         await _assessmentRepo.AddAssessmentAsync(assessment);
-        
+
+        // Written by the app, not studied: no history events for them
+        var language = MaterialTemplates.LanguageOf(materialCreateDto.Locale,
+            _profiles is null ? null : (await _profiles.GetAsync(_user.UserId))?.InterfaceLanguage);
+        var rows = MaterialTemplates.Apply(material, assessment, info.Template, language, material.CreatedAt);
+        if (rows.Note is not null) material.Notes.Add(rows.Note);
+        if (rows.Dictionary is not null) material.Dictionaries.Add(rows.Dictionary);
+
+        // One save: the material, its test and its template rows come together or not at all
         await _repo.SaveChangesAsync();
         await limitLock.CommitAsync();
         AppMetrics.MaterialCreated("manual");
-        
-        return MaterialMapper.ToDto(material);
+
+        return Created(material, info, rows.Note?.Id, rows.Dictionary?.Id);
     }
+
+    private static MaterialCreateResponseDto Created(Domain.Entities.Material material, MaterialTypeInfo info, Guid? noteId, Guid? dictionaryId) =>
+        MaterialMapper.Fill(new MaterialCreateResponseDto
+        {
+            Title = material.Title,
+            Type = material.Type,
+            Status = material.Status,
+            IsActive = material.IsActive,
+            FirstScreen = info.FirstScreen,
+            StartNoteId = noteId,
+            StartDictionaryId = dictionaryId,
+        }, material);
+
+    public IReadOnlyList<MaterialTypeInfoDto> GetTypes() =>
+        MaterialTypeRegistry.All
+            .Select(x => new MaterialTypeInfoDto { Type = x.Type, Template = x.Template, FirstScreen = x.FirstScreen })
+            .ToList();
 
     public async Task<MaterialResponseDto?> UpdateAsync(Guid materialId, MaterialUpdateDto materialUpdateDto)
     {

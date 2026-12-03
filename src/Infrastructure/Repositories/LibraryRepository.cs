@@ -32,9 +32,12 @@ public class LibraryRepository : ILibraryRepository
 
     // The list never loads snapshots: only the columns cards show
     public async Task<(List<LibraryItemSummaryDto> Items, int Total)> ListPublishedAsync(
-        Guid? userId, string? search, MaterialType? type, int skip, int take)
+        Guid? userId, string? search, MaterialType? type, int skip, int take, string? language = null)
     {
         var query = _db.LibraryItems.Where(x => x.Status == LibraryItemStatus.Published);
+
+        if (language is not null)
+            query = query.Where(x => x.Language == language);
 
         if (search is not null)
         {
@@ -64,6 +67,9 @@ public class LibraryRepository : ILibraryRepository
                 DictionariesCount = x.DictionariesCount,
                 WordsCount = x.WordsCount,
                 ImportsCount = x.ImportsCount,
+                Language = x.Language,
+                Level = x.Level,
+                ExamFormat = x.ExamFormat,
                 PublishedAt = x.PublishedAt,
                 UpdatedAt = x.UpdatedAt,
                 IsMine = x.AuthorUserId == userId,
@@ -171,6 +177,9 @@ public class LibraryRepository : ILibraryRepository
                 Comment = x.Comment,
                 RejectionReason = x.RejectionReason,
                 ReviewComment = x.ReviewComment,
+                Language = x.ProposedLanguage,
+                Level = x.ProposedLevel,
+                ExamFormat = x.ProposedExamFormat,
                 CreatedAt = x.CreatedAt,
                 ReviewedAt = x.ReviewedAt,
             })
@@ -196,6 +205,9 @@ public class LibraryRepository : ILibraryRepository
                 Comment = x.Comment,
                 RejectionReason = x.RejectionReason,
                 ReviewComment = x.ReviewComment,
+                Language = x.ProposedLanguage,
+                Level = x.ProposedLevel,
+                ExamFormat = x.ProposedExamFormat,
                 CreatedAt = x.CreatedAt,
                 ReviewedAt = x.ReviewedAt,
             })

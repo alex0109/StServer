@@ -1,3 +1,4 @@
+using Application.Languages;
 using Application.Sync;
 using Application.MaterialHistory;
 using Application.DTOs.Dictionary;
@@ -85,6 +86,21 @@ public class DictionaryService : IDictionaryService
         DictionaryMapper.ApplyUpdate(dictionary, dto);
         await _dictionaryRepository.SaveChangesAsync();
 
+        return DictionaryMapper.ToDto(dictionary);
+    }
+
+    // The learner's setting: allowed in a locked copy too, nothing of the source changes
+    public async Task<DictionaryResponseDto?> SetLanguageAsync(Guid dictionaryId, DictionaryLanguageDto dto)
+    {
+        var language = string.IsNullOrWhiteSpace(dto.Language) ? null : dto.Language.Trim();
+        if (language is not null && !LanguageCodes.IsKnown(language))
+            throw new BadRequestException("Unknown language: choose one from the list, or \"other\"");
+
+        var dictionary = await _dictionaryRepository.GetByIdAsync(dictionaryId, _user.UserId);
+        if (dictionary is null) return null;
+
+        dictionary.Language = language;
+        await _dictionaryRepository.SaveChangesAsync();
         return DictionaryMapper.ToDto(dictionary);
     }
 

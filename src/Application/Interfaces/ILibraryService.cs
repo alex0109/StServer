@@ -6,7 +6,7 @@ namespace Application.Interfaces;
 
 public interface ILibraryService
 {
-    Task<LibraryPageDto> ListAsync(string? search, MaterialType? type, int page, int pageSize);
+    Task<LibraryPageDto> ListAsync(string? search, MaterialType? type, int page, int pageSize, string? language = null);
 
     Task<LibraryItemDto?> GetAsync(Guid itemId);
 
@@ -30,7 +30,11 @@ public interface ILibraryAdminService
 
     Task<LibraryRequestDetailsDto?> GetRequestAsync(Guid requestId);
 
-    Task<LibraryRequestDto?> ApproveAsync(Guid requestId);
+    // The labels given here win; without them the author's suggestion, then the item's own, are used
+    Task<LibraryRequestDto?> ApproveAsync(Guid requestId, LibraryLabelsDto? labels = null);
+
+    // Language, level and exam of a published material
+    Task<LibraryItemSummaryDto?> SetLabelsAsync(Guid itemId, LibraryLabelsDto labels);
 
     Task<LibraryRequestDto?> RejectAsync(Guid requestId, Domain.Utility.Library.LibraryRejectionReason reason, string? comment);
 

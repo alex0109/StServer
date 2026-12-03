@@ -25,52 +25,60 @@ public static class MaterialMapper
         };
     }
 
-    public static MaterialResponseDto ToDto(Material entity)
+    public static MaterialResponseDto ToDto(Material entity) => Fill(new MaterialResponseDto
     {
-        return new MaterialResponseDto
-        {
-            Id = entity.Id,
-            AssessmentId = entity.Assessments.FirstOrDefault()?.Id,
-            Deadline = entity.Deadline,
-            Title = entity.Title,
-            Type = entity.Type,
-            MaterialTags = entity.MaterialTags
-                .Select(mt => new TagResponseDto
-                {
-                    Id = mt.Tag.Id,
-                    Name = mt.Tag.Name,
-                    Color = mt.Tag.Color,
-                })
-                .ToList(),
-            Notes = entity.Notes
-                .Select(m => new NoteResponseDto()
-                {
-                    Id = m.Id,
-                    MaterialId = m.MaterialId,
-                    Title = m.Title,
-                    Type = m.Type,
-                    TextContent = RichTextJson.Parse(m.TextContent),
-                    DrawingContent = m.DrawingContent,
-                    Order = m.Order,
-                    IsSynced = m.SourceKey != null,
-                    CreatedAt = m.CreatedAt,
-                    UpdatedAt = m.UpdatedAt
-                })
-                .ToList(),
-            Link = entity.Link,
-            Status = entity.Status,
-            CreatedAt = entity.CreatedAt,
-            UpdatedAt = entity.UpdatedAt,
-            Content = RichTextJson.Parse(entity.Content),
-            Version = entity.Version,
-            IsActive =  entity.IsActive,
-            IsImported = entity.ImportedFromMaterialId is not null || entity.ImportedFromLibraryItemId is not null,
-            IsFromLibrary = entity.ImportedFromLibraryItemId is not null,
-            IsLocked = entity.LockedAt is not null,
-            LibraryItemId = entity.ImportedFromLibraryItemId,
-            SourceRemoved = entity.SyncSourceGoneAt is not null,
-            ImportedAt = entity.ImportedAt
-        };
+        Title = entity.Title,
+        Type = entity.Type,
+        Status = entity.Status,
+        IsActive = entity.IsActive,
+    }, entity);
+
+    // Every field of a material's answer, also for answers that add their own
+    public static T Fill<T>(T dto, Material entity) where T : MaterialResponseDto
+    {
+        dto.Id = entity.Id;
+        dto.AssessmentId = entity.Assessments.FirstOrDefault()?.Id;
+        dto.Deadline = entity.Deadline;
+        dto.Title = entity.Title;
+        dto.Type = entity.Type;
+        dto.MaterialTags = entity.MaterialTags
+            .Select(mt => new TagResponseDto
+            {
+                Id = mt.Tag.Id,
+                Name = mt.Tag.Name,
+                Color = mt.Tag.Color,
+            })
+            .ToList();
+        dto.Notes = entity.Notes
+            .Select(m => new NoteResponseDto()
+            {
+                Id = m.Id,
+                MaterialId = m.MaterialId,
+                Title = m.Title,
+                Type = m.Type,
+                TextContent = RichTextJson.Parse(m.TextContent),
+                DrawingContent = m.DrawingContent,
+                Order = m.Order,
+                IsSynced = m.SourceKey != null,
+                CreatedAt = m.CreatedAt,
+                UpdatedAt = m.UpdatedAt
+            })
+            .ToList();
+        dto.Link = entity.Link;
+        dto.Status = entity.Status;
+        dto.CreatedAt = entity.CreatedAt;
+        dto.UpdatedAt = entity.UpdatedAt;
+        dto.Content = RichTextJson.Parse(entity.Content);
+        dto.Version = entity.Version;
+        dto.IsActive =  entity.IsActive;
+        dto.IsImported = entity.ImportedFromMaterialId is not null || entity.ImportedFromLibraryItemId is not null;
+        dto.IsFromLibrary = entity.ImportedFromLibraryItemId is not null;
+        dto.IsLocked = entity.LockedAt is not null;
+        dto.LibraryItemId = entity.ImportedFromLibraryItemId;
+        dto.SourceRemoved = entity.SyncSourceGoneAt is not null;
+        dto.IsFromGroup = entity.SyncSourceType == Domain.Utility.Material.SyncSourceType.Material;
+        dto.ImportedAt = entity.ImportedAt;
+        return dto;
     }
     
     public static void ApplyUpdate(Material entity, MaterialUpdateDto dto)

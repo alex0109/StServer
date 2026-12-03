@@ -39,6 +39,15 @@ public class AiUsageRepository : IAiUsageRepository
             .SumAsync(x => x.Units);
     }
 
+    public Task<int> SumUnitsAsync(Guid userId, IReadOnlyCollection<AiFeature> features, AiUsageSource source, DateTime since) =>
+        _db.AiUsages
+            .Where(x => x.UserId == userId
+                        && features.Contains(x.Feature)
+                        && x.Source == source
+                        && x.CreatedAt >= since
+                        && x.Status != AiUsageStatus.Failed)
+            .SumAsync(x => x.Units);
+
     public async Task<Dictionary<AiFeature, int>> SumUnitsByFeatureAsync(Guid userId, AiUsageSource source, DateTime since)
     {
         return await _db.AiUsages

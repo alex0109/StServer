@@ -136,7 +136,13 @@ public class AccountRepository : IAccountRepository
 
         var settings = await _db.UserNotificationSettings.AsNoTracking()
             .Where(s => s.UserId == userId)
-            .Select(s => new ExportSettings(s.Email, s.EmailDailyReminder, s.EmailWeeklyDigest, s.EmailStreakReminder))
+            .Select(s => new ExportSettings(s.Email, s.EmailDailyReminder, s.EmailWeeklyDigest, s.EmailStreakReminder,
+                s.TelegramDailyReminder, s.TelegramWeeklyDigest, s.TelegramStreakReminder, s.TelegramGroups, s.AllowNudges))
+            .FirstOrDefaultAsync();
+
+        var telegram = await _db.TelegramLinks.AsNoTracking()
+            .Where(t => t.UserId == userId)
+            .Select(t => new ExportTelegram(t.ChatId, t.LinkedAt, t.BlockedAt))
             .FirstOrDefaultAsync();
 
         var profile = await _db.UserProfiles.AsNoTracking()
@@ -153,7 +159,7 @@ public class AccountRepository : IAccountRepository
         var notifications = await _db.UserNotifications.AsNoTracking()
             .Where(n => n.UserId == userId)
             .OrderBy(n => n.CreatedAt)
-            .Select(n => new ExportNotification(n.Id, n.Type, n.Data, n.CreatedAt, n.ReadAt, n.EmailSentAt))
+            .Select(n => new ExportNotification(n.Id, n.Type, n.Data, n.CreatedAt, n.ReadAt, n.EmailSentAt, n.TelegramSentAt))
             .ToListAsync();
 
         var aiUsage = await _db.AiUsages.AsNoTracking()
@@ -220,6 +226,7 @@ public class AccountRepository : IAccountRepository
             LibraryItems = libraryItems,
             Profile = profile,
             Settings = settings,
+            Telegram = telegram,
             Subscription = subscription,
             Notifications = notifications,
             AiUsage = aiUsage,

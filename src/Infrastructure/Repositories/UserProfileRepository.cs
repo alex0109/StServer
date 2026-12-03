@@ -67,6 +67,8 @@ public class UserProfileRepository : IUserProfileRepository
          where profile.TimeZone != null
          join settings in _db.UserNotificationSettings.AsNoTracking() on profile.UserId equals settings.UserId into joined
          from settings in joined.DefaultIfEmpty()
+         join telegram in _db.TelegramLinks.AsNoTracking() on profile.UserId equals telegram.UserId into chats
+         from telegram in chats.DefaultIfEmpty()
          orderby profile.UserId
          select new NotificationRecipient(
              profile.UserId,
@@ -77,7 +79,12 @@ public class UserProfileRepository : IUserProfileRepository
              settings != null && settings.EmailWeeklyDigest,
              settings != null && settings.EmailStreakReminder,
              profile.DailyReminderHour,
-             profile.StreakReminderHour))
+             profile.StreakReminderHour,
+             telegram != null && telegram.BlockedAt == null,
+             settings != null && settings.TelegramDailyReminder,
+             settings != null && settings.TelegramWeeklyDigest,
+             settings != null && settings.TelegramStreakReminder,
+             settings != null && settings.TelegramGroups))
         .Skip(skip)
         .Take(take)
         .ToListAsync();
