@@ -24,4 +24,6 @@ public class DictionaryEntryCreateDto
     [MaxLength(1000)]
     public string? Note { get; set; }
     public List<string>? Synonyms { get; set; }
+    // Other spellings accepted when the word is typed, at most 10
+    public List<string>? Alternatives { get; set; }
 }

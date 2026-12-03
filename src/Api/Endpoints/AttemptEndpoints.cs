@@ -53,7 +53,7 @@ public static class AttemptEndpoints
 
         static async Task<IResult> StartAttempt(StartAttemptDto attemptDto, IAttemptService service)
         {
-            var result = await service.StartAttempt(attemptDto.AssessmentId, attemptDto.UseExamSettings);
+            var result = await service.StartAttempt(attemptDto.AssessmentId, attemptDto.UseExamSettings, attemptDto.QuestionCount);
 
             if (result is null)
             {

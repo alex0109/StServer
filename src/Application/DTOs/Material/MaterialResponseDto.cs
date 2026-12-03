@@ -30,6 +30,8 @@ public class MaterialResponseDto
     public Guid? LibraryItemId { get; set; }
     // A locked copy whose library material was removed: it keeps what it has, no more updates come
     public bool SourceRemoved { get; set; }
+    // A copy that follows a group owner's material (not the library); SourceRemoved then means the group ended or was left
+    public bool IsFromGroup { get; set; }
     public DateTime? ImportedAt { get; set; }
     public DateOnly? Deadline { get; set; }
 }

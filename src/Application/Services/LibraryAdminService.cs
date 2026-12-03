@@ -50,6 +50,9 @@ public class LibraryAdminService : ILibraryAdminService
             Comment = dto.Comment,
             RejectionReason = dto.RejectionReason,
             ReviewComment = dto.ReviewComment,
+            Language = dto.Language,
+            Level = dto.Level,
+            ExamFormat = dto.ExamFormat,
             CreatedAt = dto.CreatedAt,
             ReviewedAt = dto.ReviewedAt,
             UserId = request.UserId,
@@ -57,12 +60,23 @@ public class LibraryAdminService : ILibraryAdminService
         };
     }
 
-    public async Task<LibraryRequestDto?> ApproveAsync(Guid requestId)
+    public async Task<LibraryRequestDto?> ApproveAsync(Guid requestId, LibraryLabelsDto? labels = null)
     {
         var request = await GetPendingAsync(requestId);
         if (request is null) return null;
 
         var now = _time.GetUtcNow().UtcDateTime;
+        var current = request.Type == LibraryRequestType.Update ? await GetPublishedAsync(request.LibraryItemId) : null;
+        // A published material always has its language; a removal needs none
+        var checkedLabels = request.Type == LibraryRequestType.Remove
+            ? LibraryLabels.None
+            : labels is not null
+                ? LibraryLabels.Check(labels.Language, labels.Level, labels.ExamFormat, languageRequired: true)
+                : LibraryLabels.Check(
+                    request.ProposedLanguage ?? current?.Language,
+                    request.ProposedLevel ?? current?.Level,
+                    request.ProposedExamFormat ?? current?.ExamFormat,
+                    languageRequired: true);
 
         switch (request.Type)
         {
@@ -74,6 +88,7 @@ public class LibraryAdminService : ILibraryAdminService
 
                 var item = NewItem(
                     LibrarySnapshotJson.ToDocument(snapshot), request.AuthorNickname, request.UserId, request.MaterialId, now);
+                LibraryRules.SetLabels(item, checkedLabels);
                 await _library.AddItemAsync(item);
                 request.LibraryItemId = item.Id;
                 break;
@@ -91,6 +106,7 @@ public class LibraryAdminService : ILibraryAdminService
                 LibraryRules.Apply(item, snapshot, LibrarySnapshotJson.ToDocument(snapshot));
                 item.AuthorNickname = request.AuthorNickname;
                 item.SourceMaterialId = request.MaterialId;
+                LibraryRules.SetLabels(item, checkedLabels);
                 item.UpdatedAt = now;
                 item.Version++;
                 break;
@@ -137,6 +153,7 @@ public class LibraryAdminService : ILibraryAdminService
     {
         var userId = _user.UserId;
         var nickname = LibraryRules.NormalizeNickname(dto.AuthorNickname);
+        var labels = LibraryLabels.Check(dto.Language, dto.Level, dto.ExamFormat, languageRequired: true);
 
         var material = await _library.GetMaterialForSnapshotAsync(dto.MaterialId, userId);
         if (material is null) return null;
@@ -144,6 +161,7 @@ public class LibraryAdminService : ILibraryAdminService
         var snapshot = LibrarySnapshotMapper.FromMaterial(material);
         LibrarySnapshotKeys.Complete(snapshot, current: null);
         var item = NewItem(LibraryRules.ToCheckedDocument(snapshot), nickname, userId, material.Id, _time.GetUtcNow().UtcDateTime);
+        LibraryRules.SetLabels(item, labels);
 
         await _library.AddItemAsync(item);
         await _library.SaveChangesAsync();
@@ -156,6 +174,7 @@ public class LibraryAdminService : ILibraryAdminService
         var userId = _user.UserId;
         var nickname = LibraryRules.NormalizeNickname(dto.AuthorNickname);
         var (item, snapshot, keys) = await PrepareImportAsync(dto);
+        var labels = ImportLabels(dto, item);
 
         // A wrong guess would move a learner's progress onto another question, so an unclear match stops the import
         if (keys.HasAmbiguous)
@@ -181,6 +200,7 @@ public class LibraryAdminService : ILibraryAdminService
             item.UpdatedAt = now;
             item.Version++;
         }
+        LibraryRules.SetLabels(item, labels);
 
         await _library.SaveChangesAsync();
         if (!created) _copySync?.SyncSource(SyncSourceType.Library, item.Id);
@@ -197,6 +217,7 @@ public class LibraryAdminService : ILibraryAdminService
     {
         LibraryRules.NormalizeNickname(dto.AuthorNickname);
         var (item, snapshot, keys) = await PrepareImportAsync(dto);
+        ImportLabels(dto, item);
 
         return new LibraryAdminImportPreviewDto
         {
@@ -271,6 +292,24 @@ public class LibraryAdminService : ILibraryAdminService
             snapshot, item is null ? null : LibrarySnapshotJson.FromDocument(item.Snapshot));
 
         return (item, snapshot, keys);
+    }
+
+    // A file with labels sets them; a new version without any keeps those the material has. A new material needs a language
+    private static LibraryLabels ImportLabels(LibraryAdminImportDto dto, LibraryItem? current) =>
+        dto.Language is null && dto.Level is null && dto.ExamFormat is null && current?.Language is not null
+            ? new LibraryLabels(current.Language, current.Level, current.ExamFormat)
+            : LibraryLabels.Check(dto.Language, dto.Level, dto.ExamFormat, languageRequired: true);
+
+    public async Task<LibraryItemSummaryDto?> SetLabelsAsync(Guid itemId, LibraryLabelsDto labels)
+    {
+        var item = await _library.GetItemAsync(itemId);
+        if (item is null || item.Status != LibraryItemStatus.Published) return null;
+
+        LibraryRules.SetLabels(item, LibraryLabels.Check(labels.Language, labels.Level, labels.ExamFormat, languageRequired: true));
+        item.UpdatedAt = _time.GetUtcNow().UtcDateTime;
+        await _library.SaveChangesAsync();
+
+        return LibraryRules.ToSummaryDto(item, _user.UserId, isImported: false);
     }
 
     public async Task<bool> RemoveItemAsync(Guid itemId)

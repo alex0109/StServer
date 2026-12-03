@@ -18,6 +18,14 @@ public class UserNotificationSettings
     public bool EmailDailyReminder { get; set; }
     public bool EmailWeeklyDigest { get; set; }
     public bool EmailStreakReminder { get; set; }
+    // The same reminders in Telegram, once a chat is connected
+    public bool TelegramDailyReminder { get; set; }
+    public bool TelegramWeeklyDigest { get; set; }
+    public bool TelegramStreakReminder { get; set; }
+    // The morning digest of the user's study groups and Monday's places, in Telegram
+    public bool TelegramGroups { get; set; }
+    // Phrases other members of the user's groups may send them; on unless the user turns them off
+    public bool AllowNudges { get; set; } = true;
     public required DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 }

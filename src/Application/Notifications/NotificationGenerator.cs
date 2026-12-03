@@ -3,6 +3,7 @@ using System.Text.Json;
 using Application.DTOs.Notification;
 using Application.Email;
 using Application.Interfaces;
+using Application.DTOs.Statistics;
 using Application.Statistics;
 using Domain.Entities;
 using Domain.Utility.Notification;
@@ -26,6 +27,9 @@ public class NotificationGenerator : INotificationGenerator
     private readonly EmailOptions _emailOptions;
     private readonly TimeProvider _time;
     private readonly ILogger<NotificationGenerator> _logger;
+    private readonly ITelegramJobs? _telegramJobs;
+    private readonly IGroupNotifications? _groups;
+    private int _telegramQueued;
 
     public NotificationGenerator(
         INotificationRepository repo,
@@ -35,8 +39,12 @@ public class NotificationGenerator : INotificationGenerator
         NotificationOptions options,
         EmailOptions emailOptions,
         TimeProvider time,
-        ILogger<NotificationGenerator> logger)
+        ILogger<NotificationGenerator> logger,
+        ITelegramJobs? telegramJobs = null,
+        IGroupNotifications? groups = null)
     {
+        _telegramJobs = telegramJobs;
+        _groups = groups;
         _repo = repo;
         _profiles = profiles;
         _activity = activity;
@@ -75,6 +83,9 @@ public class NotificationGenerator : INotificationGenerator
         }
 
         _logger.LogInformation("Reminder job made {Count} reminders", created);
+
+        // Sent now rather than on the sender's next minute
+        if (_telegramQueued > 0) _telegramJobs?.DeliverSoon();
     }
 
     internal async Task<int> GenerateForUserAsync(NotificationRecipient settings, DateTime now)
@@ -91,12 +102,27 @@ public class NotificationGenerator : INotificationGenerator
             if (!await _repo.ExistsAsync(settings.UserId, NotificationType.DailyReview, key))
             {
                 var todayData = await _activity.GetTodayAsync(settings.UserId, timeZone, now);
-                if (todayData.DueWords > 0 || todayData.DueQuestions > 0)
+                // Who already studied today needs no reminder to study
+                if ((todayData.DueWords > 0 || todayData.DueQuestions > 0) && !todayData.StudiedToday)
                 {
-                    var data = new DailyReviewData(todayData.DueWords, todayData.NewWords, todayData.Dictionaries, todayData.DueQuestions);
+                    var streak = await _activity.GetStreakAsync(settings.UserId, timeZone, now);
+                    var data = new DailyReviewData(todayData.DueWords, todayData.NewWords, todayData.Dictionaries,
+                        todayData.DueQuestions, DaysAway(streak));
                     created += await CreateAsync(settings, NotificationType.DailyReview, key, data, now,
-                        settings.EmailDailyReminder ? NotificationTexts.DailyReview(settings.Language, data) : null);
+                        settings.EmailDailyReminder ? NotificationTexts.DailyReview(settings.Language, data) : null,
+                        settings.TelegramDailyReminder);
                 }
+            }
+        }
+
+        // Groups: one morning message for all of them, after the day each group closed
+        if (_groups is not null && InWindow(local, settings.DailyReminderHour ?? _options.DailyReminderHour))
+        {
+            var key = today.ToString("yyyy-MM-dd");
+            if (!await _repo.ExistsAsync(settings.UserId, NotificationType.GroupDigest, key)
+                && await _groups.DigestAsync(settings.UserId) is { } digest)
+            {
+                created += await CreateAsync(settings, NotificationType.GroupDigest, key, digest, now, null, settings.TelegramGroups);
             }
         }
 
@@ -106,11 +132,15 @@ public class NotificationGenerator : INotificationGenerator
             if (!await _repo.ExistsAsync(settings.UserId, NotificationType.StreakAtRisk, key))
             {
                 var streak = await _activity.GetStreakAsync(settings.UserId, timeZone, now);
-                if (streak.CurrentStreakDays > 0 && !streak.StudiedToday)
+                var own = streak.CurrentStreakDays > 0 && !streak.StudiedToday;
+                // A shared streak waits for the user even when theirs doesn't
+                var waiting = _groups is null ? [] : await _groups.WaitingAsync(settings.UserId);
+                if (own || waiting.Count > 0)
                 {
-                    var data = new StreakAtRiskData(streak.CurrentStreakDays);
+                    var data = new StreakAtRiskData(own ? streak.CurrentStreakDays : 0, waiting.Count > 0 ? waiting : null);
                     created += await CreateAsync(settings, NotificationType.StreakAtRisk, key, data, now,
-                        settings.EmailStreakReminder ? NotificationTexts.StreakAtRisk(settings.Language, data) : null);
+                        settings.EmailStreakReminder ? NotificationTexts.StreakAtRisk(settings.Language, data) : null,
+                        settings.TelegramStreakReminder);
                 }
             }
         }
@@ -127,12 +157,30 @@ public class NotificationGenerator : INotificationGenerator
                 if (data.HasActivity)
                 {
                     created += await CreateAsync(settings, NotificationType.WeeklyDigest, key, data, now,
-                        settings.EmailWeeklyDigest ? NotificationTexts.WeeklyDigest(settings.Language, data) : null);
+                        settings.EmailWeeklyDigest ? NotificationTexts.WeeklyDigest(settings.Language, data) : null,
+                        settings.TelegramWeeklyDigest);
                 }
+            }
+
+            if (_groups is not null && !await _repo.ExistsAsync(settings.UserId, NotificationType.WeeklyRanking, key)
+                && await _groups.WeeklyAsync(settings.UserId) is { } ranking)
+            {
+                created += await CreateAsync(settings, NotificationType.WeeklyRanking, key, ranking, now, null, settings.TelegramGroups);
             }
         }
 
         return created;
+    }
+
+    // Days in a row without study before today, from the last two weeks; someone who never studied isn't "away"
+    internal static int DaysAway(StudyStreakDto streak)
+    {
+        if (streak.CurrentStreakDays == 0 && streak.LongestStreakDays == 0) return 0;
+
+        var days = streak.RecentDays;
+        var away = 0;
+        for (var i = days.Count - 2; i >= 0 && !days[i]; i--) away++;
+        return away;
     }
 
     private bool InWindow(DateTime local, int hour) =>
@@ -144,7 +192,8 @@ public class NotificationGenerator : INotificationGenerator
         string periodKey,
         T data,
         DateTime now,
-        NotificationTexts.EmailText? email)
+        NotificationTexts.EmailText? email,
+        bool telegram)
     {
         var notification = new UserNotification
         {
@@ -154,10 +203,13 @@ public class NotificationGenerator : INotificationGenerator
             PeriodKey = periodKey,
             Data = JsonSerializer.SerializeToDocument(data, DataJson),
             CreatedAt = now,
+            // The Telegram sender picks it up; it is never sent twice, the row is the mark
+            TelegramQueuedAt = telegram && settings.HasTelegram ? now : null,
         };
 
         // The row is the "already sent" mark: if another run made it first, nothing is sent
         if (!await _repo.TryAddAsync(notification)) return 0;
+        if (notification.TelegramQueuedAt is not null) _telegramQueued++;
 
         if (email is not null && settings.Email is not null && _emailSender.IsConfigured)
         {

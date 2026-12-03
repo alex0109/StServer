@@ -27,6 +27,9 @@ public interface IAiUsageService
 
     Task<AiUsageResponseDto> GetUsageAsync(Guid userId);
 
+    // Whether quota, trial or allowed credits would pay for a request now; nothing is reserved
+    Task<bool> CanUseAsync(Guid userId, AiFeature feature, int units = 1);
+
     // Requests left pending by a lost process give their quota or credits back
     Task<int> ReleaseStaleAsync();
 }

@@ -21,5 +21,7 @@ public enum AiFeature
     // One essay topic for a language, level and kind of text; nothing is saved
     EssayTopicGeneration = 11,
     // The corrected text of a reviewed essay read aloud; one unit per started 2000 characters. Voices, no model
-    EssayReadAloud = 12
+    EssayReadAloud = 12,
+    // One sentence with a dictionary word, or one definition of it, checked. Takes its units from WordExplanation's quota
+    WordCheck = 13
 }

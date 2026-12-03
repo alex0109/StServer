@@ -14,6 +14,11 @@ public class FlashcardReview : IReviewLogEntry
     public Guid EntryId { get; set; }
     public DictionaryEntry Entry { get; set; } = null!;
     public ReviewRating Rating { get; set; }
+    public FlashcardExercise Exercise { get; set; }
+    // The server's check of a typed answer
+    public ExerciseVerdict? Verdict { get; set; }
+    // "I was right": the learner took a wrong verdict back. It helps their own progress, never points or rankings
+    public bool Overridden { get; set; }
     public required DateTime ReviewedAt { get; set; }
     public int? DurationMs { get; set; }
     public double ElapsedDays { get; set; }

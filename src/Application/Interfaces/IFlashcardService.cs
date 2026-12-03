@@ -21,5 +21,16 @@ public interface IFlashcardService
 
     Task<bool> UndoReviewAsync(Guid sessionId, Guid reviewId);
 
+    // The typed word checked on the server and counted like a card: right as "good", almost as "hard", wrong as "again"
+    Task<FlashcardTypingResponseDto?> TypeAsync(Guid sessionId, FlashcardTypingDto dto);
+
+    // "I was right" after a wrong typed answer
+    Task<FlashcardReviewResponseDto?> OverrideAsync(Guid sessionId, Guid reviewId);
+
     Task<bool> ResetProgressAsync(Guid entryId);
+
+    // An AI-checked answer into the schedule, once per review id
+    Task<FlashcardReviewResponseDto?> RecordCheckedAsync(
+        Guid sessionId, Guid entryId, Guid reviewId, Domain.Utility.Flashcard.FlashcardExercise exercise,
+        Domain.Utility.Flashcard.ExerciseVerdict verdict, int? durationMs);
 }

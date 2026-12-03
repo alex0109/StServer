@@ -29,7 +29,10 @@ public sealed record ReviewPayload(
     ReviewRating Rating,
     FlashcardState? StateAfter,
     double? StabilityAfter,
-    DateTime? ContainerStartedAt);
+    DateTime? ContainerStartedAt,
+    // How the word was practised; "I was right" answers count for the learner, never for points or rankings
+    FlashcardExercise? Exercise = null,
+    bool Overridden = false);
 
 public sealed record ItemPayload(Guid ItemId);
 
@@ -78,7 +81,7 @@ public static class MaterialActivities
         IReviewCardState after) =>
         New(review.UserId, materialId, MaterialActivityType.FlashcardReviewed, review.ReviewedAt, FlashcardKey(review.Id),
             new ReviewPayload(review.EntryId, ReviewDaySummary.IsRemembered(review.Rating), null, review.Rating,
-                after.State, after.Stability, session.StartedAt));
+                after.State, after.Stability, session.StartedAt, review.Exercise, review.Overridden));
 
     public static MaterialActivityEvent WordAdded(Guid userId, Guid materialId, DictionaryEntry entry) =>
         New(userId, materialId, MaterialActivityType.WordAdded, entry.CreatedAt, WordKey(entry.Id), new ItemPayload(entry.Id));
@@ -124,7 +127,7 @@ public static class MaterialActivities
                 answer.ItemId),
         MaterialActivityType.QuestionReviewed or MaterialActivityType.FlashcardReviewed when Read<ReviewPayload>(activity) is { } review =>
             new ActivityPoint(activity.MaterialId, activity.Type, activity.OccurredAt, review.ContainerStartedAt, review.Correct,
-                review.ItemId),
+                review.ItemId, review.Overridden),
         // Words, notes and essays all carry the id of what they are about
         MaterialActivityType.WordAdded or MaterialActivityType.NoteCreated or MaterialActivityType.EssayChecked
             when Read<ItemPayload>(activity) is { } item =>

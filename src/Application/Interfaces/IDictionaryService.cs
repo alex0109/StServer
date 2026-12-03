@@ -12,6 +12,7 @@ public interface IDictionaryService
     Task<DictionaryResponseDto?> CreateAsync(Guid materialId, DictionaryCreateDto dto);
 
     Task<DictionaryResponseDto?> UpdateAsync(Guid dictionaryId, DictionaryUpdateDto dto);
+    Task<DictionaryResponseDto?> SetLanguageAsync(Guid dictionaryId, DictionaryLanguageDto dto);
 
     Task<bool> DeleteAsync(Guid dictionaryId);
 

@@ -15,6 +15,9 @@ namespace UnitTests.Library;
 
 public class LibraryServiceTests
 {
+    // A published material always has its language
+    private static readonly LibraryLabelsDto German = new() { Language = "de" };
+
     private readonly Guid _author = Guid.NewGuid();
     private readonly Guid _reader = Guid.NewGuid();
     private readonly Guid _admin = Guid.NewGuid();
@@ -61,7 +64,7 @@ public class LibraryServiceTests
         {
             Type = LibraryRequestType.Publish, MaterialId = material.Id, AuthorNickname = "Olena",
         });
-        await AsAdmin().ApproveAsync(request.Id);
+        await AsAdmin().ApproveAsync(request.Id, German);
 
         return _library.Items.Single();
     }
@@ -174,7 +177,7 @@ public class LibraryServiceTests
 
         // Changes after sending don't reach the library
         material.Title = "Changed later";
-        await AsAdmin().ApproveAsync(request.Id);
+        await AsAdmin().ApproveAsync(request.Id, German);
 
         var item = _library.Items.Single();
         item.Title.ShouldBe("Photosynthesis");
@@ -199,7 +202,7 @@ public class LibraryServiceTests
         });
         await AsAdmin().RejectAsync(request.Id, LibraryRejectionReason.Title, "Not about studying");
 
-        await Should.ThrowAsync<ConflictException>(() => AsAdmin().ApproveAsync(request.Id));
+        await Should.ThrowAsync<ConflictException>(() => AsAdmin().ApproveAsync(request.Id, German));
         _library.Items.ShouldBeEmpty();
         var mine = (await AsUser(_author).GetMyRequestsAsync()).Single();
         mine.RejectionReason.ShouldBe(LibraryRejectionReason.Title);
@@ -233,7 +236,7 @@ public class LibraryServiceTests
         (await AsUser(_author).GetAsync(item.Id))!.PendingRequest.ShouldBe(LibraryRequestType.Update);
         item.Title.ShouldBe("Photosynthesis");
 
-        await AsAdmin().ApproveAsync(request.Id);
+        await AsAdmin().ApproveAsync(request.Id, German);
 
         item.Title.ShouldBe("Photosynthesis, part 2");
         item.Version.ShouldBe(2);
@@ -259,7 +262,7 @@ public class LibraryServiceTests
             Type = LibraryRequestType.Remove, LibraryItemId = item.Id,
         });
 
-        await AsAdmin().ApproveAsync(request.Id);
+        await AsAdmin().ApproveAsync(request.Id, German);
 
         item.Status.ShouldBe(LibraryItemStatus.Removed);
         (await AsUser(_reader).GetAsync(item.Id)).ShouldBeNull();
@@ -380,7 +383,7 @@ public class LibraryServiceTests
         var material = LibraryTestData.Material(_admin);
         _library.Materials.Add(material);
 
-        var item = await AsAdmin().PublishAsync(new LibraryAdminPublishDto { MaterialId = material.Id, AuthorNickname = "Studytracker" });
+        var item = await AsAdmin().PublishAsync(new LibraryAdminPublishDto { MaterialId = material.Id, AuthorNickname = "Studytracker", Language = "de" });
 
         item.ShouldNotBeNull();
         _library.Items.Single().Status.ShouldBe(LibraryItemStatus.Published);
@@ -389,6 +392,7 @@ public class LibraryServiceTests
     private static LibraryAdminImportDto ImportOf(string title, string questionTitle = "Question") => new()
     {
         AuthorNickname = "Studytracker",
+        Language = "de",
         Snapshot = new LibrarySnapshot
         {
             Title = title,
@@ -499,7 +503,7 @@ public class LibraryServiceTests
         {
             Type = LibraryRequestType.Update, LibraryItemId = item.Id, MaterialId = material.Id, AuthorNickname = "Olena",
         });
-        await AsAdmin().ApproveAsync(request.Id);
+        await AsAdmin().ApproveAsync(request.Id, German);
 
         var after = LibrarySnapshotJson.FromDocument(item.Snapshot);
         after.Questions.Select(x => x.SourceKey).ShouldBe(before.Questions.Select(x => x.SourceKey));
@@ -609,9 +613,9 @@ public class LibraryServiceTests
             Task.FromResult(Materials.FirstOrDefault(x => x.Id == materialId && x.UserId == userId));
 
         public Task<(List<LibraryItemSummaryDto> Items, int Total)> ListPublishedAsync(
-        Guid? userId, string? search, MaterialType? type, int skip, int take)
+        Guid? userId, string? search, MaterialType? type, int skip, int take, string? language = null)
         {
-            var items = Items.Where(x => x.Status == LibraryItemStatus.Published)
+            var items = Items.Where(x => x.Status == LibraryItemStatus.Published && (language == null || x.Language == language))
                 .Select(x => LibraryRules.ToSummaryDto(x, userId, false)).ToList();
             return Task.FromResult((items.Skip(skip).Take(take).ToList(), items.Count));
         }

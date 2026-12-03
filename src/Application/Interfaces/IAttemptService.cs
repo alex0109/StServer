@@ -12,7 +12,7 @@ public interface IAttemptService
     Task<AttemptResponseDto?> GetAttempt(Guid id);
     // useExamSettings: the material's settings (levels, number of questions, timer) shape the attempt;
     // without them it has every active question and no timer
-    Task<Guid?> StartAttempt(Guid assessmentId, bool useExamSettings = false);
+    Task<Guid?> StartAttempt(Guid assessmentId, bool useExamSettings = false, int? questionCount = null);
     // The attempt's questions in the order they are shown, choices without the right answers
     Task<List<QuestionReducedDto>?> GetQuestions(Guid attemptId);
     Task<AnswerEvaluationResult> AnswerQuestion(Guid id, ResultRequestDto resultRequestDto);

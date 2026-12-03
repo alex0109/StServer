@@ -1,4 +1,5 @@
 using Domain.Entities;
+using Domain.Utility.Material;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -25,11 +26,41 @@ public static class AccountDataPolicy
     public static string FeedbackSenderKey(Guid userId) => $"user:{userId}";
 
     // Content of the app itself, written by admins, with nothing of any user in it: no rule, nothing to delete
-    public static readonly IReadOnlySet<Type> SharedTables = new HashSet<Type> { typeof(EssayPrompt) };
+    // Telegram update ids are kept a few days only to skip repeated deliveries; they say nothing about anyone
+    public static readonly IReadOnlySet<Type> SharedTables = new HashSet<Type> { typeof(EssayPrompt), typeof(TelegramUpdate) };
 
     // Children first: the cascades from materials then have little left to find
     public static readonly IReadOnlyList<AccountDataRule> Rules =
     [
+        // Before the materials: a group on the user's own material ends with it, a library group goes on with
+        // its longest-standing member; members' copies and progress stay theirs
+        new(typeof(StudyGroup), AccountDataAction.Delete,
+            "Groups the user owns: handed to the longest-standing member, or deleted when there is none or the material was theirs",
+            async (db, userId, _) =>
+            {
+                var now = DateTime.UtcNow;
+                var rows = 0;
+                var owned = await db.StudyGroups.Include(x => x.Members).Where(x => x.OwnerUserId == userId).ToListAsync();
+                foreach (var group in owned)
+                {
+                    var next = group.ArchivedAt is null && group.SourceType == SyncSourceType.Library
+                        ? group.Members.Where(x => x.IsActive && x.UserId != userId).MinBy(x => x.JoinedAt)
+                        : null;
+                    if (next is not null) group.OwnerUserId = next.UserId;
+                    else db.StudyGroups.Remove(group);
+                    rows++;
+                }
+                await db.SaveChangesAsync();
+
+                // Copies of the user's own materials stop following them: those materials go with the account
+                return rows + await db.Materials
+                    .Where(x => x.SyncSourceType == SyncSourceType.Material && x.LockedAt != null && x.SyncSourceGoneAt == null
+                                && db.Materials.Any(source => source.Id == x.SyncSourceId && source.UserId == userId))
+                    .ExecuteUpdateAsync(s => s.SetProperty(x => x.SyncSourceGoneAt, now));
+            }),
+        DeleteByUser<GroupMember>(),
+        new(typeof(GroupNudge), AccountDataAction.Delete, "Phrases the user sent or got",
+            (db, userId, _) => db.GroupNudges.Where(x => x.FromUserId == userId || x.ToUserId == userId).ExecuteDeleteAsync()),
         // Goes with the materials too; deleted first so the cascade has nothing left to find
         DeleteByUser<MaterialActivityEvent>(),
         DeleteByUser<MaterialDailyStat>(),
@@ -45,6 +76,10 @@ public static class AccountDataPolicy
         DeleteByUser<FlashcardReview>(),
         DeleteByUser<DictionaryEntryProgress>(),
         DeleteByUser<FlashcardSession>(),
+        // The answers to "set it up for you"
+        DeleteByUser<OnboardingProfile>(),
+        // Sentences and definitions the user wrote, and what AI said about them
+        DeleteByUser<WordExerciseAttempt>(),
         DeleteByUser<Result>(),
         DeleteByUser<Attempt>(),
         DeleteByUser<Assessment>(),
@@ -60,6 +95,9 @@ public static class AccountDataPolicy
         DeleteByUser<Tag>(),
         DeleteByUser<LibraryRequest>(),
         DeleteByUser<UserNotification>(),
+        // The chat stops getting anything at once
+        DeleteByUser<TelegramLink>(),
+        DeleteByUser<TelegramLinkToken>(),
         DeleteByUser<UserNotificationSettings>(),
         new(typeof(UserProfile), AccountDataAction.Delete,
             "The profile goes; accounts this user's link brought keep the count but no longer point to them",

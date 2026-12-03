@@ -8,6 +8,11 @@ public static class MaterialEndpoints
 {
     public static void MapMaterialEndpoints(this WebApplication app)
     {
+        // The same for everyone: what each kind of material starts with and opens on
+        app.MapGet("api/material-types", (IMaterialService service) => TypedResults.Ok(service.GetTypes()))
+            .RequireAuthorization()
+            .RequireRateLimiting("api");
+
         var materialGroup = app.MapGroup("api/materials")
             .RequireAuthorization()
             .RequireRateLimiting("api");

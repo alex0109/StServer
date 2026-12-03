@@ -71,6 +71,9 @@ public static partial class LibraryRules
         Comment = request.Comment,
         RejectionReason = request.RejectionReason,
         ReviewComment = request.ReviewComment,
+        Language = request.ProposedLanguage,
+        Level = request.ProposedLevel,
+        ExamFormat = request.ProposedExamFormat,
         CreatedAt = request.CreatedAt,
         ReviewedAt = request.ReviewedAt,
     };
@@ -86,6 +89,9 @@ public static partial class LibraryRules
         DictionariesCount = item.DictionariesCount,
         WordsCount = item.WordsCount,
         ImportsCount = item.ImportsCount,
+        Language = item.Language,
+        Level = item.Level,
+        ExamFormat = item.ExamFormat,
         PublishedAt = item.PublishedAt,
         UpdatedAt = item.UpdatedAt,
         IsMine = item.AuthorUserId == userId,
@@ -105,5 +111,12 @@ public static partial class LibraryRules
         item.QuestionsCount = counts.Questions;
         item.DictionariesCount = counts.Dictionaries;
         item.WordsCount = counts.Words;
+    }
+
+    public static void SetLabels(LibraryItem item, LibraryLabels labels)
+    {
+        item.Language = labels.Language;
+        item.Level = labels.Level;
+        item.ExamFormat = labels.ExamFormat;
     }
 }

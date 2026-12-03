@@ -22,4 +22,13 @@ public class UserNotification
     // isn't made again; the cleanup job deletes it with the other old ones
     public DateTime? DismissedAt { get; set; }
     public DateTime? EmailSentAt { get; set; }
+
+    // Telegram is sent by a job from these rows (an outbox): set when the user has the type on in Telegram
+    public DateTime? TelegramQueuedAt { get; set; }
+    public DateTime? TelegramSentAt { get; set; }
+    // Given up: blocked bot, a refused message, too many failures or too late to still be useful
+    public DateTime? TelegramFailedAt { get; set; }
+    // Not sent before this moment: a sender holds the row for a while, a failure waits before the next try
+    public DateTime? TelegramNextAttemptAt { get; set; }
+    public int TelegramAttempts { get; set; }
 }

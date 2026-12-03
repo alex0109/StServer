@@ -36,6 +36,13 @@ public class LibraryRequest
 
     // Publish and update requests carry the content to put into the library
     public JsonDocument? Snapshot { get; set; }
+    // Labels the author suggests; the reviewer confirms or changes them
+    [MaxLength(8)]
+    public string? ProposedLanguage { get; set; }
+    [MaxLength(4)]
+    public string? ProposedLevel { get; set; }
+    [MaxLength(16)]
+    public string? ProposedExamFormat { get; set; }
 
     public required DateTime CreatedAt { get; set; }
     public DateTime? ReviewedAt { get; set; }

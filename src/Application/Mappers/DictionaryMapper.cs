@@ -28,6 +28,7 @@ public static class DictionaryMapper
             MaterialId = entity.MaterialId,
             Title = entity.Title,
             Description = entity.Description,
+            Language = entity.Language,
             IsSynced = entity.SourceKey != null,
             Entries = entity.Entries
                 .OrderBy(e => e.Position)
@@ -65,6 +66,7 @@ public static class DictionaryMapper
             ExampleTranslation = dto.ExampleTranslation,
             Note = dto.Note,
             Synonyms = NormalizeSynonyms(dto.Synonyms),
+            Alternatives = NormalizeAlternatives(dto.Alternatives),
             Position = position,
             IsArchived = false,
             CreatedAt = DateTime.UtcNow,
@@ -89,6 +91,7 @@ public static class DictionaryMapper
             ExampleTranslation = entity.ExampleTranslation,
             Note = entity.Note,
             Synonyms = entity.Synonyms,
+            Alternatives = entity.Alternatives,
             Position = entity.Position,
             IsArchived = entity.IsArchived,
             Progress = entity.Progress is null ? null : FlashcardMapper.ToProgressDto(entity.Progress),
@@ -129,6 +132,9 @@ public static class DictionaryMapper
         if (dto.Synonyms is not null)
             entity.Synonyms = NormalizeSynonyms(dto.Synonyms);
 
+        if (dto.Alternatives is not null)
+            entity.Alternatives = NormalizeAlternatives(dto.Alternatives);
+
         if (dto.IsArchived is bool isArchived)
             entity.IsArchived = isArchived;
 
@@ -144,6 +150,18 @@ public static class DictionaryMapper
             .Select(s => s.Trim())
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
+    }
+
+    public const int MaxAlternatives = 10;
+    public const int MaxAlternativeLength = 100;
+
+    private static List<string> NormalizeAlternatives(List<string>? alternatives)
+    {
+        if (alternatives is null) return [];
+        if (alternatives.Count > MaxAlternatives || alternatives.Any(x => x?.Length > MaxAlternativeLength))
+            throw new Exceptions.BadRequestException($"At most {MaxAlternatives} alternatives of up to {MaxAlternativeLength} characters");
+
+        return NormalizeSynonyms(alternatives);
     }
 
     // Only a noun has an article; a blank one is none

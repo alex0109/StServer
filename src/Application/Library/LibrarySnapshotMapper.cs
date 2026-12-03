@@ -138,9 +138,12 @@ public static class LibrarySnapshotMapper
 
     // A new material of the user, marked as imported from the library. Every row taken from the snapshot keeps its
     // key, so later versions can update it. Locked only when asked and when the snapshot has all its keys
+    // A copy for a study group on someone's own material follows that material instead (sourceType Material)
     public static Material ToMaterial(
-        LibrarySnapshot snapshot, Guid libraryItemId, int version, Guid userId, DateTime now, bool locked = false)
+        LibrarySnapshot snapshot, Guid libraryItemId, int version, Guid userId, DateTime now, bool locked = false,
+        SyncSourceType sourceType = SyncSourceType.Library, string? dictionaryLanguage = null)
     {
+        var fromLibrary = sourceType == SyncSourceType.Library;
         var material = new Material
         {
             Id = Guid.NewGuid(),
@@ -155,9 +158,10 @@ public static class LibrarySnapshotMapper
             CreatedAt = now,
             UpdatedAt = now,
             Version = 1,
-            ImportedFromLibraryItemId = libraryItemId,
+            ImportedFromLibraryItemId = fromLibrary ? libraryItemId : null,
+            ImportedFromMaterialId = fromLibrary ? null : libraryItemId,
             ImportedAt = now,
-            SyncSourceType = SyncSourceType.Library,
+            SyncSourceType = sourceType,
             SyncSourceId = libraryItemId,
             SyncedVersion = version,
             SyncedAt = now,
@@ -218,6 +222,8 @@ public static class LibrarySnapshotMapper
                 UserId = userId,
                 MaterialId = material.Id,
                 Title = dictionary.Title,
+                // The library material's language; the learner can change it, updates leave it alone
+                Language = dictionaryLanguage,
                 Description = dictionary.Description,
                 SourceKey = dictionary.SourceKey,
                 CreatedAt = now.AddMilliseconds(++dictionaryIndex),

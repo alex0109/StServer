@@ -149,4 +149,11 @@ public class FlashcardRepository : IFlashcardRepository
     {
         await _context.SaveChangesAsync();
     }
+
+    public Task<string?> GetLibraryLevelAsync(Guid dictionaryId) =>
+        (from dictionary in _context.Dictionaries
+         join material in _context.Materials on dictionary.MaterialId equals material.Id
+         join item in _context.LibraryItems on material.ImportedFromLibraryItemId equals item.Id
+         where dictionary.Id == dictionaryId
+         select item.Level).FirstOrDefaultAsync();
 }

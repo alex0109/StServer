@@ -31,7 +31,17 @@ public class PricingOptions
     public PlanPricing? PlanOf(SubscriptionTier tier) =>
         Plans.GetValueOrDefault(tier) ?? (tier == SubscriptionTier.Pro ? Plans.GetValueOrDefault(SubscriptionTier.Plus) : null);
 
-    public int QuotaOf(SubscriptionTier tier, AiFeature feature) => PlanOf(tier)?.Quotas.GetValueOrDefault(feature) ?? 0;
+    public int QuotaOf(SubscriptionTier tier, AiFeature feature) => PlanOf(tier)?.Quotas.GetValueOrDefault(PoolOf(feature)) ?? 0;
+
+    // The feature whose quota a feature uses: its own, or the one it shares a monthly pool with
+    public AiFeature PoolOf(AiFeature feature) => FeatureOf(feature)?.QuotaPool ?? feature;
+
+    // Every feature that takes units from the same quota as this one
+    public IReadOnlyList<AiFeature> PoolMembers(AiFeature feature)
+    {
+        var pool = PoolOf(feature);
+        return Enum.GetValues<AiFeature>().Where(x => PoolOf(x) == pool).ToList();
+    }
 
     public int TrialOf(SubscriptionTier tier, AiFeature feature) => PlanOf(tier)?.LifetimeTrial.GetValueOrDefault(feature) ?? 0;
 
@@ -82,6 +92,9 @@ public class FeaturePricing
     public int CreditBlock { get; set; } = 1;
     // A started block covers the next requests too, for features whose request is smaller than a block
     public bool SharedCreditBlocks { get; set; }
+
+    // Another feature whose monthly quota this one draws from, one unit each. Credits stay the feature's own
+    public AiFeature? QuotaPool { get; set; }
 
     // Longest input a request may send, the size the unit cost assumes
     public int? MaxInputChars { get; set; }

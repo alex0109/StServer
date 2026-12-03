@@ -1,3 +1,4 @@
+using Application.Groups;
 using Application.Exceptions;
 using Application.Import;
 using Microsoft.AspNetCore.Diagnostics;
@@ -65,6 +66,11 @@ public class GlobalExceptionHandler : IExceptionHandler
             if (denied.MaxInputChars is { } max) problemDetails.Extensions["maxInputChars"] = max;
         }
 
+        if (exception is GroupRefusedException refused)
+        {
+            problemDetails.Extensions["code"] = refused.Code;
+        }
+
         if (exception is ArticleImportException import)
         {
             problemDetails.Extensions["code"] = import.Code.ToString();
@@ -88,6 +94,9 @@ public class GlobalExceptionHandler : IExceptionHandler
             LimitExceededException => (StatusCodes.Status409Conflict, "Limit exceeded"),
             ConflictException => (StatusCodes.Status409Conflict, "Conflict"),
             ForbiddenException => (StatusCodes.Status403Forbidden, "Forbidden"),
+            GroupRefusedException { Refusal: GroupRefusal.Removed } => (StatusCodes.Status403Forbidden, "Removed from the group"),
+            GroupRefusedException { Refusal: GroupRefusal.NicknameRequired } => (StatusCodes.Status400BadRequest, "Nickname required"),
+            GroupRefusedException => (StatusCodes.Status409Conflict, "Group refused"),
             ReauthRequiredException => (StatusCodes.Status403Forbidden, "Reauthentication required"),
             ArticleImportException => (StatusCodes.Status422UnprocessableEntity, "Import failed"),
             BadRequestException => (StatusCodes.Status400BadRequest, "Bad request"),

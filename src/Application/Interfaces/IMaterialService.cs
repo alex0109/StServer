@@ -10,7 +10,9 @@ public interface IMaterialService
 
     Task<MaterialResponseDto?> GetByIdAsync(Guid materialId);
 
-    Task<MaterialResponseDto> CreateAsync(MaterialCreateDto dto);
+    Task<MaterialCreateResponseDto> CreateAsync(MaterialCreateDto dto);
+    // What each kind of material starts with and opens on
+    IReadOnlyList<MaterialTypeInfoDto> GetTypes();
 
     Task<MaterialResponseDto?> UpdateAsync(Guid materialId, MaterialUpdateDto dto);
 

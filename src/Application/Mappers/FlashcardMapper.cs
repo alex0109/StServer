@@ -145,6 +145,9 @@ public static class FlashcardMapper
             SessionId = review.SessionId,
             EntryId = review.EntryId,
             Rating = review.Rating,
+            Exercise = review.Exercise,
+            Verdict = review.Verdict,
+            Overridden = review.Overridden,
             ReviewedAt = review.ReviewedAt,
             Progress = progress is null ? null : ToProgressDto(progress),
         };
@@ -156,7 +159,8 @@ public static class FlashcardMapper
         FlashcardSessionMode mode,
         int cardsTotal,
         DateTime now,
-        FlashcardSessionScope scope = FlashcardSessionScope.Dictionary)
+        FlashcardSessionScope scope = FlashcardSessionScope.Dictionary,
+        SessionExercise exercise = SessionExercise.Cards)
     {
         return new FlashcardSession
         {
@@ -165,21 +169,33 @@ public static class FlashcardMapper
             DictionaryId = dictionaryId,
             Scope = scope,
             Mode = mode,
+            Exercise = exercise,
             CardsTotal = cardsTotal,
             StartedAt = now,
         };
     }
 
-    public static FlashcardSessionResponseDto ToSessionDto(FlashcardSession session, IEnumerable<DictionaryEntry> cards)
+    public static FlashcardSessionResponseDto ToSessionDto(
+        FlashcardSession session, IEnumerable<DictionaryEntry> cards, bool aiAvailable = false,
+        Domain.Utility.WordExercise.AnswerLanguage definitionLanguage = Domain.Utility.WordExercise.AnswerLanguage.Native,
+        string? level = null)
     {
+        var list = cards.ToList();
         return new FlashcardSessionResponseDto
         {
+            Exercise = session.Exercise,
+            Exercises = list
+                .Select((x, index) => (x.Id, Exercise: ExerciseChooser.For(session.Exercise, x.Progress?.State, x.Progress?.Stability, aiAvailable, index)))
+                .ToDictionary(x => x.Id, x => x.Exercise),
+            AiAvailable = aiAvailable,
+            DefinitionLanguage = definitionLanguage,
+            Level = level,
             Id = session.Id,
             DictionaryId = session.DictionaryId,
             Scope = session.Scope,
             Mode = session.Mode,
             CardsTotal = session.CardsTotal,
-            Cards = cards.Select(DictionaryMapper.ToEntryDto).ToList(),
+            Cards = list.Select(DictionaryMapper.ToEntryDto).ToList(),
             StartedAt = session.StartedAt,
             FinishedAt = session.FinishedAt,
         };

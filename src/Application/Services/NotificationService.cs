@@ -75,6 +75,11 @@ public class NotificationService : INotificationService
         settings.EmailDailyReminder = dto.EmailDailyReminder ?? settings.EmailDailyReminder;
         settings.EmailWeeklyDigest = dto.EmailWeeklyDigest ?? settings.EmailWeeklyDigest;
         settings.EmailStreakReminder = dto.EmailStreakReminder ?? settings.EmailStreakReminder;
+        settings.TelegramDailyReminder = dto.TelegramDailyReminder ?? settings.TelegramDailyReminder;
+        settings.TelegramWeeklyDigest = dto.TelegramWeeklyDigest ?? settings.TelegramWeeklyDigest;
+        settings.TelegramStreakReminder = dto.TelegramStreakReminder ?? settings.TelegramStreakReminder;
+        settings.TelegramGroups = dto.TelegramGroups ?? settings.TelegramGroups;
+        settings.AllowNudges = dto.AllowNudges ?? settings.AllowNudges;
 
         // The address is taken from the signed in account when the user agrees to emails,
         // and forgotten when all emails are off
@@ -146,6 +151,11 @@ public class NotificationService : INotificationService
         EmailDailyReminder = settings?.EmailDailyReminder ?? false,
         EmailWeeklyDigest = settings?.EmailWeeklyDigest ?? false,
         EmailStreakReminder = settings?.EmailStreakReminder ?? false,
+        TelegramDailyReminder = settings?.TelegramDailyReminder ?? false,
+        TelegramWeeklyDigest = settings?.TelegramWeeklyDigest ?? false,
+        TelegramStreakReminder = settings?.TelegramStreakReminder ?? false,
+        TelegramGroups = settings?.TelegramGroups ?? false,
+        AllowNudges = settings?.AllowNudges ?? true,
     };
 
     private static NotificationDto ToDto(UserNotification notification) => new()

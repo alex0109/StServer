@@ -26,7 +26,7 @@ public class LibraryImportEndpointsTests : IClassFixture<ApiFactory>
     // In the shape the editor uses, like the files the admin panel sends
     private static string Payload(string title, string questionTitle = "Який артикль?") => $$"""
         {
-          "authorNickname": "Studytracker",
+          "authorNickname": "Studytracker", "language": "de",
           "snapshot": {
             "title": "{{title}}",
             "type": "practice",

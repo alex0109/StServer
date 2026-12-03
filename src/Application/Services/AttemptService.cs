@@ -81,15 +81,20 @@ public class AttemptService : IAttemptService
         return result;
     }
 
-    public async Task<Guid?> StartAttempt(Guid assessmentId, bool useExamSettings = false)
+    public const int MaxShortAttempt = 20;
+
+    public async Task<Guid?> StartAttempt(Guid assessmentId, bool useExamSettings = false, int? questionCount = null)
     {
+        if (questionCount is < 1 or > MaxShortAttempt)
+            throw new BadRequestException($"A short attempt has between 1 and {MaxShortAttempt} questions");
+
         var assessment = await _assessmentRepo.GetAssessmentByMaterialIdAsync(assessmentId, _user.UserId);
         if (assessment is null) return null;
 
         var activeQuestions = await _questionRepo.GetActiveQuestionsAsync(assessment.MaterialId, _user.UserId);
         var questionIds = useExamSettings
             ? AttemptQuestions.Draw(activeQuestions, assessment.Difficulties, assessment.QuestionCount, Random.Shared)
-            : AttemptQuestions.Draw(activeQuestions, [], null, Random.Shared);
+            : AttemptQuestions.Draw(activeQuestions, [], questionCount, Random.Shared);
 
         if (questionIds.Count == 0)
             throw new BadRequestException("No active questions match the settings of the attempt");

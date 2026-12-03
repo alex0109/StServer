@@ -15,6 +15,9 @@ public class LibraryItemSummaryDto
     public int DictionariesCount { get; set; }
     public int WordsCount { get; set; }
     public int ImportsCount { get; set; }
+    public string? Language { get; set; }
+    public string? Level { get; set; }
+    public string? ExamFormat { get; set; }
     public DateTime PublishedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
     // The current user is its author
@@ -61,6 +64,10 @@ public class LibraryRequestDto
     public string? Comment { get; set; }
     public LibraryRejectionReason? RejectionReason { get; set; }
     public string? ReviewComment { get; set; }
+    // What the author suggests
+    public string? Language { get; set; }
+    public string? Level { get; set; }
+    public string? ExamFormat { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? ReviewedAt { get; set; }
 }
@@ -82,6 +89,18 @@ public class LibraryRequestCreateDto
     // Shown as the author; taken from the library material for removals
     public string? AuthorNickname { get; set; }
     public string? Comment { get; set; }
+    // Labels the author suggests for publish and update requests
+    public string? Language { get; set; }
+    public string? Level { get; set; }
+    public string? ExamFormat { get; set; }
+}
+
+// The labels a material gets in the library
+public class LibraryLabelsDto
+{
+    public string? Language { get; set; }
+    public string? Level { get; set; }
+    public string? ExamFormat { get; set; }
 }
 
 public class LibraryRejectDto
@@ -90,14 +109,14 @@ public class LibraryRejectDto
     public string? Comment { get; set; }
 }
 
-public class LibraryAdminPublishDto
+public class LibraryAdminPublishDto : LibraryLabelsDto
 {
     public Guid MaterialId { get; set; }
     public string? AuthorNickname { get; set; }
 }
 
 // A ready material from a file, with no material in anyone's account behind it
-public class LibraryAdminImportDto
+public class LibraryAdminImportDto : LibraryLabelsDto
 {
     public required LibrarySnapshot Snapshot { get; set; }
     public string? AuthorNickname { get; set; }

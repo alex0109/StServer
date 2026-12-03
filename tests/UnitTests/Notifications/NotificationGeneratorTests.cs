@@ -132,4 +132,134 @@ public class NotificationGeneratorTests
 
         _added.ShouldContain(x => x.Type == NotificationType.WeeklyDigest && x.PeriodKey == "2026-W43");
     }
+
+    [Fact]
+    public async Task Morning_AlreadyStudiedToday_NoDailyReminder()
+    {
+        _activity.Setup(x => x.GetTodayAsync(It.IsAny<Guid>(), It.IsAny<TimeZoneInfo>(), It.IsAny<DateTime>()))
+            .ReturnsAsync(new TodayDto
+            {
+                LocalDate = "2026-10-21", DueWords = 23, NewWords = 2, Dictionaries = [],
+                StreakDays = 4, StudiedToday = true, StreakAtRisk = false,
+            });
+
+        (await Create().GenerateForUserAsync(_settings, KyivTime(9))).ShouldBe(0);
+    }
+
+    [Theory]
+    [InlineData(true, true, true)]
+    [InlineData(true, false, false)]
+    // No chat, or a blocked bot: nothing waits for Telegram
+    [InlineData(false, true, false)]
+    public async Task Telegram_IsQueuedOnlyWithAChatAndTheKindOn(bool hasTelegram, bool dailyOn, bool queued)
+    {
+        _settings = _settings with { HasTelegram = hasTelegram, TelegramDailyReminder = dailyOn };
+
+        await Create().GenerateForUserAsync(_settings, KyivTime(9));
+
+        (_added.Single().TelegramQueuedAt is not null).ShouldBe(queued);
+    }
+
+    [Fact]
+    public async Task Telegram_SenderIsCalledAfterTheRun_WhenSomethingWaits()
+    {
+        var jobs = new Mock<ITelegramJobs>();
+        var profiles = new Mock<IUserProfileRepository>();
+        profiles.SetupSequence(x => x.GetRecipientsPageAsync(It.IsAny<int>(), It.IsAny<int>()))
+            .ReturnsAsync([_settings with { HasTelegram = true, TelegramDailyReminder = true }])
+            .ReturnsAsync([]);
+        _time.Setup(x => x.GetUtcNow()).Returns(new DateTimeOffset(KyivTime(9)));
+        var generator = new NotificationGenerator(_repo.Object, profiles.Object, _activity.Object, _email.Object,
+            new NotificationOptions(), new EmailOptions(), _time.Object, NullLogger<NotificationGenerator>.Instance, jobs.Object);
+
+        await generator.RunAsync();
+
+        jobs.Verify(x => x.DeliverSoon(), Times.Once);
+    }
+
+    [Theory]
+    // Oldest first, the last one is today
+    [InlineData(new[] { true, true, false }, 3, 0)]
+    [InlineData(new[] { true, false, false }, 0, 1)]
+    [InlineData(new[] { true, false, false, false, false }, 0, 3)]
+    // Never studied: not "away", a newcomer
+    [InlineData(new[] { false, false, false }, 0, 0)]
+    public void DaysAway_CountsMissedDaysBeforeToday(bool[] recent, int current, int expected)
+    {
+        var streak = new StudyStreakDto { CurrentStreakDays = current, LongestStreakDays = recent.Any(x => x) ? 2 : 0, RecentDays = [..recent] };
+
+        NotificationGenerator.DaysAway(streak).ShouldBe(expected);
+    }
+
+    [Fact]
+    public void DailyReview_GetsFirmerTheLongerTheUserIsAway_NeverTheSame()
+    {
+        string Line(int days) => NotificationTexts.DailyReview("uk", new DailyReviewData(5, 0, [], 0, days)).Lines[1];
+
+        var lines = new[] { Line(0), Line(1), Line(4), Line(10) };
+
+        lines.Distinct().Count().ShouldBe(4);
+        Line(2).ShouldBe(Line(1));
+        Line(6).ShouldBe(Line(4));
+        NotificationTexts.DailyReview("en-GB", new DailyReviewData(5, 0, [], 0, 10)).Lines[1].ShouldContain("while");
+    }
+
+    private NotificationGenerator WithGroups(IGroupNotifications groups) => new(
+        _repo.Object, new Mock<IUserProfileRepository>().Object, _activity.Object, _email.Object, new NotificationOptions(), new EmailOptions(),
+        _time.Object, NullLogger<NotificationGenerator>.Instance, null, groups);
+
+    [Fact]
+    public async Task Evening_AGroupWaiting_RemindsEvenWithoutAStreakOfOnesOwn()
+    {
+        _activity.Setup(x => x.GetStreakAsync(It.IsAny<Guid>(), It.IsAny<TimeZoneInfo>(), It.IsAny<DateTime>()))
+            .ReturnsAsync(new StudyStreakDto { CurrentStreakDays = 0, StudiedToday = false });
+        var groups = new Mock<IGroupNotifications>();
+        groups.Setup(x => x.WaitingAsync(_settings.UserId)).ReturnsAsync([new GroupWaitingData(Guid.NewGuid(), "Артиклі", 2, 3, 4)]);
+
+        (await WithGroups(groups.Object).GenerateForUserAsync(_settings, KyivTime(20))).ShouldBe(1);
+
+        var data = System.Text.Json.JsonSerializer.Deserialize<StreakAtRiskData>(_added.Single().Data, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!;
+        data.StreakDays.ShouldBe(0);
+        data.Groups!.Single().Name.ShouldBe("Артиклі");
+    }
+
+    [Fact]
+    public async Task Morning_GroupDigest_OneForAllGroups_SentToTelegramOnlyWhenChosen()
+    {
+        var groups = new Mock<IGroupNotifications>();
+        groups.Setup(x => x.DigestAsync(_settings.UserId))
+            .ReturnsAsync(new GroupDigestData([new GroupDigestItem(Guid.NewGuid(), "A", ["Taras"], null, null, null, null)]));
+        _settings = _settings with { EmailDailyReminder = false, HasTelegram = true, TelegramGroups = true };
+
+        await WithGroups(groups.Object).GenerateForUserAsync(_settings, KyivTime(9));
+
+        var digest = _added.Single(x => x.Type == NotificationType.GroupDigest);
+        digest.PeriodKey.ShouldBe("2026-10-21");
+        digest.TelegramQueuedAt.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task Morning_NothingInTheGroups_NoDigest()
+    {
+        var groups = new Mock<IGroupNotifications>();
+        groups.Setup(x => x.DigestAsync(_settings.UserId)).ReturnsAsync((GroupDigestData?)null);
+
+        await WithGroups(groups.Object).GenerateForUserAsync(_settings, KyivTime(9));
+
+        _added.ShouldNotContain(x => x.Type == NotificationType.GroupDigest);
+    }
+
+    [Fact]
+    public async Task MondayMorning_WeeklyRanking_ForTheWeekThatEnded()
+    {
+        _activity.Setup(x => x.GetWeekAsync(It.IsAny<Guid>(), It.IsAny<TimeZoneInfo>(), It.IsAny<DateOnly>(), It.IsAny<DateTime>()))
+            .ReturnsAsync(new WeeklyDigestData("2026-10-19", "2026-10-25", 0, 0, 0, 0, 0, null, 0, 0, []));
+        var groups = new Mock<IGroupNotifications>();
+        groups.Setup(x => x.WeeklyAsync(_settings.UserId))
+            .ReturnsAsync(new WeeklyRankingData("2026-10-19", "2026-10-25", [new WeeklyRankingItem(Guid.NewGuid(), "A", 1, 3, 40, null)]));
+
+        await WithGroups(groups.Object).GenerateForUserAsync(_settings, new DateTime(2026, 10, 26, 7, 10, 0, DateTimeKind.Utc));
+
+        _added.ShouldContain(x => x.Type == NotificationType.WeeklyRanking && x.PeriodKey == "2026-W43");
+    }
 }

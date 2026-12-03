@@ -11,6 +11,8 @@ public interface IAiUsageRepository
     Task<UserSubscription?> GetDuoPayerSubscriptionAsync(Guid memberUserId);
     // Units of pending and succeeded requests paid one way; failed ones don't count
     Task<int> SumUnitsAsync(Guid userId, AiFeature feature, AiUsageSource source, DateTime since);
+    // Units of several features together: a shared quota
+    Task<int> SumUnitsAsync(Guid userId, IReadOnlyCollection<AiFeature> features, AiUsageSource source, DateTime since);
     Task<Dictionary<AiFeature, int>> SumUnitsByFeatureAsync(Guid userId, AiUsageSource source, DateTime since);
     // Answers that came back unusable and were forgiven: failed requests a provider still answered
     Task<int> CountForgivenAsync(Guid userId, AiFeature feature, DateTime since);
