@@ -86,8 +86,8 @@ public class AccountRepository : IAccountRepository
                             e.Progress.Algorithm, e.Progress.State, e.Progress.Due, e.Progress.Stability,
                             e.Progress.Difficulty, e.Progress.ScheduledDays, e.Progress.Reps, e.Progress.Lapses,
                             e.Progress.LastReviewAt),
-                    e.CreatedAt)).ToList(),
-                d.CreatedAt, d.UpdatedAt))
+                    e.CreatedAt, e.Alternatives)).ToList(),
+                d.CreatedAt, d.UpdatedAt, d.Language))
             .ToListAsync();
 
         var flashcardSessions = await _db.FlashcardSessions.AsNoTracking()
@@ -99,7 +99,8 @@ public class AccountRepository : IAccountRepository
         var flashcardReviews = await _db.FlashcardReviews.AsNoTracking()
             .Where(r => r.UserId == userId)
             .OrderBy(r => r.ReviewedAt)
-            .Select(r => new ExportFlashcardReview(r.Id, r.SessionId, r.EntryId, r.Rating, r.DurationMs, r.ReviewedAt))
+            .Select(r => new ExportFlashcardReview(r.Id, r.SessionId, r.EntryId, r.Rating, r.DurationMs, r.ReviewedAt,
+                r.Exercise, r.Verdict, r.Overridden))
             .ToListAsync();
 
         var questionSessions = await _db.QuestionReviewSessions.AsNoTracking()
@@ -206,6 +207,31 @@ public class AccountRepository : IAccountRepository
             .AsSplitQuery()
             .ToListAsync();
 
+        var groups = await _db.GroupMembers.AsNoTracking()
+            .Where(m => m.UserId == userId)
+            .OrderBy(m => m.JoinedAt)
+            .Select(m => new ExportGroupMembership(m.GroupId, m.Group.Name, m.Group.OwnerUserId == userId, m.MaterialId,
+                m.JoinedAt, m.LeftAt, m.RemovedAt))
+            .ToListAsync();
+
+        var nudges = await _db.GroupNudges.AsNoTracking()
+            .Where(n => n.FromUserId == userId || n.ToUserId == userId)
+            .OrderBy(n => n.CreatedAt)
+            .Select(n => new ExportNudge(n.GroupId, n.FromUserId == userId, n.Phrase, n.LocalDate, n.CreatedAt))
+            .ToListAsync();
+
+        var onboarding = await _db.OnboardingProfiles.AsNoTracking()
+            .Where(o => o.UserId == userId)
+            .Select(o => new ExportOnboarding(o.Subject, o.TargetLanguage, o.NativeLanguage, o.Goal, o.ExamFormat, o.ExamDate,
+                o.Level, o.MaterialId, o.CreatedAt, o.CompletedAt, o.SkippedAt))
+            .FirstOrDefaultAsync();
+
+        var wordChecks = await _db.WordExerciseAttempts.AsNoTracking()
+            .Where(a => a.UserId == userId)
+            .OrderBy(a => a.CreatedAt)
+            .Select(a => new ExportWordCheck(a.Id, a.EntryId, a.Exercise, a.Language, a.Answer, a.Verdict, a.Feedback, a.CreatedAt))
+            .ToListAsync();
+
         return new AccountExportDto
         {
             ExportedAt = exportedAt,
@@ -235,6 +261,10 @@ public class AccountRepository : IAccountRepository
             ShareCards = shareCards,
             ReferralCode = referralCode,
             Essays = essays,
+            Groups = groups,
+            Nudges = nudges,
+            Onboarding = onboarding,
+            WordChecks = wordChecks,
         };
     }
 

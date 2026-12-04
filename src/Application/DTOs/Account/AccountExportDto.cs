@@ -51,6 +51,13 @@ public record AccountExportDto
     public string? ReferralCode { get; init; }
     // Essays with every draft and review
     public List<ExportEssay> Essays { get; init; } = [];
+    // Groups the user is or was in; other members are not part of anyone else's export
+    public List<ExportGroupMembership> Groups { get; init; } = [];
+    // Phrases the user sent or got; who the other one is stays out
+    public List<ExportNudge> Nudges { get; init; } = [];
+    public ExportOnboarding? Onboarding { get; init; }
+    // Sentences and definitions the user wrote, with what AI said
+    public List<ExportWordCheck> WordChecks { get; init; } = [];
 }
 
 public record ExportEssay(
@@ -207,7 +214,8 @@ public record ExportDictionary(
     string? Description,
     List<ExportWord> Words,
     DateTime CreatedAt,
-    DateTime UpdatedAt);
+    DateTime UpdatedAt,
+    string? Language = null);
 
 public record ExportWord(
     Guid Id,
@@ -223,7 +231,8 @@ public record ExportWord(
     List<string> Synonyms,
     bool IsArchived,
     ExportReviewState? Progress,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    List<string>? Alternatives = null);
 
 public record ExportFlashcardSession(
     Guid Id,
@@ -240,7 +249,10 @@ public record ExportFlashcardReview(
     Guid WordId,
     ReviewRating Rating,
     int? DurationMs,
-    DateTime ReviewedAt);
+    DateTime ReviewedAt,
+    Domain.Utility.Flashcard.FlashcardExercise Exercise = Domain.Utility.Flashcard.FlashcardExercise.Card,
+    Domain.Utility.Flashcard.ExerciseVerdict? Verdict = null,
+    bool Overridden = false);
 
 public record ExportQuestionReviewSession(Guid Id, int QuestionsTotal, DateTime StartedAt, DateTime? FinishedAt);
 
@@ -337,3 +349,37 @@ public record ExportProfile(
     int? MaxReviewsPerDay,
     int? DailyReminderHour,
     int? StreakReminderHour);
+
+public record ExportGroupMembership(
+    Guid GroupId,
+    string GroupName,
+    bool IsOwner,
+    Guid? MaterialId,
+    DateTime JoinedAt,
+    DateTime? LeftAt,
+    DateTime? RemovedAt);
+
+public record ExportNudge(Guid GroupId, bool Sent, Domain.Utility.Group.NudgePhrase Phrase, DateOnly Date, DateTime CreatedAt);
+
+public record ExportOnboarding(
+    Domain.Utility.Onboarding.OnboardingSubject? Subject,
+    string? TargetLanguage,
+    string? NativeLanguage,
+    Domain.Utility.Onboarding.OnboardingGoal? Goal,
+    string? ExamFormat,
+    DateOnly? ExamDate,
+    string? Level,
+    Guid? MaterialId,
+    DateTime CreatedAt,
+    DateTime? CompletedAt,
+    DateTime? SkippedAt);
+
+public record ExportWordCheck(
+    Guid Id,
+    Guid WordId,
+    Domain.Utility.Flashcard.FlashcardExercise Exercise,
+    Domain.Utility.WordExercise.AnswerLanguage Language,
+    string Answer,
+    Domain.Utility.WordExercise.WordCheckVerdict? Verdict,
+    System.Text.Json.JsonDocument? Feedback,
+    DateTime CreatedAt);
