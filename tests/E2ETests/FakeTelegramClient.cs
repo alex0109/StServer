@@ -33,6 +33,8 @@ public sealed class FakeTelegramClient : ITelegramClient
 
     public Task AnswerCallbackAsync(string callbackId, string? text = null, CancellationToken ct = default) => Task.CompletedTask;
 
+    public Task<bool> SetWebhookAsync(string url, CancellationToken ct = default) => Task.FromResult(true);
+
     public Task<IReadOnlyList<JsonElement>> GetUpdatesAsync(long offset, int timeoutSeconds, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<JsonElement>>([]);
 }

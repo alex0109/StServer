@@ -19,7 +19,7 @@ public static class TelegramEndpoints
         group.MapDelete("/", Unlink);
 
         // Called by Telegram: no user, the secret header is the authentication
-        app.MapPost("api/telegram/webhook", Webhook)
+        app.MapPost(Application.Telegram.TelegramWebhookAddress.Path, Webhook)
             .AllowAnonymous()
             .RequireRateLimiting("webhook");
 

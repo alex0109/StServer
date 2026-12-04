@@ -205,6 +205,12 @@ if (!builder.Environment.IsEnvironment("Testing")
 {
     builder.Services.AddHostedService<TelegramPolling>();
 }
+// Deployed servers point the bot's webhook at themselves. Never locally: the local .env may hold the same bot,
+// and its webhook would take the updates away from the deployed server
+else if (!builder.Environment.IsEnvironment("Testing") && !builder.Environment.IsDevelopment())
+{
+    builder.Services.AddHostedService<TelegramWebhookRegistration>();
+}
 
 // Models and endpoints come from configuration, API keys only from environment variables
 builder.Services.AddAiProviders(options =>

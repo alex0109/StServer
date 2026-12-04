@@ -74,6 +74,24 @@ public sealed class TelegramBotClient : ITelegramClient
         await CallAsync("answerCallbackQuery", body, ct);
     }
 
+    public async Task<bool> SetWebhookAsync(string url, CancellationToken ct = default)
+    {
+        if (_settings.WebhookSecret is null) return false;
+
+        var body = new JsonObject
+        {
+            ["url"] = url,
+            ["secret_token"] = _settings.WebhookSecret,
+            ["allowed_updates"] = new JsonArray(AllowedUpdates.Select(x => (JsonNode)x!).ToArray()),
+        };
+
+        var (status, response) = await CallAsync("setWebhook", body, ct);
+        return status is HttpStatusCode.OK
+               && response is { } root
+               && root.TryGetProperty("ok", out var ok)
+               && ok.ValueKind == JsonValueKind.True;
+    }
+
     public async Task<IReadOnlyList<JsonElement>> GetUpdatesAsync(long offset, int timeoutSeconds, CancellationToken ct = default)
     {
         var body = new JsonObject

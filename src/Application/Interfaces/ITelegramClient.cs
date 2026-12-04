@@ -16,6 +16,9 @@ public interface ITelegramClient
 
     Task AnswerCallbackAsync(string callbackId, string? text = null, CancellationToken ct = default);
 
+    // Points the bot's webhook at this address with the webhook secret; true when Telegram took it
+    Task<bool> SetWebhookAsync(string url, CancellationToken ct = default);
+
     // Local development only, in place of a webhook
     Task<IReadOnlyList<JsonElement>> GetUpdatesAsync(long offset, int timeoutSeconds, CancellationToken ct = default);
 }
