@@ -30,6 +30,7 @@ public class StripeBillingReportsTests
                 [(BillingPlan.Plus, BillingInterval.Month)] = "price_plus_month",
                 [(BillingPlan.Duo, BillingInterval.Year)] = "price_duo_year",
             },
+            new Dictionary<string, string>(),
             StripeTaxMode.None,
             0,
             new Uri("https://www.studytracker.xyz/"));

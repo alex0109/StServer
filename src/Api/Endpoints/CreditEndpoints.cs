@@ -18,7 +18,7 @@ public static class CreditEndpoints
         credits.MapPost("/checkout", Checkout);
 
         // Packs and what each feature costs: shown before signing in too, nothing personal
-        app.MapGet("api/credits/pricing", (ICreditService service) => TypedResults.Ok(service.GetPricing()))
+        app.MapGet("api/credits/pricing", async (ICreditService service) => TypedResults.Ok(await service.GetPricingAsync()))
             .AllowAnonymous()
             .RequireRateLimiting("api");
 

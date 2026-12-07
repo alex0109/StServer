@@ -273,11 +273,14 @@ public static class NotificationTexts
         };
     }
 
+    // Where reminders are switched on and off: the account page
+    public const string SettingsPath = "/account#reminders";
+
     public static string Footer(string language) => language switch
     {
-        "uk" => "Цей лист надіслано, бо в Studytracker увімкнено нагадування на пошту. Вимкнути їх можна на сторінці статистики.",
-        "nb" => "Du får denne e-posten fordi påminnelser på e-post er slått på i Studytracker. Du kan slå dem av på statistikksiden.",
-        _ => "You get this email because email reminders are on in Studytracker. You can turn them off on the statistics page.",
+        "uk" => "Цей лист надіслано, бо в Studytracker увімкнено нагадування на пошту. Вимкнути їх можна в налаштуваннях акаунта.",
+        "nb" => "Du får denne e-posten fordi påminnelser på e-post er slått på i Studytracker. Du kan slå dem av i kontoinnstillingene.",
+        _ => "You get this email because email reminders are on in Studytracker. You can turn them off in your account settings.",
     };
 
     public static string ManageLink(string language) => language switch

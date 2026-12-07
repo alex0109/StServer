@@ -9,7 +9,7 @@ namespace Application.Telegram;
 // What the bot says, in the user's interface language (uk, nb, en-GB). Plain text, no markup
 public static class TelegramTexts
 {
-    public const string SettingsPath = "/statistics#reminders";
+    public const string SettingsPath = "/account#reminders";
     public const string TodayPath = "/app";
 
     // Enums come as names or numbers, whichever the reminder was saved with

@@ -305,6 +305,9 @@ public class BillingWebhookTests
 
         public Task<IReadOnlyList<BillingPrice>> GetPricesAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<BillingPrice>>([]);
+
+        public Task<IReadOnlyList<CreditPackPrice>> GetCreditPricesAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<CreditPackPrice>>([]);
     }
 }
 

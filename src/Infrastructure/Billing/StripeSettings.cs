@@ -20,6 +20,8 @@ public sealed record StripeSettings(
     string? SecretKey,
     string? WebhookSecret,
     IReadOnlyDictionary<(BillingPlan Plan, BillingInterval Interval), string> Prices,
+    // Credit pack id → its one-off price in the catalog, from STRIPE_PRICE_CREDITS_<PACK ID>
+    IReadOnlyDictionary<string, string> CreditPrices,
     StripeTaxMode TaxMode,
     int TrialDays,
     // Where Stripe sends the user back; the app's own address, never one from the request
@@ -29,6 +31,8 @@ public sealed record StripeSettings(
     public const string WebhookSecretVariable = "STRIPE_WEBHOOK_SECRET";
     public const string TaxModeVariable = "STRIPE_TAX_MODE";
     public const string TrialDaysVariable = "STRIPE_TRIAL_DAYS";
+    // Followed by the pack id from appsettings Pricing:Packs, e.g. STRIPE_PRICE_CREDITS_SMALL
+    public const string CreditPricePrefix = "STRIPE_PRICE_CREDITS_";
 
     private static readonly Dictionary<(BillingPlan, BillingInterval), string> PriceVariables = new()
     {
@@ -54,6 +58,13 @@ public sealed record StripeSettings(
             if (Value(variable, "price_") is { } price) prices[key] = price;
         }
 
+        var creditPrices = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var name in Environment.GetEnvironmentVariables().Keys.OfType<string>())
+        {
+            if (!name.StartsWith(CreditPricePrefix, StringComparison.Ordinal) || name.Length == CreditPricePrefix.Length) continue;
+            if (Value(name, "price_") is { } price) creditPrices[name[CreditPricePrefix.Length..].ToLowerInvariant()] = price;
+        }
+
         // Secret or restricted key, live or test
         var secretKey = Value(SecretKeyVariable, "sk_") ?? Value(SecretKeyVariable, "rk_");
 
@@ -61,6 +72,7 @@ public sealed record StripeSettings(
             secretKey,
             Value(WebhookSecretVariable, "whsec_"),
             prices,
+            creditPrices,
             TaxModeOf(Value(TaxModeVariable, "")),
             int.TryParse(Value(TrialDaysVariable, ""), NumberStyles.None, CultureInfo.InvariantCulture, out var days)
                 ? Math.Clamp(days, 0, 90)

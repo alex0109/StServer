@@ -19,6 +19,7 @@ public sealed class StripeBillingProvider : IBillingProvider
     private static readonly TimeSpan SignatureTolerance = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan PricesFor = TimeSpan.FromHours(1);
     private const string PricesCacheKey = "billing:stripe:prices";
+    private const string CreditPricesCacheKey = "billing:stripe:credit-prices";
 
     private readonly StripeApi _api;
     private readonly IMemoryCache _cache;
@@ -154,15 +155,17 @@ public sealed class StripeBillingProvider : IBillingProvider
 
     public async Task<string> CreateCreditCheckoutUrlAsync(CreditCheckout checkout, CancellationToken cancellationToken = default)
     {
+        // Only a price that exists in the catalog: the app never makes a price or a product of its own
+        if (!_settings.CreditPrices.TryGetValue(checkout.PackId, out var priceId))
+        {
+            throw new BillingUnavailableException("This credit pack isn't on sale");
+        }
+
         var userId = checkout.UserId.ToString();
-        var currency = checkout.Currency.ToLowerInvariant();
         var form = new List<KeyValuePair<string, string>>
         {
             new("mode", "payment"),
-            // An ad hoc price from the server's pack, so no Stripe product has to be set up per pack
-            new("line_items[0][price_data][currency]", currency),
-            new("line_items[0][price_data][unit_amount]", MinorUnits(checkout.Price, currency).ToString(CultureInfo.InvariantCulture)),
-            new("line_items[0][price_data][product_data][name]", $"Studytracker AI credits × {checkout.Credits}"),
+            new("line_items[0][price]", priceId),
             new("line_items[0][quantity]", "1"),
             new("success_url", Page("limits?credits=success")),
             new("cancel_url", Page("limits?credits=cancelled")),
@@ -180,17 +183,15 @@ public sealed class StripeBillingProvider : IBillingProvider
         if (checkout.CustomerId is { } customerId) form.Add(new("customer", customerId));
         else if (!string.IsNullOrWhiteSpace(checkout.Email)) form.Add(new("customer_email", checkout.Email));
 
-        // Pack prices include VAT, like the plans
+        // Tax behaviour and tax code are the catalog price's and product's own
         switch (_settings.TaxMode)
         {
             case StripeTaxMode.Managed:
                 form.Add(new("managed_payments[enabled]", "true"));
-                form.Add(new("line_items[0][price_data][tax_behavior]", "inclusive"));
                 break;
             case StripeTaxMode.Automatic:
                 form.Add(new("automatic_tax[enabled]", "true"));
                 form.Add(new("billing_address_collection", "required"));
-                form.Add(new("line_items[0][price_data][tax_behavior]", "inclusive"));
                 break;
         }
 
@@ -200,10 +201,6 @@ public sealed class StripeBillingProvider : IBillingProvider
 
     // Marks the app's credit checkouts among other one-off payments
     private const string CreditKind = "ai_credits";
-
-    // Stripe counts in the smallest unit; zero-decimal currencies have none
-    private static long MinorUnits(decimal price, string currency) =>
-        currency is "jpy" or "krw" or "vnd" or "clp" or "isk" ? (long)Math.Round(price) : (long)Math.Round(price * 100);
 
     public async Task<string> CreateCheckoutUrlAsync(BillingCheckout checkout, CancellationToken cancellationToken = default)
     {
@@ -340,6 +337,48 @@ public sealed class StripeBillingProvider : IBillingProvider
 
         var prices = loaded.OfType<BillingPrice>().ToList();
         _cache.Set(PricesCacheKey, (IReadOnlyList<BillingPrice>)prices, PricesFor);
+        return prices;
+    }
+
+    public async Task<IReadOnlyList<CreditPackPrice>> GetCreditPricesAsync(CancellationToken cancellationToken = default)
+    {
+        if (_cache.TryGetValue(CreditPricesCacheKey, out IReadOnlyList<CreditPackPrice>? cached) && cached is not null) return cached;
+
+        var loaded = await Task.WhenAll(_settings.CreditPrices.Select(async pair =>
+        {
+            var price = await _api.SendAsync(HttpMethod.Get, $"v1/prices/{Uri.EscapeDataString(pair.Value)}?expand[]=product",
+                null, "credit price", cancellationToken);
+            price.TryGetProperty("product", out var product);
+
+            // An archived price or product, a subscription price or one without a plain amount would sell the wrong thing
+            if (!Flag(price, "active") || Text(price, "type") != "one_time"
+                || product.ValueKind != JsonValueKind.Object || !Flag(product, "active")
+                || !price.TryGetProperty("unit_amount", out var amount) || amount.ValueKind != JsonValueKind.Number)
+            {
+                _logger.LogWarning("Stripe price for credit pack {Pack} is skipped: inactive, not one-off or without an amount", pair.Key);
+                return null;
+            }
+
+            if (_settings.TaxMode == StripeTaxMode.Managed)
+            {
+                // Managed Payments refuses a checkout whose product has no tax code
+                if (Text(product, "tax_code") is null)
+                {
+                    _logger.LogWarning("Stripe product of credit pack {Pack} is skipped: Managed Payments needs a tax code on it", pair.Key);
+                    return null;
+                }
+
+                if (Text(price, "tax_behavior") != "inclusive")
+                {
+                    _logger.LogWarning("Stripe price for credit pack {Pack} doesn't include tax: buyers pay VAT on top of the shown amount", pair.Key);
+                }
+            }
+
+            return new CreditPackPrice(pair.Key, amount.GetInt64(), Text(price, "currency") ?? "");
+        }));
+
+        var prices = loaded.OfType<CreditPackPrice>().ToList();
+        _cache.Set(CreditPricesCacheKey, (IReadOnlyList<CreditPackPrice>)prices, PricesFor);
         return prices;
     }
 

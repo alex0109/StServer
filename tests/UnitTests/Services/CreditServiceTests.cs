@@ -91,17 +91,59 @@ public class CreditServiceTests
         (await _sut.ApplyAsync(Refund("evt_r1", refunded: 9900, amount: 9900))).ShouldBe("Not a credit purchase");
     }
 
+    // The catalog in Stripe as the shipped appsettings have it: small 35 kr, medium 55 kr, large 109 kr
+    private void CatalogHas(params CreditPackPrice[] prices) =>
+        _provider.Setup(x => x.GetCreditPricesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(prices);
+
     [Fact]
-    public async Task Checkout_SendsTheServersPack_AndRefusesAnUnknownOne()
+    public async Task Checkout_SendsThePackId_AndRefusesAnUnknownOne()
     {
+        CatalogHas(new CreditPackPrice("large", 10900, "nok"));
         _provider.Setup(x => x.CreateCreditCheckoutUrlAsync(It.IsAny<CreditCheckout>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync("https://checkout.example");
 
         await _sut.CreateCheckoutAsync("large", "uk");
 
         _provider.Verify(x => x.CreateCreditCheckoutUrlAsync(
-            It.Is<CreditCheckout>(c => c.PackId == "large" && c.Credits == 1050 && c.Price == 10 && c.UserId == _userId), It.IsAny<CancellationToken>()));
+            It.Is<CreditCheckout>(c => c.PackId == "large" && c.UserId == _userId), It.IsAny<CancellationToken>()));
         await Should.ThrowAsync<BadRequestException>(() => _sut.CreateCheckoutAsync("free-money", null));
+    }
+
+    [Fact]
+    public async Task Checkout_OfAPackWhoseCatalogPriceDiffers_IsRefused()
+    {
+        // 129 kr in Stripe, 109 kr in appsettings: the margins were checked on 109 kr, so it isn't sold
+        CatalogHas(new CreditPackPrice("large", 12900, "nok"));
+
+        await Should.ThrowAsync<BillingUnavailableException>(() => _sut.CreateCheckoutAsync("large", "uk"));
+
+        _provider.Verify(x => x.CreateCreditCheckoutUrlAsync(It.IsAny<CreditCheckout>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Pricing_ShowsOnlyThePacksTheCatalogSellsAtTheirPrice()
+    {
+        CatalogHas(
+            new CreditPackPrice("small", 3500, "nok"),
+            // Another currency than appsettings
+            new CreditPackPrice("medium", 5500, "usd"));
+
+        var pricing = await _sut.GetPricingAsync();
+
+        pricing.CheckoutAvailable.ShouldBeTrue();
+        pricing.Packs.ShouldHaveSingleItem().Id.ShouldBe("small");
+    }
+
+    [Fact]
+    public async Task Pricing_WithNothingInTheCatalog_SellsNothing()
+    {
+        CatalogHas();
+
+        var pricing = await _sut.GetPricingAsync();
+
+        pricing.CheckoutAvailable.ShouldBeFalse();
+        pricing.Packs.ShouldBeEmpty();
+        pricing.Prices.ShouldNotBeEmpty();
     }
 
     [Fact]

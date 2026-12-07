@@ -232,15 +232,18 @@ public class NotificationGenerator : INotificationGenerator
     private OutgoingEmail BuildEmail(NotificationRecipient settings, NotificationTexts.EmailText text)
     {
         var url = $"{_emailOptions.AppUrl.TrimEnd('/')}{text.Path}";
+        // "Manage reminders" leads to the switches, not to where the button goes
+        var settingsUrl = $"{_emailOptions.AppUrl.TrimEnd('/')}{NotificationTexts.SettingsPath}";
         var body = string.Concat(text.Lines.Select(EmailTemplates.Paragraph)) + EmailTemplates.Button(text.Button, url);
         var footer =
             $"{EmailTemplates.Encode(NotificationTexts.Footer(settings.Language))} " +
-            $"<a href=\"{EmailTemplates.Encode(url)}\" style=\"color:#525252\">{EmailTemplates.Encode(NotificationTexts.ManageLink(settings.Language))}</a>";
+            $"<a href=\"{EmailTemplates.Encode(settingsUrl)}\" style=\"color:#525252\">{EmailTemplates.Encode(NotificationTexts.ManageLink(settings.Language))}</a>";
 
         return new OutgoingEmail(
             settings.Email!,
             text.Subject,
             EmailTemplates.Layout(text.Title, body, footer),
-            $"{string.Join("\n", text.Lines)}\n\n{text.Button}: {url}\n\n{NotificationTexts.Footer(settings.Language)}");
+            $"{string.Join("\n", text.Lines)}\n\n{text.Button}: {url}\n\n{NotificationTexts.Footer(settings.Language)}\n" +
+            $"{NotificationTexts.ManageLink(settings.Language)}: {settingsUrl}");
     }
 }

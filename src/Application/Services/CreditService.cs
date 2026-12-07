@@ -45,14 +45,42 @@ public class CreditService : ICreditService
         _ledger = new CreditLedger(repo, time);
     }
 
-    public CreditPricingDto GetPricing() => new(
-        _providers.Any(x => x.IsConfigured),
-        _pricing.Packs.Select(x => new CreditPackDto(x.Id, x.Credits, x.Price, x.Currency)).ToList(),
+    public async Task<CreditPricingDto> GetPricingAsync()
+    {
+        var onSale = await PacksOnSaleAsync();
+        return new CreditPricingDto(
+            onSale.Count > 0,
+            onSale.Select(x => new CreditPackDto(x.Id, x.Credits, x.Price, x.Currency)).ToList(),
+            Prices());
+    }
+
+    // Packs whose catalog price is exactly the appsettings one; none while payments aren't set up or Stripe can't be reached
+    private async Task<List<CreditPack>> PacksOnSaleAsync()
+    {
+        if (_providers.FirstOrDefault(x => x.IsConfigured) is not { } billing) return [];
+
+        IReadOnlyList<CreditPackPrice> prices;
+        try
+        {
+            prices = await billing.GetCreditPricesAsync();
+        }
+        catch (BillingUnavailableException exception)
+        {
+            _logger.LogWarning("Credit pack prices could not be read: {Error}", exception.Message);
+            return [];
+        }
+
+        var (onSale, problems) = CreditPackSale.Check(_pricing.Packs, prices);
+        foreach (var problem in problems) _logger.LogWarning("Credit pack not on sale: {Problem}", problem);
+        return onSale;
+    }
+
+    private List<CreditPriceDto> Prices() =>
         _pricing.Features
             .Where(x => x.Value.Credits is not null)
             .Select(x => new CreditPriceDto(x.Key, AiBuckets.Of(x.Key), x.Value.Credits!.Value, Math.Max(1, x.Value.CreditBlock)))
             .OrderBy(x => x.Feature)
-            .ToList());
+            .ToList();
 
     public async Task<CreditWalletDto> GetWalletAsync()
     {
@@ -95,8 +123,11 @@ public class CreditService : ICreditService
         var subscription = await _billing.GetSubscriptionAsync(_user.UserId);
         var customerId = subscription?.Provider == billing.Provider ? subscription.ProviderCustomerId : null;
 
-        return await billing.CreateCreditCheckoutUrlAsync(new CreditCheckout(
-            _user.UserId, _user.Email, pack.Id, pack.Credits, pack.Price, pack.Currency, customerId, language));
+        // The buyer pays the catalog's price: only a pack whose price there is the one the margins are checked on
+        if ((await PacksOnSaleAsync()).All(x => x.Id != pack.Id))
+            throw new BillingUnavailableException("This credit pack isn't on sale");
+
+        return await billing.CreateCreditCheckoutUrlAsync(new CreditCheckout(_user.UserId, _user.Email, pack.Id, customerId, language));
     }
 
     public async Task<string?> ApplyAsync(CreditEvent credit)

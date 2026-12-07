@@ -113,16 +113,26 @@ public static class BillingEventTypes
 // A tier and the window its AI quotas are counted in, [Start, End)
 public record AiPlanPeriod(SubscriptionTier Tier, DateTime Start, DateTime End);
 
-// A credit pack bought at the provider's checkout; credits come from server config, never the client
+// A credit pack bought at the provider's checkout. The price is the pack's own in the provider's catalog;
+// the app never sends an amount. Credits come from server config, never the client
 public record CreditCheckout(
     Guid UserId,
     string? Email,
     string PackId,
-    int Credits,
-    decimal Price,
-    string Currency,
     string? CustomerId,
     string? Language);
+
+// A credit pack's price as the provider's catalog has it; Amount in the smallest unit of the currency
+public record CreditPackPrice(string PackId, long Amount, string Currency);
+
+public static class BillingMoney
+{
+    // Providers count in the smallest unit (cents, øre); zero-decimal currencies have none
+    public static long MinorUnits(decimal amount, string currency) =>
+        currency.ToLowerInvariant() is "jpy" or "krw" or "vnd" or "clp" or "isk"
+            ? (long)Math.Round(amount)
+            : (long)Math.Round(amount * 100);
+}
 
 public enum CreditEventKind
 {
