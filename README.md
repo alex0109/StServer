@@ -162,15 +162,16 @@ The tier in force is decided in one place, `Application/Billing/SubscriptionRule
 
 | Variable | What |
 | --- | --- |
-| `STRIPE_SECRET_KEY` | `sk_…` or, better, a restricted `rk_…` key (write: Checkout Sessions, Customer portal, Customers; read: Prices) |
+| `STRIPE_SECRET_KEY` | `sk_…` or, better, a restricted `rk_…` key (write: Checkout Sessions, Customer portal, Customers; read: Prices, Products) |
 | `STRIPE_WEBHOOK_SECRET` | `whsec_…` of the webhook endpoint |
-| `STRIPE_PRICE_PLUS_MONTHLY`, `STRIPE_PRICE_PLUS_YEARLY`, `STRIPE_PRICE_PRO_MONTHLY`, `STRIPE_PRICE_PRO_YEARLY` | `price_…` ids; any missing one is simply not offered |
+| `STRIPE_PRICE_PLUS_MONTHLY`, `STRIPE_PRICE_PLUS_YEARLY`, `STRIPE_PRICE_DUO_MONTHLY`, `STRIPE_PRICE_DUO_YEARLY` | `price_…` ids; any missing one is simply not offered |
+| `STRIPE_PRICE_CREDITS_<PACK>` | One-off `price_…` id per credit pack in `Pricing:Packs` (`STRIPE_PRICE_CREDITS_SMALL`, `_MEDIUM`, `_LARGE`). A pack is sold only when this price is active, one-off, of an active product (with a tax code under Managed Payments) and has exactly the pack's amount and currency from appsettings; otherwise it is hidden and the API logs why |
 | `STRIPE_TAX_MODE` | `managed` (Managed Payments: Stripe is the merchant of record and handles VAT), `automatic` (Stripe Tax; you register and file VAT) or `none` (default) |
 | `STRIPE_TRIAL_DAYS` | Optional free trial for someone who never paid before (0–90) |
 
 The return addresses come from `Email:AppUrl` (HTTPS, or `http://localhost` for local runs): `/limits?checkout=success`, `/limits?checkout=cancelled` and `/limits` after the portal.
 
-Setting it up in Stripe: create the products Plus and Pro with monthly and yearly prices (tax code `txcd_10103000`, SaaS for personal use, which Managed Payments requires), configure the customer portal (cancel at period end, switch between the Plus and Pro prices, update the payment method, invoice history), add a webhook endpoint `https://<api>/api/billing/webhook/stripe` with the three `customer.subscription.*` events, then set the variables above in the API's environment. Try it in test mode first: `stripe listen --forward-to localhost:5089/api/billing/webhook/stripe` prints a local `whsec_…`, and the card `4242 4242 4242 4242` pays.
+Setting it up in Stripe: create the products Plus and Duo with monthly and yearly prices, and a product "AI credits" with one one-off price per pack (all with tax code `txcd_10103000`, SaaS for personal use, which Managed Payments requires, and tax-inclusive prices). The app never creates prices or products: everything it sells is a catalog price set in the variables above. Configure the customer portal (cancel at period end, switch between the Plus and Duo prices, quantity changes off, update the payment method, invoice history), add a webhook endpoint `https://<api>/api/billing/webhook/stripe` with the events `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `charge.refunded` (the last three grant and take back credits), then set the variables above in the API's environment. Try it in test mode first: `stripe listen --forward-to localhost:5089/api/billing/webhook/stripe` prints a local `whsec_…`, and the card `4242 4242 4242 4242` pays.
 
 Webhooks: the raw body's signature is checked, the event is stored once by its provider id (`SubscriptionEvents`, a repeat is answered 200 and dropped), and it is applied by a Hangfire job; an older event never undoes a newer state. Card data never reaches the app: Stripe's pages collect it, and the event log keeps the parsed event, not the request body. Deleting an account removes the subscription row and anonymizes its billing events.
 

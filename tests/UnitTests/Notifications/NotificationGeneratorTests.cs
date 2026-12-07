@@ -65,6 +65,22 @@ public class NotificationGeneratorTests
     }
 
     [Fact]
+    public async Task ReminderEmail_ManageLink_LeadsToTheSettings()
+    {
+        OutgoingEmail? sent = null;
+        _email.Setup(x => x.SendAsync(It.IsAny<OutgoingEmail>(), It.IsAny<CancellationToken>()))
+            .Callback<OutgoingEmail, CancellationToken>((email, _) => sent = email)
+            .Returns(Task.CompletedTask);
+
+        await Create().GenerateForUserAsync(_settings, KyivTime(9));
+
+        // The button opens Today; "manage reminders" opens the switches on the account page
+        sent.ShouldNotBeNull();
+        sent.Html.ShouldContain($"{NotificationTexts.SettingsPath}\"");
+        sent.Text.ShouldContain(NotificationTexts.SettingsPath);
+    }
+
+    [Fact]
     public async Task AlreadyMadeToday_DoesNothing()
     {
         _repo.Setup(x => x.ExistsAsync(_settings.UserId, NotificationType.DailyReview, "2026-10-21")).ReturnsAsync(true);

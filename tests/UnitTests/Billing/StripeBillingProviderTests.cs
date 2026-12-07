@@ -36,6 +36,7 @@ public class StripeBillingProviderTests
             [(BillingPlan.Plus, BillingInterval.Year)] = "price_plus_year",
             [(BillingPlan.Duo, BillingInterval.Month)] = "price_duo_month",
         },
+        new Dictionary<string, string> { ["small"] = "price_credits_small", ["medium"] = "price_credits_medium" },
         tax,
         trialDays,
         new Uri("https://www.studytracker.xyz/"));
@@ -359,22 +360,80 @@ public class StripeBillingProviderTests
     }
 
     [Fact]
-    public async Task CreditCheckout_IsAOneOffPaymentOfTheServersPack()
+    public async Task CreditCheckout_SellsTheCatalogPrice_AndMakesNothing()
     {
         _handler.Answers.Enqueue("""{"url":"https://checkout.stripe.com/c/pay/cs_1"}""");
 
         (await Provider().CreateCreditCheckoutUrlAsync(
-                new CreditCheckout(UserId, "ann@example.com", "medium", 500, 5m, "USD", null, "uk"), TestContext.Current.CancellationToken))
+                new CreditCheckout(UserId, "ann@example.com", "medium", null, "uk"), TestContext.Current.CancellationToken))
             .ShouldBe("https://checkout.stripe.com/c/pay/cs_1");
 
         var form = _handler.Forms.Single();
         form["mode"].ShouldBe("payment");
-        form["line_items[0][price_data][currency]"].ShouldBe("usd");
-        form["line_items[0][price_data][unit_amount]"].ShouldBe("500");
+        form["line_items[0][price]"].ShouldBe("price_credits_medium");
+        form["line_items[0][quantity]"].ShouldBe("1");
+        // No price, product, amount or tax code of the app's own: only what the catalog has
+        form.Keys.ShouldNotContain(key => key.Contains("price_data") || key.Contains("product_data"));
         form["metadata[user_id]"].ShouldBe(UserId.ToString());
         form["metadata[pack_id]"].ShouldBe("medium");
         form["metadata[kind]"].ShouldBe("ai_credits");
         form["success_url"].ShouldBe("https://www.studytracker.xyz/limits?credits=success");
+    }
+
+    [Fact]
+    public async Task CreditCheckout_WithManagedPayments_LeavesTaxToTheCatalog()
+    {
+        _handler.Answers.Enqueue("""{"url":"https://checkout.stripe.com/c/pay/cs_2"}""");
+
+        await Provider(Settings(StripeTaxMode.Managed)).CreateCreditCheckoutUrlAsync(
+            new CreditCheckout(UserId, "ann@example.com", "small", null, "uk"), TestContext.Current.CancellationToken);
+
+        var form = _handler.Forms.Single();
+        form["managed_payments[enabled]"].ShouldBe("true");
+        form["line_items[0][price]"].ShouldBe("price_credits_small");
+        form.Keys.ShouldNotContain(key => key.Contains("tax_behavior") || key.Contains("tax_code"));
+    }
+
+    [Fact]
+    public async Task CreditCheckout_ForAPackWithoutACatalogPrice_IsUnavailable()
+    {
+        await Should.ThrowAsync<BillingUnavailableException>(() => Provider().CreateCreditCheckoutUrlAsync(
+            new CreditCheckout(UserId, null, "large", null, "uk"), TestContext.Current.CancellationToken));
+
+        _handler.Requests.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task CreditPrices_AreReadOnce_AndWrongOnesSkipped()
+    {
+        _handler.Respond = path => path switch
+        {
+            "/v1/prices/price_credits_small" => """{"id":"price_credits_small","active":true,"type":"one_time","currency":"usd","unit_amount":300,"tax_behavior":"inclusive","product":{"id":"prod_1","active":true,"tax_code":"txcd_10103000"}}""",
+            // A subscription price would sell a plan, not a pack
+            "/v1/prices/price_credits_medium" => """{"id":"price_credits_medium","active":true,"type":"recurring","currency":"usd","unit_amount":500,"product":{"id":"prod_1","active":true}}""",
+            _ => "{}",
+        };
+        var provider = Provider();
+
+        var prices = await provider.GetCreditPricesAsync(TestContext.Current.CancellationToken);
+
+        prices.ShouldHaveSingleItem().ShouldBe(new CreditPackPrice("small", 300, "usd"));
+        (await provider.GetCreditPricesAsync(TestContext.Current.CancellationToken)).ShouldBeSameAs(prices);
+        _handler.Requests.Count.ShouldBe(2);
+        _handler.Requests.ShouldAllBe(x => x.Method == HttpMethod.Get);
+    }
+
+    [Fact]
+    public async Task CreditPrices_WithManagedPayments_NeedATaxCodeOnTheProduct()
+    {
+        _handler.Respond = path => path switch
+        {
+            "/v1/prices/price_credits_small" => """{"id":"price_credits_small","active":true,"type":"one_time","currency":"usd","unit_amount":300,"tax_behavior":"inclusive","product":{"id":"prod_1","active":true,"tax_code":null}}""",
+            "/v1/prices/price_credits_medium" => """{"id":"price_credits_medium","active":true,"type":"one_time","currency":"usd","unit_amount":500,"tax_behavior":"inclusive","product":{"id":"prod_2","active":false,"tax_code":"txcd_10103000"}}""",
+            _ => "{}",
+        };
+
+        (await Provider(Settings(StripeTaxMode.Managed)).GetCreditPricesAsync(TestContext.Current.CancellationToken)).ShouldBeEmpty();
     }
 
     [Fact]

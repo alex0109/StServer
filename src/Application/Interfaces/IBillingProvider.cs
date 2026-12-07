@@ -24,7 +24,7 @@ public interface IBillingProvider
     // A credit purchase or a refund; null for every other event
     CreditEvent? ParseCreditEvent(byte[] rawBody);
 
-    // One-off payment for a credit pack
+    // One-off payment for a credit pack, at its price in the provider's catalog; a pack without one isn't sold
     Task<string> CreateCreditCheckoutUrlAsync(CreditCheckout checkout, CancellationToken cancellationToken = default);
 
     // The user id goes to the provider as metadata and comes back in every webhook
@@ -40,4 +40,7 @@ public interface IBillingProvider
 
     // Configured prices with their amounts, for the plan cards
     Task<IReadOnlyList<BillingPrice>> GetPricesAsync(CancellationToken cancellationToken = default);
+
+    // The credit packs' prices in the provider's catalog that can be sold: active, one-off, taxable as set up
+    Task<IReadOnlyList<CreditPackPrice>> GetCreditPricesAsync(CancellationToken cancellationToken = default);
 }

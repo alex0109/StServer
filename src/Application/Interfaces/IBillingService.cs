@@ -68,7 +68,7 @@ public interface IPromoCodeAdminService
 // Prepaid AI credits of the current user
 public interface ICreditService
 {
-    CreditPricingDto GetPricing();
+    Task<CreditPricingDto> GetPricingAsync();
     Task<CreditWalletDto> GetWalletAsync();
     Task<CreditHistoryDto> GetHistoryAsync(int page, int pageSize);
     Task<CreditWalletDto> SetAutoUseAsync(bool enabled);
