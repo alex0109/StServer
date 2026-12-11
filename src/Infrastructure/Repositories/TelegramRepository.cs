@@ -67,6 +67,7 @@ public class TelegramRepository : ITelegramRepository
                     notification.Id,
                     notification.UserId,
                     notification.Type,
+                    notification.PeriodKey,
                     notification.Data,
                     notification.CreatedAt,
                     notification.TelegramAttempts,
@@ -79,7 +80,7 @@ public class TelegramRepository : ITelegramRepository
 
         return rows
             .Select(x => new TelegramDelivery(x.Id, x.UserId, x.Type, x.Data, x.CreatedAt, x.TelegramAttempts, x.ChatId,
-                x.Blocked, x.Language ?? "en-GB"))
+                x.Blocked, x.Language ?? "en-GB", x.PeriodKey))
             .ToList();
     }
 

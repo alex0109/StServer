@@ -209,6 +209,36 @@ public class AiUsageServiceTests
     }
 
     [Fact]
+    public async Task AnAnswerThatOnlyAsked_LeavesTheSharedQuotaPlace()
+    {
+        var reservation = await _sut.ReserveAsync(_userId, AiFeature.MaterialGeneration);
+        reservation.Source.ShouldBe(AiUsageSource.Quota);
+
+        await _sut.CommitAsync(reservation.Id, Completion(), units: 0);
+
+        _usage.Usages.Single(x => x.Id == reservation.Id).Status.ShouldBe(AiUsageStatus.Succeeded);
+        // A generated material takes its unit from the summaries' quota; this one took none
+        (await _sut.GetUsageAsync(_userId)).Features.Single(x => x.Feature == AiFeature.SummaryGeneration).Used.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task AnAnswerThatOnlyAsked_GivesTheCreditsBack()
+    {
+        Used(AiFeature.SummaryGeneration, 3);
+        _credits.Give(_userId, 20);
+        Consents();
+        var reservation = await _sut.ReserveAsync(_userId, AiFeature.MaterialGeneration);
+        reservation.Credits.ShouldBe(10);
+
+        await _sut.CommitAsync(reservation.Id, Completion(), units: 0);
+
+        var usage = _usage.Usages.Single(x => x.Id == reservation.Id);
+        usage.Units.ShouldBe(0);
+        usage.Credits.ShouldBe(0);
+        _credits.Balance(_userId).ShouldBe(20);
+    }
+
+    [Fact]
     public async Task StuckReservations_AreReleased_WithTheirCredits()
     {
         Used(AiFeature.EssayReview, 3);

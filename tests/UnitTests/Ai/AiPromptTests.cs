@@ -153,6 +153,22 @@ public class AiPromptTests
     }
 
     [Fact]
+    public void DictionaryParse_TermLosesTheArticleOfItsOwnField()
+    {
+        var prompt = new DictionaryGenerationPrompt("content", 10, "Ukrainian", []);
+        var json = """
+        {"entries":[
+          {"term":"die Wohnung","translation":"квартира","transcription":"","partOfSpeech":"noun","article":"die","example":"","exampleTranslation":""},
+          {"term":"Der Bahnhof","translation":"вокзал","transcription":"","partOfSpeech":"noun","article":"der","example":"","exampleTranslation":""},
+          {"term":"die","translation":"ця","transcription":"","partOfSpeech":"noun","article":"die","example":"","exampleTranslation":""},
+          {"term":"Diesel","translation":"дизель","transcription":"","partOfSpeech":"noun","article":"der","example":"","exampleTranslation":""}
+        ]}
+        """;
+
+        prompt.Parse(json).Select(x => x.Term).ShouldBe(["Wohnung", "Bahnhof", "die", "Diesel"]);
+    }
+
+    [Fact]
     public void DictionaryParse_SkipsTermsBeyondThoseListedInThePrompt()
     {
         // Only 150 existing terms fit in the prompt; the 200th is still a duplicate
@@ -220,5 +236,80 @@ public class AiPromptTests
 
         sections.Count.ShouldBe(1);
         sections[0].Heading.ShouldBe("Intro");
+    }
+
+    private static MaterialGenerationPrompt MaterialPrompt(bool mayAsk) =>
+        new("Німецька A1: привітання", [], mayAsk, new MaterialGenerationContext("Ukrainian", "German", null));
+
+    [Fact]
+    public void MaterialPrompt_OffersQuestionsOnlyWhenItMayAsk()
+    {
+        MaterialPrompt(true).BuildRequest().OutputSchema.GetProperty("properties").TryGetProperty("clarify", out _).ShouldBeTrue();
+        MaterialPrompt(false).BuildRequest().OutputSchema.GetProperty("properties").TryGetProperty("clarify", out _).ShouldBeFalse();
+
+        var request = MaterialPrompt(true).BuildRequest();
+        request.UserPrompt.ShouldContain("Language they learn: German");
+        request.UserPrompt.ShouldContain("Native language: not set");
+    }
+
+    [Fact]
+    public void MaterialParse_Questions_WinOverAWrittenMaterial()
+    {
+        var parsed = MaterialPrompt(true).Parse("""
+            {"clarify":[{"question":"Which level?","options":["A1","A2","a1",""]},{"question":"","options":[]}],
+             "title":"Greetings","type":"topic","wordsLanguage":"","words":[],
+             "notes":[{"title":"Hallo","sections":[{"heading":"h","paragraphs":["p"],"bullets":[]}],"questions":[]}]}
+            """);
+
+        parsed.AsksFirst.ShouldBeTrue();
+        parsed.Clarify.Single().Options.ShouldBe(["A1", "A2"]);
+        parsed.Notes.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void MaterialParse_KeepsValidNotesQuestionsAndWords()
+    {
+        var parsed = MaterialPrompt(false).Parse("""
+            {"clarify":[{"question":"Ignored once answered","options":[]}],
+             "title":"Greetings in German","type":"video","wordsLanguage":"German",
+             "notes":[
+               {"title":"Hallo","sections":[{"heading":"Saying hello","paragraphs":["Hallo is used all day."],"bullets":["Hi"]}],
+                "questions":[
+                  {"type":"trueFalse","title":"Hallo is formal","difficulty":"easy","answer":"","options":[],"isTrue":false,"explanation":""},
+                  {"type":"trueFalse","title":"hallo is formal","difficulty":"easy","answer":"","options":[],"isTrue":false,"explanation":""},
+                  {"type":"options","title":"No correct option","difficulty":"easy","answer":"","options":[{"text":"a","isCorrect":false},{"text":"b","isCorrect":false}],"isTrue":false,"explanation":""}]},
+               {"title":"Empty","sections":[{"heading":"Nothing","paragraphs":[""],"bullets":[]}],"questions":[]}],
+             "words":[
+               {"term":"Hallo","translation":"Привіт","transcription":"[ˈhalo]","partOfSpeech":"interjection","article":"","example":"","exampleTranslation":""},
+               {"term":"hallo","translation":"Привіт","transcription":"","partOfSpeech":"other","article":"","example":"","exampleTranslation":""},
+               {"term":"Tschüss","translation":"","transcription":"","partOfSpeech":"other","article":"","example":"","exampleTranslation":""}]}
+            """);
+
+        parsed.AsksFirst.ShouldBeFalse();
+        parsed.Title.ShouldBe("Greetings in German");
+        // Only the kinds a generated material can be
+        parsed.Type.ShouldBe(Domain.Utility.Material.MaterialType.topic);
+        parsed.Notes.Select(x => x.Title).ShouldBe(["Hallo"]);
+        parsed.Notes[0].Questions.Select(x => x.Title).ShouldBe(["Hallo is formal"]);
+        parsed.Words.Select(x => x.Term).ShouldBe(["Hallo"]);
+        parsed.WordsLanguage.ShouldBe("German");
+    }
+
+    [Fact]
+    public void MaterialParse_CapsQuestionsAcrossNotes()
+    {
+        var question = """{"type":"trueFalse","title":"Q{0}","difficulty":"easy","answer":"","options":[],"isTrue":true,"explanation":""}""";
+        string Note(int from) => $$"""
+            {"title":"N{{from}}","sections":[{"heading":"h","paragraphs":["p"],"bullets":[]}],
+             "questions":[{{string.Join(",", Enumerable.Range(from, 20).Select(i => question.Replace("{0}", i.ToString())))}}]}
+            """;
+
+        var parsed = MaterialPrompt(false).Parse($$"""
+            {"title":"T","type":"course","wordsLanguage":"","words":[],"notes":[{{Note(0)}},{{Note(20)}}]}
+            """);
+
+        parsed.Type.ShouldBe(Domain.Utility.Material.MaterialType.course);
+        parsed.QuestionCount.ShouldBe(MaterialGenerationPrompt.MaxQuestions);
+        parsed.Notes[1].Questions.Count.ShouldBe(MaterialGenerationPrompt.MaxQuestions - 20);
     }
 }

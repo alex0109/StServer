@@ -66,6 +66,25 @@ public class TelegramDeliveryServiceTests
     }
 
     [Fact]
+    public async Task TheSameReminder_OnTwoDaysRunning_IsWordedDifferently()
+    {
+        var user = Guid.NewGuid();
+        var data = JsonSerializer.SerializeToDocument(new DailyReviewData(4, 0, []), new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        _due.Add(new TelegramDelivery(Guid.NewGuid(), user, NotificationType.DailyReview, data, Now.AddHours(-0.2), 0, 100, false, "uk", "2026-12-01"));
+        _due.Add(new TelegramDelivery(Guid.NewGuid(), user, NotificationType.DailyReview, data, Now.AddHours(-0.1), 0, 100, false, "uk", "2026-12-02"));
+        var sent = new List<TelegramMessage>();
+        _client.Setup(x => x.SendMessageAsync(100, It.IsAny<TelegramMessage>(), It.IsAny<CancellationToken>()))
+            .Callback<long, TelegramMessage, CancellationToken>((_, message, _) => sent.Add(message))
+            .ReturnsAsync(TelegramSendResult.Sent);
+
+        await Create().DeliverAsync();
+
+        sent.Count.ShouldBe(2);
+        sent[0].Text.ShouldNotBe(sent[1].Text);
+        sent.ShouldAllBe(x => x.Text.Contains("4 слова"));
+    }
+
+    [Fact]
     public async Task ClaimedByAnotherSender_IsLeftAlone()
     {
         Queue();

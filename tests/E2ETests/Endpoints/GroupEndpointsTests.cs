@@ -255,13 +255,15 @@ public class GroupEndpointsTests : IClassFixture<ApiFactory>
     {
         var (owner, _) = await UserAsync();
         var group = await CreateAsync(owner, (await MaterialAsync(owner)).MaterialId);
-        var (member, _) = await UserAsync("Member");
+        var (member, memberId) = await UserAsync("Member");
         var copyId = (await JsonAsync(await JoinAsync(member, group.GetProperty("inviteToken").GetString()!))).GetProperty("myMaterialId").GetGuid();
 
         var refused = await member.PostAsJsonAsync("/api/groups", new { materialId = copyId, streakMode = "Individual" }, Ct);
         refused.StatusCode.ShouldBe(HttpStatusCode.Conflict);
         (await CodeAsync(refused)).ShouldBe("not_own_material");
 
+        // On a plan that can send to the library, so the copy itself is what is refused
+        await _factory.GrantPlanAsync(memberId, Domain.Utility.Subscription.SubscriptionTier.Plus);
         (await member.PostAsJsonAsync("/api/library/requests",
                 new { type = "Publish", materialId = copyId, authorNickname = "Member" }, Ct))
             .StatusCode.ShouldBe(HttpStatusCode.BadRequest);

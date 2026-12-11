@@ -4,7 +4,8 @@ using System.Text.Json;
 
 namespace Application.Interfaces;
 
-// A reminder waiting for Telegram, with where it goes. ChatId is null when the chat was unlinked since
+// A reminder waiting for Telegram, with where it goes. ChatId is null when the chat was unlinked since.
+// PeriodKey is the day or week the reminder is for, which picks the voice it speaks in
 public sealed record TelegramDelivery(
     Guid NotificationId,
     Guid UserId,
@@ -14,7 +15,8 @@ public sealed record TelegramDelivery(
     int Attempts,
     long? ChatId,
     bool Blocked,
-    string Language);
+    string Language,
+    string? PeriodKey = null);
 
 public interface ITelegramRepository
 {

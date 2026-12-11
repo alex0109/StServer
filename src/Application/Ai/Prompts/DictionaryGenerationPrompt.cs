@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Domain.Utility.Ai;
 using Domain.Utility.Dictionary;
 
@@ -63,21 +64,12 @@ public class DictionaryGenerationPrompt : IAiPrompt<IReadOnlyList<GeneratedEntry
             {AiContentSanitizer.Wrap(_tag, _content)}
             """;
 
-        var entry = AiJson.Object(
-            ("term", AiJson.String()),
-            ("translation", AiJson.String()),
-            ("transcription", AiJson.String()),
-            ("partOfSpeech", AiJson.Enum(AiPartsOfSpeech.Values)),
-            ("article", AiJson.String()),
-            ("example", AiJson.String()),
-            ("exampleTranslation", AiJson.String()));
-
         return new AiRequest
         {
             Feature = Feature,
             SystemPrompt = AiPromptRules.System("a language teacher who builds vocabulary lists", _tag),
             UserPrompt = userPrompt,
-            OutputSchema = AiJson.ToElement(AiJson.Object(("entries", AiJson.Array(entry)))),
+            OutputSchema = AiJson.ToElement(AiJson.Object(("entries", AiJson.Array(EntrySchema())))),
             MaxOutputTokens = 16000,
             Effort = AiEffort.Medium,
         };
@@ -91,32 +83,55 @@ public class DictionaryGenerationPrompt : IAiPrompt<IReadOnlyList<GeneratedEntry
 
         foreach (var item in answer.Entries ?? [])
         {
-            var term = AiJson.Limit(item.Term, 200);
-            var translation = AiJson.Limit(item.Translation, 200);
-            if (term.Length == 0 || translation.Length == 0 || !seen.Add(term)) continue;
+            if (ReadEntry(item) is not { } entry || !seen.Add(entry.Term)) continue;
 
-            var partOfSpeech = AiPartsOfSpeech.Parse(item.PartOfSpeech);
-
-            result.Add(new GeneratedEntry(
-                term,
-                translation,
-                NullIfEmpty(AiJson.Limit(item.Transcription, 200)),
-                partOfSpeech,
-                AiPartsOfSpeech.ArticleOf(partOfSpeech, item.Article),
-                NullIfEmpty(AiJson.Limit(item.Example, 500)),
-                NullIfEmpty(AiJson.Limit(item.ExampleTranslation, 500))));
-
+            result.Add(entry);
             if (result.Count == _count) break;
         }
 
         return result;
     }
 
+    // One word as the model writes it; a generated material asks for its dictionary in the same shape
+    public static JsonObject EntrySchema() => AiJson.Object(
+        ("term", AiJson.String()),
+        ("translation", AiJson.String()),
+        ("transcription", AiJson.String()),
+        ("partOfSpeech", AiJson.Enum(AiPartsOfSpeech.Values)),
+        ("article", AiJson.String()),
+        ("example", AiJson.String()),
+        ("exampleTranslation", AiJson.String()));
+
+    // Null without a term or a translation
+    public static GeneratedEntry? ReadEntry(AnswerEntry item)
+    {
+        var term = AiJson.Limit(item.Term, 200);
+        var translation = AiJson.Limit(item.Translation, 200);
+        if (term.Length == 0 || translation.Length == 0) return null;
+
+        var partOfSpeech = AiPartsOfSpeech.Parse(item.PartOfSpeech);
+        var article = AiPartsOfSpeech.ArticleOf(partOfSpeech, item.Article);
+
+        // The article has its own field: kept in the term too, the card read "die die Wohnung"
+        if (article is not null && term.Length > article.Length + 1
+            && term.StartsWith(article + " ", StringComparison.OrdinalIgnoreCase))
+            term = term[(article.Length + 1)..].TrimStart();
+
+        return new GeneratedEntry(
+            term,
+            translation,
+            NullIfEmpty(AiJson.Limit(item.Transcription, 200)),
+            partOfSpeech,
+            article,
+            NullIfEmpty(AiJson.Limit(item.Example, 500)),
+            NullIfEmpty(AiJson.Limit(item.ExampleTranslation, 500)));
+    }
+
     private static string? NullIfEmpty(string value) => value.Length == 0 ? null : value;
 
     private record Answer(List<AnswerEntry>? Entries);
 
-    private record AnswerEntry(
+    public record AnswerEntry(
         string? Term,
         string? Translation,
         string? Transcription,

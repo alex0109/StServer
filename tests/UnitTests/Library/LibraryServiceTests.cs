@@ -9,6 +9,7 @@ using Domain.Entities;
 using Domain.Utility.Library;
 using Domain.Utility.Material;
 using Moq;
+using Domain.Utility.Subscription;
 using Shouldly;
 
 namespace UnitTests.Library;
@@ -67,6 +68,40 @@ public class LibraryServiceTests
         await AsAdmin().ApproveAsync(request.Id, German);
 
         return _library.Items.Single();
+    }
+
+    private LibraryService OnPlan(Guid userId, SubscriptionTier tier)
+    {
+        var tiers = new Mock<ISubscriptionTierProvider>();
+        tiers.Setup(x => x.GetTierAsync(userId)).ReturnsAsync(tier);
+        _user.Setup(x => x.UserId).Returns(userId);
+        _user.Setup(x => x.CurrentUserId).Returns(userId);
+        return new LibraryService(_library, _materials.Object, _user.Object, _lock.Object, TimeProvider.System, tiers: tiers.Object);
+    }
+
+    [Fact]
+    public async Task SendingToTheLibrary_IsPartOfPaidPlans()
+    {
+        var material = AuthorMaterial();
+        var publish = new LibraryRequestCreateDto { Type = LibraryRequestType.Publish, MaterialId = material.Id, AuthorNickname = "Olena" };
+
+        await Should.ThrowAsync<PlanRequiredException>(() => OnPlan(_author, SubscriptionTier.Free).CreateRequestAsync(publish));
+        _library.Requests.ShouldBeEmpty();
+
+        (await OnPlan(_author, SubscriptionTier.Plus).CreateRequestAsync(publish)).Status.ShouldBe(LibraryRequestStatus.Pending);
+    }
+
+    [Fact]
+    public async Task TakingOnesMaterialOut_StaysOpenOnFree()
+    {
+        var item = await PublishedItemAsync();
+
+        var removal = await OnPlan(_author, SubscriptionTier.Free).CreateRequestAsync(new LibraryRequestCreateDto
+        {
+            Type = LibraryRequestType.Remove, LibraryItemId = item.Id,
+        });
+
+        removal.Type.ShouldBe(LibraryRequestType.Remove);
     }
 
     [Fact]

@@ -1,7 +1,6 @@
 using System.Text.Json;
 using Application.DTOs.Notification;
 using Application.DTOs.Statistics;
-using Application.Notifications;
 using Domain.Utility.Notification;
 
 namespace Application.Telegram;
@@ -165,49 +164,54 @@ public static class TelegramTexts
             "Nudges from group members are off. You can turn them on again in the reminder settings."),
         SettingsButton(language, appUrl));
 
-    // A reminder of the feed, as the same words the email uses. Null for a type Telegram doesn't send, or when
-    // nothing is left once groups the user left or that ended are taken out (activeGroups)
+    // A reminder of the feed: the facts the email has, in one of several voices (TelegramReminderTexts). Without
+    // a turn it speaks in the email's own words. Null for a type Telegram doesn't send, or when nothing is left
+    // once groups the user left or that ended are taken out (activeGroups)
     public static TelegramMessage? FromNotification(
-        string language, string appUrl, NotificationType type, JsonDocument data, IReadOnlySet<Guid>? activeGroups = null)
+        string language, string appUrl, NotificationType type, JsonDocument data, IReadOnlySet<Guid>? activeGroups = null,
+        ReminderTurn? turn = null)
     {
         bool Keep(Guid groupId) => activeGroups is null || activeGroups.Contains(groupId);
+        int Voice(int count) => turn is { } at ? TelegramVoice.Pick(at, type, count) : 0;
 
         // A nudge has its own two buttons: the group, and a way to stop nudges right from the message
         if (type == NotificationType.Nudge)
         {
             if (Read<NudgeData>(data) is not { } nudge || !Keep(nudge.GroupId)) return null;
-            var words = NotificationTexts.Nudge(language, nudge);
-            return new TelegramMessage($"{words.Subject}\n\n{string.Join("\n", words.Lines)}",
+            var words = TelegramReminderTexts.Nudge(language, nudge, Voice(TelegramReminderTexts.NudgeVoices));
+            return new TelegramMessage(words.Text,
             [
                 new TelegramButton(words.Button, Url(appUrl, words.Path)),
                 new TelegramButton(Pick(language, "Не підштовхувати мене", "Ikke dytt meg", "No more nudges"), CallbackData: NudgesOffData),
             ]);
         }
 
-        NotificationTexts.EmailText? text = type switch
+        TelegramReminderTexts.Reminder? text = type switch
         {
-            NotificationType.DailyReview => Read<DailyReviewData>(data) is { } review ? NotificationTexts.DailyReview(language, review) : null,
+            NotificationType.DailyReview => Read<DailyReviewData>(data) is { } review
+                ? TelegramReminderTexts.DailyReview(language, review, Voice(TelegramReminderTexts.DailyReviewVoices))
+                : null,
             NotificationType.StreakAtRisk => Read<StreakAtRiskData>(data) is { } streak
                                              && (streak with { Groups = streak.Groups?.Where(x => Keep(x.GroupId)).ToList() }) is var kept
                                              && (kept.StreakDays > 0 || kept.Groups is { Count: > 0 })
-                ? NotificationTexts.StreakAtRisk(language, kept)
+                ? TelegramReminderTexts.StreakAtRisk(language, kept, Voice(TelegramReminderTexts.StreakAtRiskVoices))
                 : null,
-            NotificationType.WeeklyDigest => Read<WeeklyDigestData>(data) is { } week ? NotificationTexts.WeeklyDigest(language, week) : null,
+            NotificationType.WeeklyDigest => Read<WeeklyDigestData>(data) is { } week
+                ? TelegramReminderTexts.WeeklyDigest(language, week, Voice(TelegramReminderTexts.WeeklyDigestVoices))
+                : null,
             NotificationType.GroupDigest => Read<GroupDigestData>(data) is { } digest
                                             && digest.Groups.Where(x => Keep(x.GroupId)).ToList() is { Count: > 0 } groups
-                ? NotificationTexts.GroupDigest(language, new GroupDigestData(groups))
+                ? TelegramReminderTexts.GroupDigest(language, new GroupDigestData(groups), Voice(TelegramReminderTexts.GroupDigestVoices))
                 : null,
             NotificationType.WeeklyRanking => Read<WeeklyRankingData>(data) is { } ranking
                                               && ranking.Groups.Where(x => Keep(x.GroupId)).ToList() is { Count: > 0 } places
-                ? NotificationTexts.WeeklyRanking(language, ranking with { Groups = places })
+                ? TelegramReminderTexts.WeeklyRanking(language, ranking with { Groups = places }, Voice(TelegramReminderTexts.WeeklyRankingVoices))
                 : null,
             _ => null,
         };
         if (text is null) return null;
 
-        return new TelegramMessage(
-            $"{text.Subject}\n\n{string.Join("\n", text.Lines)}",
-            new TelegramButton(text.Button, Url(appUrl, text.Path)));
+        return new TelegramMessage(text.Text, new TelegramButton(text.Button, Url(appUrl, text.Path)));
     }
 
     public static string MoveData(Guid tokenId) => $"move:{tokenId:N}";

@@ -23,5 +23,8 @@ public enum AiFeature
     // The corrected text of a reviewed essay read aloud; one unit per started 2000 characters. Voices, no model
     EssayReadAloud = 12,
     // One sentence with a dictionary word, or one definition of it, checked. Takes its units from WordExplanation's quota
-    WordCheck = 13
+    WordCheck = 13,
+    // A whole new material written from the user's request: notes, questions and a dictionary. Takes its units
+    // from SummaryGeneration's quota
+    MaterialGeneration = 14
 }

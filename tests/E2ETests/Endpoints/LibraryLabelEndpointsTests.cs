@@ -92,7 +92,9 @@ public class LibraryLabelEndpointsTests : IClassFixture<ApiFactory>
     [Fact]
     public async Task TheAuthorsSuggestion_IsTakenUnlessTheAdminGivesOthers()
     {
-        var author = _factory.CreateAuthenticatedClient(Guid.NewGuid());
+        var authorId = Guid.NewGuid();
+        var author = _factory.CreateAuthenticatedClient(authorId);
+        await _factory.GrantPlanAsync(authorId, Domain.Utility.Subscription.SubscriptionTier.Plus);
         var admin = _factory.CreateAdminClient();
 
         var suggested = await ReadAsync<LibraryRequestDto>(await author.PostAsJsonAsync("/api/library/requests", new LibraryRequestCreateDto

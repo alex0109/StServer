@@ -94,26 +94,12 @@ public class QuestionGenerationPrompt : IAiPrompt<IReadOnlyList<GeneratedQuestio
             {AiContentSanitizer.Wrap(_tag, _content)}
             """;
 
-        var option = AiJson.Object(("text", AiJson.String()), ("isCorrect", AiJson.Boolean()));
-        var fields = new List<(string, JsonNode)>
-        {
-            ("type", AiJson.Enum("open", "options", "trueFalse")),
-            ("title", AiJson.String()),
-            ("difficulty", AiJson.Enum("easy", "medium", "hard")),
-            ("answer", AiJson.String()),
-            ("options", AiJson.Array(option)),
-            ("isTrue", AiJson.Boolean()),
-            ("explanation", AiJson.String()),
-        };
-        if (_fromVideo) fields.Add(("videoAt", AiJson.String()));
-        var question = AiJson.Object(fields.ToArray());
-
         return new AiRequest
         {
             Feature = Feature,
             SystemPrompt = AiPromptRules.System("a teacher who writes self-test questions", _tag),
             UserPrompt = userPrompt,
-            OutputSchema = AiJson.ToElement(AiJson.Object(("questions", AiJson.Array(question)))),
+            OutputSchema = AiJson.ToElement(AiJson.Object(("questions", AiJson.Array(QuestionSchema(_fromVideo))))),
             MaxOutputTokens = 16000,
             Effort = AiEffort.Medium,
         };
@@ -126,52 +112,78 @@ public class QuestionGenerationPrompt : IAiPrompt<IReadOnlyList<GeneratedQuestio
 
         foreach (var item in answer.Questions ?? [])
         {
-            var title = AiJson.Limit(item.Title, 100);
-            if (title.Length == 0) continue;
-
-            var difficulty = item.Difficulty switch
-            {
-                "easy" => QuestionDifficulty.Easy,
-                "hard" => QuestionDifficulty.Hard,
-                _ => QuestionDifficulty.Medium,
-            };
-            var explanation = AiJson.Limit(item.Explanation, 1000);
-            var videoSeconds = _fromVideo ? VideoTime.Parse(item.VideoAt) : null;
-
-            switch (item.Type)
-            {
-                case "open":
-                    var modelAnswer = AiJson.Limit(item.Answer, 1000);
-                    if (modelAnswer.Length == 0) continue;
-                    result.Add(new GeneratedQuestion(QuestionType.Open, title, difficulty, modelAnswer, [], false, explanation, videoSeconds));
-                    break;
-
-                case "options":
-                    var options = (item.Options ?? [])
-                        .Select(x => new GeneratedOption(AiJson.Limit(x.Text, 500), x.IsCorrect))
-                        .Where(x => x.Name.Length > 0)
-                        .DistinctBy(x => x.Name.ToLowerInvariant())
-                        .Take(6)
-                        .ToList();
-                    // Same rules as manual creation: 2-6 options, at least one correct
-                    if (options.Count < 2 || !options.Any(x => x.IsCorrect)) continue;
-                    result.Add(new GeneratedQuestion(QuestionType.Options, title, difficulty, null, options, false, explanation, videoSeconds));
-                    break;
-
-                case "trueFalse":
-                    result.Add(new GeneratedQuestion(QuestionType.TrueFalse, title, difficulty, null, [], item.IsTrue, explanation, videoSeconds));
-                    break;
-            }
-
+            if (ReadQuestion(item, _fromVideo) is { } question) result.Add(question);
             if (result.Count == _count) break;
         }
 
         return result;
     }
 
+    // One question as the model writes it; a generated material asks for its questions in the same shape
+    public static JsonObject QuestionSchema(bool fromVideo = false)
+    {
+        var option = AiJson.Object(("text", AiJson.String()), ("isCorrect", AiJson.Boolean()));
+        var fields = new List<(string, JsonNode)>
+        {
+            ("type", AiJson.Enum("open", "options", "trueFalse")),
+            ("title", AiJson.String()),
+            ("difficulty", AiJson.Enum("easy", "medium", "hard")),
+            ("answer", AiJson.String()),
+            ("options", AiJson.Array(option)),
+            ("isTrue", AiJson.Boolean()),
+            ("explanation", AiJson.String()),
+        };
+        if (fromVideo) fields.Add(("videoAt", AiJson.String()));
+
+        return AiJson.Object(fields.ToArray());
+    }
+
+    // Null when the question breaks the rules of manual creation
+    public static GeneratedQuestion? ReadQuestion(AnswerQuestion item, bool fromVideo = false)
+    {
+        var title = AiJson.Limit(item.Title, 100);
+        if (title.Length == 0) return null;
+
+        var difficulty = item.Difficulty switch
+        {
+            "easy" => QuestionDifficulty.Easy,
+            "hard" => QuestionDifficulty.Hard,
+            _ => QuestionDifficulty.Medium,
+        };
+        var explanation = AiJson.Limit(item.Explanation, 1000);
+        var videoSeconds = fromVideo ? VideoTime.Parse(item.VideoAt) : null;
+
+        switch (item.Type)
+        {
+            case "open":
+                var modelAnswer = AiJson.Limit(item.Answer, 1000);
+                return modelAnswer.Length == 0
+                    ? null
+                    : new GeneratedQuestion(QuestionType.Open, title, difficulty, modelAnswer, [], false, explanation, videoSeconds);
+
+            case "options":
+                var options = (item.Options ?? [])
+                    .Select(x => new GeneratedOption(AiJson.Limit(x.Text, 500), x.IsCorrect))
+                    .Where(x => x.Name.Length > 0)
+                    .DistinctBy(x => x.Name.ToLowerInvariant())
+                    .Take(6)
+                    .ToList();
+                // Same rules as manual creation: 2-6 options, at least one correct
+                return options.Count < 2 || !options.Any(x => x.IsCorrect)
+                    ? null
+                    : new GeneratedQuestion(QuestionType.Options, title, difficulty, null, options, false, explanation, videoSeconds);
+
+            case "trueFalse":
+                return new GeneratedQuestion(QuestionType.TrueFalse, title, difficulty, null, [], item.IsTrue, explanation, videoSeconds);
+
+            default:
+                return null;
+        }
+    }
+
     private record Answer(List<AnswerQuestion>? Questions);
 
-    private record AnswerQuestion(
+    public record AnswerQuestion(
         string? Type,
         string? Title,
         string? Difficulty,
@@ -181,5 +193,5 @@ public class QuestionGenerationPrompt : IAiPrompt<IReadOnlyList<GeneratedQuestio
         string? Explanation,
         string? VideoAt = null);
 
-    private record AnswerOption(string? Text, bool IsCorrect);
+    public record AnswerOption(string? Text, bool IsCorrect);
 }

@@ -19,30 +19,30 @@ public static class NotificationTexts
         return language switch
         {
             "uk" => new(
-                $"📚 Сьогодні на тебе чекають {Join(UkWords(words), UkQuestions(questions), " і ")}",
+                $"📚 Сьогодні на тебе чекають {Due(language, words, questions)}",
                 "Час повторити",
                 [
-                    $"Сьогодні час повторити {Join(UkWords(words), UkQuestions(questions), " і ")}"
+                    $"Сьогодні час повторити {Due(language, words, questions)}"
                     + (fresh > 0 ? $", а ще є {fresh} {Uk(fresh, "нове слово", "нові слова", "нових слів")}." : "."),
                     Away(language, data.DaysAway) ?? "Кілька хвилин зараз — і вони залишаться в пам'яті на тижні.",
                 ],
                 "Повторити зараз",
                 TodayPath),
             "nb" => new(
-                $"📚 {Join(words > 0 ? $"{words} ord" : null, questions > 0 ? $"{questions} spørsmål" : null, " og ")} venter på deg i dag",
+                $"📚 {Due(language, words, questions)} venter på deg i dag",
                 "Tid for å repetere",
                 [
-                    $"I dag er det på tide å repetere {Join(words > 0 ? $"{words} ord" : null, questions > 0 ? $"{questions} spørsmål" : null, " og ")}"
+                    $"I dag er det på tide å repetere {Due(language, words, questions)}"
                     + (fresh > 0 ? $", og {fresh} nye ord venter også." : "."),
                     Away(language, data.DaysAway) ?? "Noen minutter nå, og de sitter i minnet i ukevis.",
                 ],
                 "Repeter nå",
                 TodayPath),
             _ => new(
-                $"📚 {Join(EnWords(words), EnQuestions(questions), " and ")} {(words + questions == 1 ? "is" : "are")} waiting for you today",
+                $"📚 {Due(language, words, questions)} {(words + questions == 1 ? "is" : "are")} waiting for you today",
                 "Time to review",
                 [
-                    $"Today it's time to review {Join(EnWords(words), EnQuestions(questions), " and ")}"
+                    $"Today it's time to review {Due(language, words, questions)}"
                     + (fresh > 0 ? $", and {fresh} new {En(fresh, "word is", "words are")} waiting too." : "."),
                     Away(language, data.DaysAway) ?? "A few minutes now keeps them in your memory for weeks.",
                 ],
@@ -53,8 +53,16 @@ public static class NotificationTexts
 
     private const string TodayPath = "/app";
 
+    // What is due, as "3 слова і 2 питання"
+    internal static string Due(string language, int words, int questions) => language switch
+    {
+        "uk" => Join(UkWords(words), UkQuestions(questions), " і "),
+        "nb" => Join(words > 0 ? $"{words} ord" : null, questions > 0 ? $"{questions} spørsmål" : null, " og "),
+        _ => Join(EnWords(words), EnQuestions(questions), " and "),
+    };
+
     // Gentler or firmer after days away, never blaming: a day or two, a few days, a week or more
-    private static string? Away(string language, int days) => (language, days) switch
+    internal static string? Away(string language, int days) => (language, days) switch
     {
         (_, <= 0) => null,
         ("uk", <= 2) => "Пропустив день чи два — нічого страшного. Кілька хвилин сьогодні, і ти знову в ритмі.",
@@ -128,7 +136,7 @@ public static class NotificationTexts
         };
     }
 
-    private static string WaitingLine(string language, GroupWaitingData group) => language switch
+    internal static string WaitingLine(string language, GroupWaitingData group) => language switch
     {
         "uk" => $"«{group.Name}»: сьогодні вже вчилися {group.Active} з {group.Expected}"
                 + (group.Streak > 0 ? $", спільна серія {group.Streak} {Uk(group.Streak, "день", "дні", "днів")}" : ""),
@@ -141,7 +149,19 @@ public static class NotificationTexts
     // Yesterday in the user's groups: who joined, the shared streak, a move in the week's places
     public static EmailText GroupDigest(string language, GroupDigestData data)
     {
-        var lines = data.Groups.Select(group =>
+        var lines = DigestLines(language, data);
+        var path = GroupsPath(data.Groups.Select(x => x.GroupId));
+        return language switch
+        {
+            "uk" => new("👥 Учора у твоїх групах", "Учора в групах", lines, "Відкрити", path),
+            "nb" => new("👥 I går i gruppene dine", "I går i gruppene", lines, "Åpne", path),
+            _ => new("👥 Yesterday in your groups", "Yesterday in your groups", lines, "Open", path),
+        };
+    }
+
+    // One line per group
+    internal static List<string> DigestLines(string language, GroupDigestData data) =>
+        data.Groups.Select(group =>
         {
             var parts = new List<string>();
             if (group.Joined.Count > 0)
@@ -159,28 +179,10 @@ public static class NotificationTexts
             return $"«{group.Name}»: {string.Join("; ", parts)}";
         }).ToList();
 
-        var path = GroupsPath(data.Groups.Select(x => x.GroupId));
-        return language switch
-        {
-            "uk" => new("👥 Учора у твоїх групах", "Учора в групах", lines, "Відкрити", path),
-            "nb" => new("👥 I går i gruppene dine", "I går i gruppene", lines, "Åpne", path),
-            _ => new("👥 Yesterday in your groups", "Yesterday in your groups", lines, "Open", path),
-        };
-    }
-
     // Monday: last week's places in every group, one message
     public static EmailText WeeklyRanking(string language, WeeklyRankingData data)
     {
-        var lines = data.Groups.Select(group => language switch
-        {
-            "uk" => $"«{group.Name}»: {group.Rank} місце з {group.Members}, {group.Points} {Uk(group.Points, "бал", "бали", "балів")}"
-                    + (group.Leader is null ? ", перше місце твоє 🎉" : $", перше місце — {group.Leader}"),
-            "nb" => $"«{group.Name}»: plass {group.Rank} av {group.Members}, {group.Points} poeng"
-                    + (group.Leader is null ? ", førsteplassen er din 🎉" : $", førsteplass: {group.Leader}"),
-            _ => $"\"{group.Name}\": place {group.Rank} of {group.Members}, {group.Points} {En(group.Points, "point", "points")}"
-                 + (group.Leader is null ? ", first place is yours 🎉" : $", first place: {group.Leader}"),
-        }).ToList();
-
+        var lines = RankingLines(language, data);
         var path = GroupsPath(data.Groups.Select(x => x.GroupId));
         return language switch
         {
@@ -189,6 +191,18 @@ public static class NotificationTexts
             _ => new("🏆 Last week in your groups", "Last week", [..lines, "A new week has begun, everyone starts from zero."], "Open", path),
         };
     }
+
+    // The user's place in each group
+    internal static List<string> RankingLines(string language, WeeklyRankingData data) =>
+        data.Groups.Select(group => language switch
+        {
+            "uk" => $"«{group.Name}»: {group.Rank} місце з {group.Members}, {group.Points} {Uk(group.Points, "бал", "бали", "балів")}"
+                    + (group.Leader is null ? ", перше місце твоє 🎉" : $", перше місце — {group.Leader}"),
+            "nb" => $"«{group.Name}»: plass {group.Rank} av {group.Members}, {group.Points} poeng"
+                    + (group.Leader is null ? ", førsteplassen er din 🎉" : $", førsteplass: {group.Leader}"),
+            _ => $"\"{group.Name}\": place {group.Rank} of {group.Members}, {group.Points} {En(group.Points, "point", "points")}"
+                 + (group.Leader is null ? ", first place is yours 🎉" : $", first place: {group.Leader}"),
+        }).ToList();
 
     public static string NudgeText(string language, NudgePhrase phrase) => (language, phrase) switch
     {
@@ -234,42 +248,38 @@ public static class NotificationTexts
         _ => en,
     };
 
-    public static EmailText WeeklyDigest(string language, WeeklyDigestData data)
+    public static EmailText WeeklyDigest(string language, WeeklyDigestData data) => language switch
+    {
+        "uk" => new("📊 Твій тиждень у Studytracker", "Підсумки тижня", WeekLines(language, data), "Переглянути статистику"),
+        "nb" => new("📊 Uka di i Studytracker", "Ukens oppsummering", WeekLines(language, data), "Se statistikk"),
+        _ => new("📊 Your week in Studytracker", "Your week in review", WeekLines(language, data), "See statistics"),
+    };
+
+    // The week in numbers
+    internal static List<string> WeekLines(string language, WeeklyDigestData data)
     {
         var topics = string.Join(", ", data.WeakestTopics.Select(x => $"{x.Name} ({Format(x.Accuracy)}%)"));
 
         return language switch
         {
-            "uk" => new(
-                "📊 Твій тиждень у Studytracker",
-                "Підсумки тижня",
-                Lines(
-                    $"Днів із навчанням: {data.StudyDays} з 7",
-                    $"Серія: {data.StreakDays} {Uk(data.StreakDays, "день", "дні", "днів")} поспіль",
-                    data.Accuracy is null ? null : $"Відповідей: {data.Answers}, точність {Format(data.Accuracy.Value)}%",
-                    data.Reviews > 0 ? $"Повторено карток: {data.Reviews}" : null,
-                    topics.Length > 0 ? $"Варто підтягнути: {topics}" : null),
-                "Переглянути статистику"),
-            "nb" => new(
-                "📊 Uka di i Studytracker",
-                "Ukens oppsummering",
-                Lines(
-                    $"Dager med studier: {data.StudyDays} av 7",
-                    $"Rekke: {data.StreakDays} {(data.StreakDays == 1 ? "dag" : "dager")} på rad",
-                    data.Accuracy is null ? null : $"Svar: {data.Answers}, treffsikkerhet {Format(data.Accuracy.Value)} %",
-                    data.Reviews > 0 ? $"Repeterte kort: {data.Reviews}" : null,
-                    topics.Length > 0 ? $"Verdt å øve mer på: {topics}" : null),
-                "Se statistikk"),
-            _ => new(
-                "📊 Your week in Studytracker",
-                "Your week in review",
-                Lines(
-                    $"Days with study: {data.StudyDays} of 7",
-                    $"Streak: {data.StreakDays} {En(data.StreakDays, "day", "days")} in a row",
-                    data.Accuracy is null ? null : $"Answers: {data.Answers}, accuracy {Format(data.Accuracy.Value)}%",
-                    data.Reviews > 0 ? $"Flashcards reviewed: {data.Reviews}" : null,
-                    topics.Length > 0 ? $"Worth more practice: {topics}" : null),
-                "See statistics"),
+            "uk" => Lines(
+                $"Днів із навчанням: {data.StudyDays} з 7",
+                $"Серія: {data.StreakDays} {Uk(data.StreakDays, "день", "дні", "днів")} поспіль",
+                data.Accuracy is null ? null : $"Відповідей: {data.Answers}, точність {Format(data.Accuracy.Value)}%",
+                data.Reviews > 0 ? $"Повторено карток: {data.Reviews}" : null,
+                topics.Length > 0 ? $"Варто підтягнути: {topics}" : null),
+            "nb" => Lines(
+                $"Dager med studier: {data.StudyDays} av 7",
+                $"Rekke: {data.StreakDays} {(data.StreakDays == 1 ? "dag" : "dager")} på rad",
+                data.Accuracy is null ? null : $"Svar: {data.Answers}, treffsikkerhet {Format(data.Accuracy.Value)} %",
+                data.Reviews > 0 ? $"Repeterte kort: {data.Reviews}" : null,
+                topics.Length > 0 ? $"Verdt å øve mer på: {topics}" : null),
+            _ => Lines(
+                $"Days with study: {data.StudyDays} of 7",
+                $"Streak: {data.StreakDays} {En(data.StreakDays, "day", "days")} in a row",
+                data.Accuracy is null ? null : $"Answers: {data.Answers}, accuracy {Format(data.Accuracy.Value)}%",
+                data.Reviews > 0 ? $"Flashcards reviewed: {data.Reviews}" : null,
+                topics.Length > 0 ? $"Worth more practice: {topics}" : null),
         };
     }
 
@@ -294,10 +304,10 @@ public static class NotificationTexts
 
     private static string Format(double value) => value.ToString("0.#", CultureInfo.InvariantCulture);
 
-    private static string En(int count, string one, string many) => count == 1 ? one : many;
+    internal static string En(int count, string one, string many) => count == 1 ? one : many;
 
     // Ukrainian has three plural forms: 1 слово, 2 слова, 5 слів
-    private static string Uk(int count, string one, string few, string many)
+    internal static string Uk(int count, string one, string few, string many)
     {
         var lastTwo = count % 100;
         var last = count % 10;

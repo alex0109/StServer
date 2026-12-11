@@ -47,6 +47,11 @@ public class GlobalExceptionHandler : IExceptionHandler
             problemDetails.Extensions["code"] = ExamTimeUpException.Code;
         }
 
+        if (exception is PlanRequiredException)
+        {
+            problemDetails.Extensions["code"] = PlanRequiredException.Code;
+        }
+
         // What would let the request run: the client opens the matching upgrade or credits offer
         if (exception is AiUsageDeniedException denied)
         {

@@ -19,6 +19,8 @@ public static class AiEndpoints
         aiGroup.MapGet("/usage", GetUsage);
         // While a word is typed into a dictionary: a suggested translation, or why there is none
         aiGroup.MapPost("/translate", TranslateWord);
+        // A new material written from the user's request; the answer may be questions to answer first
+        aiGroup.MapPost("/materials/generate", GenerateMaterial);
         aiGroup.MapPost("/materials/{materialId:guid}/questions", GenerateQuestions);
         aiGroup.MapPost("/dictionaries/{dictionaryId:guid}/entries", GenerateEntries);
         aiGroup.MapPost("/materials/{materialId:guid}/notes/{noteId:guid}/summary", GenerateSummary);
@@ -46,6 +48,14 @@ public static class AiEndpoints
         static async Task<IResult> GetUsage(IAiUsageService service, IUserContext user)
         {
             return TypedResults.Ok(await service.GetUsageAsync(user.UserId));
+        }
+
+        static async Task<IResult> GenerateMaterial(
+            MaterialGenerateDto dto,
+            IMaterialGenerationService service,
+            CancellationToken cancellationToken)
+        {
+            return TypedResults.Ok(await service.GenerateAsync(dto, cancellationToken));
         }
 
         static async Task<IResult> GenerateQuestions(
