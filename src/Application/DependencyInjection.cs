@@ -166,6 +166,7 @@ public static class DependencyInjection
         services.AddScoped<IQuestionGenerationService, QuestionGenerationService>();
         services.AddScoped<IDictionaryGenerationService, DictionaryGenerationService>();
         services.AddScoped<ISummaryGenerationService, SummaryGenerationService>();
+        services.AddScoped<IMaterialGenerationService, MaterialGenerationService>();
         services.AddScoped<IMistakeExplanationService, MistakeExplanationService>();
         services.AddScoped<IEssayTopicService, EssayTopicService>();
         services.AddScoped<IEssayReviewer, AiEssayReviewer>();

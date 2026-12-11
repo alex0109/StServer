@@ -55,6 +55,24 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         return client;
     }
     
+    // A paid plan for features only paid plans include, like sending materials to the library
+    public async Task GrantPlanAsync(Guid userId, Domain.Utility.Subscription.SubscriptionTier tier)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        db.UserSubscriptions.Add(new Domain.Entities.UserSubscription
+        {
+            UserId = userId,
+            Tier = tier,
+            Provider = Domain.Utility.Subscription.SubscriptionProvider.Stripe,
+            ProviderCustomerId = $"cus_{userId:N}",
+            ProviderSubscriptionId = $"sub_{userId:N}",
+            CurrentPeriodEnd = DateTime.UtcNow.AddDays(30),
+            CreatedAt = DateTime.UtcNow,
+        });
+        await db.SaveChangesAsync();
+    }
+
     public HttpClient CreateAdminClient(bool secondFactor = true)
     {
         var client = CreateAuthenticatedClient(AdminUserId);

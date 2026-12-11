@@ -34,6 +34,9 @@ public static class MaterialTemplates
         : ProfileLanguages.IsInterface(profile) ? profile!
         : "en-GB";
 
+    // What a dictionary of words is called in an interface language
+    public static string WordsTitle(string language) => (ByLanguage.GetValueOrDefault(language) ?? ByLanguage["en-GB"]).Words;
+
     public static MaterialTemplateRows Apply(Material material, Assessment assessment, MaterialTemplate template, string language, DateTime now)
     {
         var texts = ByLanguage.GetValueOrDefault(language) ?? ByLanguage["en-GB"];

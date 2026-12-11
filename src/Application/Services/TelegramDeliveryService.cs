@@ -71,7 +71,8 @@ public class TelegramDeliveryService : ITelegramDeliveryService
             var activeGroups = _groups is not null && TelegramTexts.IsAboutGroups(delivery.Type)
                 ? await _groups.ActiveGroupIdsAsync(delivery.UserId)
                 : null;
-            var message = TelegramTexts.FromNotification(delivery.Language, _app.AppUrl, delivery.Type, delivery.Data, activeGroups);
+            var message = TelegramTexts.FromNotification(delivery.Language, _app.AppUrl, delivery.Type, delivery.Data, activeGroups,
+                TelegramVoice.TurnOf(delivery.UserId, delivery.PeriodKey, delivery.CreatedAt));
             if (message is null)
             {
                 await _repo.MarkFailedAsync(delivery.NotificationId, now);

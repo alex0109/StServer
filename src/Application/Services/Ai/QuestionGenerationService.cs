@@ -3,14 +3,12 @@ using Application.Ai.Pricing;
 using Application.Ai.Prompts;
 using Application.Constants;
 using Application.DTOs.Ai;
-using Application.DTOs.Option;
 using Application.DTOs.Question;
 using Application.Exceptions;
 using Application.Interfaces;
 using Application.Mappers;
 using Application.Videos;
 using Domain.Entities;
-using Domain.Utility.Question;
 
 namespace Application.Services.Ai;
 
@@ -121,7 +119,7 @@ public class QuestionGenerationService : IQuestionGenerationService
         var noteIdOfQuestions = dto.FromVideo ? null : dto.NoteId;
         var questions = generated.Take(free).Select(x =>
         {
-            var question = ToEntity(x, materialId, noteIdOfQuestions, userId);
+            var question = GeneratedQuestionMapper.ToEntity(x, materialId, noteIdOfQuestions, userId, _optionService);
             question.VideoSeconds = x.VideoSeconds;
             return question;
         }).ToList();
@@ -145,56 +143,5 @@ public class QuestionGenerationService : IQuestionGenerationService
             throw new BadRequestException("The video has no subtitles yet");
 
         return VideoTranscript.FromDocument(video.Transcript).ToSourceText();
-    }
-
-    // Same mappers and option rules as manual creation
-    private Question ToEntity(GeneratedQuestion generated, Guid materialId, Guid? noteId, Guid userId)
-    {
-        switch (generated.Type)
-        {
-            case QuestionType.Options:
-                var optionsQuestion = QuestionMapper.ToEntityOptionsQuestion(new OptionQuestionCreateDto
-                {
-                    MaterialId = materialId,
-                    NoteId = noteId,
-                    Title = generated.Title,
-                    QuestionDifficulty = generated.Difficulty,
-                    Explanation = generated.Explanation,
-                    Options = [],
-                }, materialId, userId);
-
-                optionsQuestion.Options = new List<Option>();
-                _optionService.SyncOptions(optionsQuestion, generated.Options
-                    .Select(x => new OptionUpdateDto { Name = x.Name, IsCorrect = x.IsCorrect })
-                    .ToList());
-
-                return optionsQuestion;
-
-            case QuestionType.TrueFalse:
-                var trueFalseQuestion = QuestionMapper.ToEntityTrueFalseQuestion(new TrueFalseQuestionCreateDto
-                {
-                    MaterialId = materialId,
-                    NoteId = noteId,
-                    Title = generated.Title,
-                    QuestionDifficulty = generated.Difficulty,
-                    Explanation = generated.Explanation,
-                    IsTrue = generated.IsTrue,
-                }, materialId, userId);
-
-                _optionService.SetTrueFalseOptions(trueFalseQuestion, generated.IsTrue);
-
-                return trueFalseQuestion;
-
-            default:
-                return QuestionMapper.ToEntityOpenQuestion(new OpenQuestionCreateDto
-                {
-                    MaterialId = materialId,
-                    NoteId = noteId,
-                    Title = generated.Title,
-                    Answer = generated.Answer!,
-                    QuestionDifficulty = generated.Difficulty,
-                    Explanation = generated.Explanation,
-                }, materialId, userId);
-        }
     }
 }

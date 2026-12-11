@@ -9,6 +9,7 @@ using Application.Mappers;
 using Domain.Entities;
 using Domain.Utility.Library;
 using Domain.Utility.Material;
+using Domain.Utility.Subscription;
 using Application.Observability;
 
 namespace Application.Services;
@@ -26,6 +27,7 @@ public class LibraryService : ILibraryService
     private readonly IContentLimits _limits;
     private readonly IUserProfileService? _profiles;
     private readonly CopySyncOptions _copySync;
+    private readonly ISubscriptionTierProvider? _tiers;
 
     public LibraryService(
         ILibraryRepository library,
@@ -35,9 +37,11 @@ public class LibraryService : ILibraryService
         TimeProvider time,
         IContentLimits? limits = null,
         IUserProfileService? profiles = null,
-        CopySyncOptions? copySync = null)
+        CopySyncOptions? copySync = null,
+        ISubscriptionTierProvider? tiers = null)
     {
         _copySync = copySync ?? new CopySyncOptions();
+        _tiers = tiers;
         _library = library;
         _materials = materials;
         _user = user;
@@ -141,6 +145,10 @@ public class LibraryService : ILibraryService
     {
         var userId = _user.UserId;
         var comment = LibraryRules.NormalizeComment(dto.Comment);
+
+        // Sending a material, or a new version of it, is part of the paid plans; taking one's own material out never is
+        if (dto.Type != LibraryRequestType.Remove && _tiers is not null && await _tiers.GetTierAsync(userId) == SubscriptionTier.Free)
+            throw new PlanRequiredException("Sending materials to the library is part of Plus");
 
         // One author at a time: counting and adding can't interleave
         await using var limitLock = await _limitLock.AcquireAsync(LimitScope.LibraryRequests, userId);

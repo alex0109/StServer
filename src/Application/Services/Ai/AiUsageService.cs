@@ -143,8 +143,9 @@ public class AiUsageService : IAiUsageService
 
     private async Task CommitLockedAsync(AiUsage usage, AiCompletion completion, int? units, int? videoSeconds)
     {
-        // A shorter video than reserved: the rest of the minutes, or of the credits, goes back
-        if (units is { } used && used >= 1 && used < usage.Units)
+        // A shorter video than reserved, or an answer that only asked the user something (0): the rest of the
+        // minutes, or of the credits, goes back
+        if (units is { } used && used >= 0 && used < usage.Units)
         {
             if (usage.Source == AiUsageSource.Credits && _pricing.FeatureOf(usage.Feature) is { } pricing)
             {
