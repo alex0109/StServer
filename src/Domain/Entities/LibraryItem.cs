@@ -44,4 +44,6 @@ public class LibraryItem
     public required DateTime PublishedAt { get; set; }
     public required DateTime UpdatedAt { get; set; }
     public DateTime? RemovedAt { get; set; }
+    // When it went to the archive; cleared when it comes back
+    public DateTime? ArchivedAt { get; set; }
 }

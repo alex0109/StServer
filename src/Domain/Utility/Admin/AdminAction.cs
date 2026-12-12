@@ -34,4 +34,7 @@ public enum AdminAction
     LockLibraryCopies = 17,
     // Language, level and exam of a library material
     SetLibraryLabels = 18,
+    // A library material hidden from the library without taking it from those who have it, and brought back
+    ArchiveItem = 19,
+    UnarchiveItem = 20,
 }

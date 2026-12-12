@@ -21,7 +21,7 @@ public class LibrarySnapshotSource : ISyncSource
     public async Task<SyncLoad> LoadAsync(Guid sourceId)
     {
         var item = await _library.GetItemAsync(sourceId);
-        if (item is null || item.Status != LibraryItemStatus.Published) return SyncLoad.Gone;
+        if (item is null || !LibraryRules.IsServed(item)) return SyncLoad.Gone;
 
         var snapshot = LibrarySnapshotJson.FromDocument(item.Snapshot);
         return LibrarySnapshotKeys.IsKeyed(snapshot) ? new SyncLoad(ToContent(snapshot, item.Version), false) : SyncLoad.NotReady;

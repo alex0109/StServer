@@ -1153,6 +1153,9 @@ namespace StServer.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime?>("ArchivedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("AuthorNickname")
                         .IsRequired()
                         .HasMaxLength(40)

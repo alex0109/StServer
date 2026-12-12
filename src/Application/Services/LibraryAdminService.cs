@@ -13,6 +13,7 @@ namespace Application.Services;
 public class LibraryAdminService : ILibraryAdminService
 {
     private const int RequestsShown = 200;
+    private const int MaxPageSize = 100;
 
     private readonly ILibraryRepository _library;
     private readonly IUserContext _user;
@@ -29,6 +30,18 @@ public class LibraryAdminService : ILibraryAdminService
 
     public Task<List<LibraryRequestDetailsDto>> GetRequestsAsync(LibraryRequestStatus? status) =>
         _library.GetRequestsAsync(status, RequestsShown);
+
+    public async Task<LibraryPageDto> ListItemsAsync(bool archived, string? search, int page, int pageSize)
+    {
+        page = Math.Max(page, 1);
+        pageSize = Math.Clamp(pageSize, 1, MaxPageSize);
+        search = string.IsNullOrWhiteSpace(search) ? null : search.Trim()[..Math.Min(search.Trim().Length, 100)];
+
+        var status = archived ? LibraryItemStatus.Archived : LibraryItemStatus.Published;
+        var (items, total) = await _library.ListForAdminAsync(_user.UserId, status, search, (page - 1) * pageSize, pageSize);
+
+        return new LibraryPageDto { Items = items, Total = total, Page = page, PageSize = pageSize };
+    }
 
     public async Task<LibraryRequestDetailsDto?> GetRequestAsync(Guid requestId)
     {
@@ -287,7 +300,8 @@ public class LibraryAdminService : ILibraryAdminService
 
         // Read back the way it will be stored, so it compares with the published version on equal terms
         var snapshot = LibrarySnapshotJson.FromDocument(LibraryRules.ToCheckedDocument(dto.Snapshot));
-        var item = await _library.GetPublishedItemAsync(_user.UserId, dto.Snapshot.Title);
+        // An archived item takes the new version too and stays in the archive
+        var item = await _library.GetOwnItemAsync(_user.UserId, dto.Snapshot.Title);
         var keys = LibrarySnapshotKeys.Complete(
             snapshot, item is null ? null : LibrarySnapshotJson.FromDocument(item.Snapshot));
 
@@ -303,7 +317,7 @@ public class LibraryAdminService : ILibraryAdminService
     public async Task<LibraryItemSummaryDto?> SetLabelsAsync(Guid itemId, LibraryLabelsDto labels)
     {
         var item = await _library.GetItemAsync(itemId);
-        if (item is null || item.Status != LibraryItemStatus.Published) return null;
+        if (!LibraryRules.IsServed(item)) return null;
 
         LibraryRules.SetLabels(item, LibraryLabels.Check(labels.Language, labels.Level, labels.ExamFormat, languageRequired: true));
         item.UpdatedAt = _time.GetUtcNow().UtcDateTime;
@@ -312,10 +326,11 @@ public class LibraryAdminService : ILibraryAdminService
         return LibraryRules.ToSummaryDto(item, _user.UserId, isImported: false);
     }
 
+    // From the library or from the archive: copies stop following it and are told the material is gone
     public async Task<bool> RemoveItemAsync(Guid itemId)
     {
         var item = await _library.GetItemAsync(itemId);
-        if (item is null || item.Status != LibraryItemStatus.Published) return false;
+        if (!LibraryRules.IsServed(item)) return false;
 
         item.Status = LibraryItemStatus.Removed;
         item.RemovedAt = _time.GetUtcNow().UtcDateTime;
@@ -323,6 +338,41 @@ public class LibraryAdminService : ILibraryAdminService
         _copySync?.SyncSource(SyncSourceType.Library, item.Id);
 
         return true;
+    }
+
+    // Hidden from the library: nobody new finds or adds it. Copies and groups made from it are not told anything,
+    // they keep following it, so nothing changes for those who learn from it
+    public async Task<LibraryItemSummaryDto?> ArchiveItemAsync(Guid itemId)
+    {
+        var item = await _library.GetItemAsync(itemId);
+        if (item is null) return null;
+        if (item.Status == LibraryItemStatus.Archived) return LibraryRules.ToSummaryDto(item, _user.UserId, isImported: false);
+        if (item.Status != LibraryItemStatus.Published) return null;
+
+        item.Status = LibraryItemStatus.Archived;
+        item.ArchivedAt = _time.GetUtcNow().UtcDateTime;
+        await _library.SaveChangesAsync();
+
+        return LibraryRules.ToSummaryDto(item, _user.UserId, isImported: false);
+    }
+
+    // Back in the library as it was: the same address, counters and version
+    public async Task<LibraryItemSummaryDto?> UnarchiveItemAsync(Guid itemId)
+    {
+        var item = await _library.GetItemAsync(itemId);
+        if (item is null) return null;
+        if (item.Status == LibraryItemStatus.Published) return LibraryRules.ToSummaryDto(item, _user.UserId, isImported: false);
+        if (item.Status != LibraryItemStatus.Archived) return null;
+
+        // A title the owner published again while this one was archived would become a twin
+        if (await _library.GetOwnItemAsync(item.AuthorUserId, item.Title) is { Status: LibraryItemStatus.Published } twin && twin.Id != item.Id)
+            throw new ConflictException("A material with this title is already in the library");
+
+        item.Status = LibraryItemStatus.Published;
+        item.ArchivedAt = null;
+        await _library.SaveChangesAsync();
+
+        return LibraryRules.ToSummaryDto(item, _user.UserId, isImported: false);
     }
 
     private async Task<LibraryRequest?> GetPendingAsync(Guid requestId)
