@@ -58,7 +58,33 @@ public record AccountExportDto
     public ExportOnboarding? Onboarding { get; init; }
     // Sentences and definitions the user wrote, with what AI said
     public List<ExportWordCheck> WordChecks { get; init; } = [];
+    // Language level tests and the level each language has now
+    public List<ExportLevelTest> LevelTests { get; init; } = [];
+    public List<ExportLanguageLevel> LanguageLevels { get; init; } = [];
+    // Stuart keeps no chats; only his limits for the user and what tripped them
+    public ExportStuartState? Stuart { get; init; }
+    public List<ExportStuartEvent> StuartEvents { get; init; } = [];
 }
+
+public record ExportStuartState(
+    DateTime? CooldownUntil, DateTime? BlockedUntil, DateTime? FlaggedAt,
+    bool InitiativesOff, DateTime? LastInitiativeAt, DateTime? InitiativesPausedUntil);
+
+public record ExportStuartEvent(DateTime CreatedAt, string Category, int Strikes, bool ClosedConversation);
+
+public record ExportLevelTest(
+    Guid Id,
+    string Language,
+    System.Text.Json.JsonDocument Answers,
+    string? Level,
+    string? CloserTo,
+    System.Text.Json.JsonDocument? Breakdown,
+    string? WritingLevel,
+    System.Text.Json.JsonDocument? Writing,
+    DateTime CreatedAt,
+    DateTime? FinishedAt);
+
+public record ExportLanguageLevel(string Language, string Level, string? CloserTo, string? WritingLevel, DateTime MeasuredAt);
 
 public record ExportEssay(
     Guid Id,

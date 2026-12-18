@@ -216,6 +216,14 @@ else if (!builder.Environment.IsEnvironment("Testing") && !builder.Environment.I
 builder.Services.AddAiProviders(options =>
     builder.Configuration.GetSection(AiProvidersOptions.SectionName).Bind(options));
 
+// Stuart, the study companion chat: Anthropic only, conversations in memory
+builder.Services.AddStuartInfrastructure();
+Application.Stuart.StuartServiceCollection.AddStuart(
+    builder.Services,
+    builder.Configuration
+        .GetSection(Application.Stuart.StuartOptions.SectionName)
+        .Get<Application.Stuart.StuartOptions>());
+
 builder.Services.Configure<Microsoft.AspNetCore.Http.Json.JsonOptions>(options =>
 {
     options.SerializerOptions.PropertyNameCaseInsensitive = true;
@@ -306,6 +314,17 @@ builder.Services.AddRateLimiter(options =>
             _ => new FixedWindowRateLimiterOptions { Window = TimeSpan.FromMinutes(1), PermitLimit = 30 });
     });
 
+    // Stuart's replies: a minute window against bursts and a day window against slow drains, per account
+    options.AddPolicy("stuart", httpContext =>
+    {
+        var userId = httpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        return RateLimitPartition.Get(
+            userId is not null ? $"user:{userId}" : $"ip:{httpContext.Connection.RemoteIpAddress}",
+            _ => RateLimiter.CreateChained(
+                new FixedWindowRateLimiter(new FixedWindowRateLimiterOptions { Window = TimeSpan.FromMinutes(1), PermitLimit = 10 }),
+                new FixedWindowRateLimiter(new FixedWindowRateLimiterOptions { Window = TimeSpan.FromDays(1), PermitLimit = 300 })));
+    });
+
     options.AddPolicy("webhook", httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(
             $"ip:{httpContext.Connection.RemoteIpAddress}",
@@ -317,6 +336,15 @@ builder.Services.AddRateLimiter(options =>
         RateLimitPartition.GetFixedWindowLimiter(
             $"ip:{httpContext.Connection.RemoteIpAddress}",
             _ => new FixedWindowRateLimiterOptions { Window = TimeSpan.FromMinutes(1), PermitLimit = 60 }));
+
+    // Level tests can be started without an account: every start is a row, so a few an hour are plenty
+    options.AddPolicy("level-test", httpContext =>
+    {
+        var userId = httpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        return RateLimitPartition.GetFixedWindowLimiter(
+            userId is not null ? $"user:{userId}" : $"ip:{httpContext.Connection.RemoteIpAddress}",
+            _ => new FixedWindowRateLimiterOptions { Window = TimeSpan.FromHours(1), PermitLimit = 20 });
+    });
 
     options.AddPolicy("feedback", httpContext =>
     {
@@ -473,6 +501,8 @@ app.MapCreditEndpoints();
 app.MapMaterialHistoryEndpoints();
 app.MapShareCardEndpoints();
 app.MapEssayEndpoints();
+app.MapLevelTestEndpoints();
+app.MapStuartEndpoints();
 
 if (!app.Environment.IsEnvironment("Testing"))
 {
@@ -490,6 +520,11 @@ if (!app.Environment.IsEnvironment("Testing"))
             "cleanup-attempts",
             x => x.Cleanup(),
             Cron.Daily);
+
+        recurringJobManager.AddOrUpdate<LevelTestCleanupJob>(
+            "cleanup-level-tests",
+            x => x.Cleanup(),
+            Cron.Daily(4, 45));
 
         recurringJobManager.AddOrUpdate<FlashcardRescheduleJob>(
             "reschedule-flashcards",
@@ -596,6 +631,12 @@ if (!app.Environment.IsEnvironment("Testing"))
             "cleanup-notifications",
             x => x.Cleanup(),
             Cron.Daily(4));
+
+        // Stuart's security events are kept 90 days
+        recurringJobManager.AddOrUpdate<Application.Stuart.StuartCleanupJob>(
+            "cleanup-stuart-events",
+            x => x.Cleanup(),
+            Cron.Daily(4, 15));
 
         recurringJobManager.AddOrUpdate<FeedbackLogCleanupJob>(
             "cleanup-feedback-log",

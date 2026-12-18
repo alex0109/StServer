@@ -22,11 +22,11 @@ public class PricingValidatorTests
     {
         var pricing = TestPricing.Shipped();
 
-        // Plus at $5: net $3.69 after 25% VAT and Stripe; every quota used up costs $3.67 (with 100 essay topics and 3 essay readings)
+        // Plus at $5: net $3.69 after 25% VAT and Stripe; every quota used up costs $3.69 (with 100 essay topics, 3 essay readings and 10 Stuart replies)
         Math.Round(pricing.NetRevenue(5, "USD"), 2).ShouldBe(3.69m);
-        Math.Round(PricingValidator.WorstCost(pricing, SubscriptionTier.Plus), 2).ShouldBe(3.67m);
-        Math.Round(PricingValidator.WorstCost(pricing, SubscriptionTier.Duo), 2).ShouldBe(7.34m);
-        Math.Round(PricingValidator.WorstCost(pricing, SubscriptionTier.Free), 2).ShouldBe(0.34m);
+        Math.Round(PricingValidator.WorstCost(pricing, SubscriptionTier.Plus), 2).ShouldBe(3.69m);
+        Math.Round(PricingValidator.WorstCost(pricing, SubscriptionTier.Duo), 2).ShouldBe(7.38m);
+        Math.Round(PricingValidator.WorstCost(pricing, SubscriptionTier.Free), 2).ShouldBe(0.35m);
         Math.Round(PricingValidator.WorstCost(pricing, SubscriptionTier.Free, trial: true), 2).ShouldBe(0.35m);
     }
 

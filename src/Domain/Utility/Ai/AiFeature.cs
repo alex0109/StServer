@@ -26,5 +26,7 @@ public enum AiFeature
     WordCheck = 13,
     // A whole new material written from the user's request: notes, questions and a dictionary. Takes its units
     // from SummaryGeneration's quota
-    MaterialGeneration = 14
+    MaterialGeneration = 14,
+    // One reply of Stuart, the study companion chat; the conversation itself is never saved
+    StuartChat = 15
 }

@@ -81,6 +81,12 @@ public class GlobalExceptionHandler : IExceptionHandler
             problemDetails.Extensions["code"] = import.Code.ToString();
         }
 
+        if (exception is StuartRefusedException stuart)
+        {
+            problemDetails.Extensions["code"] = stuart.Code;
+            if (stuart.Until is { } until) problemDetails.Extensions["until"] = until;
+        }
+
         httpContext.Response.StatusCode = statusCode;
 
         await httpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken);
@@ -104,6 +110,8 @@ public class GlobalExceptionHandler : IExceptionHandler
             GroupRefusedException => (StatusCodes.Status409Conflict, "Group refused"),
             ReauthRequiredException => (StatusCodes.Status403Forbidden, "Reauthentication required"),
             ArticleImportException => (StatusCodes.Status422UnprocessableEntity, "Import failed"),
+            StuartRefusedException { Code: StuartRefusedException.Expired } => (StatusCodes.Status404NotFound, "Conversation not found"),
+            StuartRefusedException => (StatusCodes.Status409Conflict, "Stuart refused"),
             BadRequestException => (StatusCodes.Status400BadRequest, "Bad request"),
             // A body that isn't valid JSON for the endpoint is the caller's mistake, not a server error
             BadHttpRequestException badRequest => (badRequest.StatusCode, "Bad request"),

@@ -1,0 +1,3341 @@
+{
+ "language": "en-GB",
+ "version": "88a7e66ed33e",
+ "topics": [
+  {
+   "key": "present-tenses",
+   "names": {
+    "uk": "Теперішні часи",
+    "en-GB": "Present tenses",
+    "nb": "Presens"
+   }
+  },
+  {
+   "key": "past-tenses",
+   "names": {
+    "uk": "Минулі часи",
+    "en-GB": "Past tenses",
+    "nb": "Fortid"
+   }
+  },
+  {
+   "key": "perfect",
+   "names": {
+    "uk": "Perfect-часи",
+    "en-GB": "Perfect tenses",
+    "nb": "Perfektum"
+   }
+  },
+  {
+   "key": "future",
+   "names": {
+    "uk": "Майбутній час",
+    "en-GB": "Future forms",
+    "nb": "Framtid"
+   }
+  },
+  {
+   "key": "articles",
+   "names": {
+    "uk": "Артиклі",
+    "en-GB": "Articles",
+    "nb": "Artikler"
+   }
+  },
+  {
+   "key": "nouns-pronouns",
+   "names": {
+    "uk": "Іменники й займенники",
+    "en-GB": "Nouns and pronouns",
+    "nb": "Substantiv og pronomen"
+   }
+  },
+  {
+   "key": "prepositions",
+   "names": {
+    "uk": "Прийменники",
+    "en-GB": "Prepositions",
+    "nb": "Preposisjoner"
+   }
+  },
+  {
+   "key": "modals",
+   "names": {
+    "uk": "Модальні дієслова",
+    "en-GB": "Modal verbs",
+    "nb": "Modalverb"
+   }
+  },
+  {
+   "key": "comparison",
+   "names": {
+    "uk": "Ступені порівняння",
+    "en-GB": "Comparatives and superlatives",
+    "nb": "Gradbøying"
+   }
+  },
+  {
+   "key": "questions-negation",
+   "names": {
+    "uk": "Питання й заперечення",
+    "en-GB": "Questions and negatives",
+    "nb": "Spørsmål og nektelse"
+   }
+  },
+  {
+   "key": "quantifiers",
+   "names": {
+    "uk": "Слова кількості",
+    "en-GB": "Quantifiers",
+    "nb": "Mengdeord"
+   }
+  },
+  {
+   "key": "conditionals",
+   "names": {
+    "uk": "Умовні речення",
+    "en-GB": "Conditionals",
+    "nb": "Vilkårssetninger"
+   }
+  },
+  {
+   "key": "passive",
+   "names": {
+    "uk": "Пасив",
+    "en-GB": "Passive voice",
+    "nb": "Passiv"
+   }
+  },
+  {
+   "key": "reported-speech",
+   "names": {
+    "uk": "Непряма мова",
+    "en-GB": "Reported speech",
+    "nb": "Indirekte tale"
+   }
+  },
+  {
+   "key": "verb-patterns",
+   "names": {
+    "uk": "Дієслівні конструкції",
+    "en-GB": "Verb patterns",
+    "nb": "Verbmønstre"
+   }
+  },
+  {
+   "key": "clauses",
+   "names": {
+    "uk": "Складні речення",
+    "en-GB": "Clauses and linking",
+    "nb": "Leddsetninger"
+   }
+  },
+  {
+   "key": "inversion-emphasis",
+   "names": {
+    "uk": "Інверсія й наголос",
+    "en-GB": "Inversion and emphasis",
+    "nb": "Inversjon og trykk"
+   }
+  },
+  {
+   "key": "everyday",
+   "names": {
+    "uk": "Побут",
+    "en-GB": "Everyday life",
+    "nb": "Hverdagen"
+   }
+  },
+  {
+   "key": "people-feelings",
+   "names": {
+    "uk": "Люди й почуття",
+    "en-GB": "People and feelings",
+    "nb": "Mennesker og følelser"
+   }
+  },
+  {
+   "key": "work-study",
+   "names": {
+    "uk": "Робота й навчання",
+    "en-GB": "Work and study",
+    "nb": "Jobb og studier"
+   }
+  },
+  {
+   "key": "travel-places",
+   "names": {
+    "uk": "Подорожі й місця",
+    "en-GB": "Travel and places",
+    "nb": "Reise og steder"
+   }
+  },
+  {
+   "key": "collocations",
+   "names": {
+    "uk": "Сталі сполучення",
+    "en-GB": "Collocations",
+    "nb": "Faste ordforbindelser"
+   }
+  },
+  {
+   "key": "phrasal-verbs",
+   "names": {
+    "uk": "Фразові дієслова",
+    "en-GB": "Phrasal verbs",
+    "nb": "Partikkelverb"
+   }
+  },
+  {
+   "key": "word-formation",
+   "names": {
+    "uk": "Словотвір",
+    "en-GB": "Word formation",
+    "nb": "Orddannelse"
+   }
+  },
+  {
+   "key": "idioms",
+   "names": {
+    "uk": "Ідіоми",
+    "en-GB": "Idioms",
+    "nb": "Idiomer"
+   }
+  },
+  {
+   "key": "linking",
+   "names": {
+    "uk": "Слова-зв'язки",
+    "en-GB": "Linking words",
+    "nb": "Bindeord"
+   }
+  },
+  {
+   "key": "abstract",
+   "names": {
+    "uk": "Абстрактна лексика",
+    "en-GB": "Abstract vocabulary",
+    "nb": "Abstrakt ordforråd"
+   }
+  },
+  {
+   "key": "register",
+   "names": {
+    "uk": "Стиль і регістр",
+    "en-GB": "Register and style",
+    "nb": "Stil og register"
+   }
+  },
+  {
+   "key": "reading-detail",
+   "names": {
+    "uk": "Деталі в тексті",
+    "en-GB": "Reading for detail",
+    "nb": "Detaljer i teksten"
+   }
+  },
+  {
+   "key": "reading-gist",
+   "names": {
+    "uk": "Головна думка",
+    "en-GB": "Main idea",
+    "nb": "Hovedpoenget"
+   }
+  },
+  {
+   "key": "reading-inference",
+   "names": {
+    "uk": "Висновки з тексту",
+    "en-GB": "Reading between the lines",
+    "nb": "Å lese mellom linjene"
+   }
+  },
+  {
+   "key": "reading-attitude",
+   "names": {
+    "uk": "Позиція автора",
+    "en-GB": "Writer's attitude",
+    "nb": "Forfatterens holdning"
+   }
+  },
+  {
+   "key": "reading-vocabulary",
+   "names": {
+    "uk": "Слово в контексті",
+    "en-GB": "Words in context",
+    "nb": "Ord i kontekst"
+   }
+  }
+ ],
+ "items": [
+  {
+   "id": "en-a1-0fe03704",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "articles",
+   "text": null,
+   "stem": "She is ___ engineer.",
+   "options": [
+    "an",
+    "a",
+    "these"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-636f2a06",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "nouns-pronouns",
+   "text": null,
+   "stem": "This is my sister. ___ name is Anna.",
+   "options": [
+    "Her",
+    "She",
+    "His",
+    "Hers"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-a68c7d3a",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "nouns-pronouns",
+   "text": null,
+   "stem": "Two ___ are playing in the garden.",
+   "options": [
+    "children",
+    "childs",
+    "child",
+    "childrens"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-6b7b3d4c",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "nouns-pronouns",
+   "text": null,
+   "stem": "Can you help ___, please?",
+   "options": [
+    "me",
+    "I",
+    "my",
+    "mine"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-1e148549",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "prepositions",
+   "text": null,
+   "stem": "My birthday is ___ May.",
+   "options": [
+    "in",
+    "on",
+    "at",
+    "to"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-c4403809",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "prepositions",
+   "text": null,
+   "stem": "The class starts ___ nine o'clock.",
+   "options": [
+    "at",
+    "in",
+    "on",
+    "to"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-8fb2cb7d",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "modals",
+   "text": null,
+   "stem": "I ___ swim, but I can't ride a bike.",
+   "options": [
+    "can",
+    "can to",
+    "cans",
+    "am can"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-c2050c34",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "past-tenses",
+   "text": null,
+   "stem": "I ___ at home yesterday.",
+   "options": [
+    "was",
+    "am",
+    "were",
+    "be"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-abfee7cc",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "quantifiers",
+   "text": null,
+   "stem": "There ___ two chairs in the kitchen.",
+   "options": [
+    "are",
+    "is",
+    "be",
+    "am"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-5ea4aa40",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "present-tenses",
+   "text": null,
+   "stem": "She ___ from Italy.",
+   "options": [
+    "is",
+    "are",
+    "am",
+    "be"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-644db71e",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "present-tenses",
+   "text": null,
+   "stem": "My brother ___ in a bank.",
+   "options": [
+    "works",
+    "work",
+    "working",
+    "is work"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-75fb7fe8",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "present-tenses",
+   "text": null,
+   "stem": "Look! The baby ___.",
+   "options": [
+    "is sleeping",
+    "sleeps",
+    "sleep",
+    "are sleeping"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-64331462",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "questions-negation",
+   "text": null,
+   "stem": "___ you like coffee?",
+   "options": [
+    "Do",
+    "Does",
+    "Are",
+    "Is"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-263c79bd",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "questions-negation",
+   "text": null,
+   "stem": "I ___ speak French.",
+   "options": [
+    "don't",
+    "doesn't",
+    "not",
+    "am not"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-b39fec29",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "questions-negation",
+   "text": null,
+   "stem": "Where ___ he live?",
+   "options": [
+    "does",
+    "do",
+    "is",
+    "are"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-8b56412f",
+   "level": "A1",
+   "skill": "vocabulary",
+   "topic": "everyday",
+   "text": null,
+   "stem": "I'm hungry. Let's buy some ___.",
+   "options": [
+    "sandwiches",
+    "shoes",
+    "pens",
+    "tickets"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-d3f1a325",
+   "level": "A1",
+   "skill": "vocabulary",
+   "topic": "everyday",
+   "text": null,
+   "stem": "The opposite of \"hot\" is ___.",
+   "options": [
+    "cold",
+    "warm",
+    "big",
+    "wet"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-941d2af0",
+   "level": "A1",
+   "skill": "vocabulary",
+   "topic": "people-feelings",
+   "text": null,
+   "stem": "My mother's brother is my ___.",
+   "options": [
+    "uncle",
+    "aunt",
+    "cousin",
+    "grandfather"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-0475fede",
+   "level": "A1",
+   "skill": "vocabulary",
+   "topic": "everyday",
+   "text": null,
+   "stem": "We usually have ___ in the evening.",
+   "options": [
+    "dinner",
+    "breakfast",
+    "bed",
+    "kitchen"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-1e4ca3ce",
+   "level": "A1",
+   "skill": "vocabulary",
+   "topic": "travel-places",
+   "text": null,
+   "stem": "You can buy medicine at the ___.",
+   "options": [
+    "chemist's",
+    "library",
+    "post office",
+    "cinema"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-fcb877da",
+   "level": "A1",
+   "skill": "vocabulary",
+   "topic": "everyday",
+   "text": null,
+   "stem": "It's raining. Take your ___.",
+   "options": [
+    "umbrella",
+    "sunglasses",
+    "towel",
+    "ticket"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-235cfa18",
+   "level": "A1",
+   "skill": "vocabulary",
+   "topic": "work-study",
+   "text": null,
+   "stem": "A ___ works in a hospital and helps sick people.",
+   "options": [
+    "nurse",
+    "pilot",
+    "waiter",
+    "farmer"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-ce0167bf",
+   "level": "A1",
+   "skill": "vocabulary",
+   "topic": "everyday",
+   "text": null,
+   "stem": "There are seven days in a ___.",
+   "options": [
+    "week",
+    "month",
+    "year",
+    "day"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-462f9c3d",
+   "level": "A1",
+   "skill": "vocabulary",
+   "topic": "everyday",
+   "text": null,
+   "stem": "I have a shower in the ___.",
+   "options": [
+    "bathroom",
+    "bedroom",
+    "garage",
+    "living room"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-b77ad0be",
+   "level": "A1",
+   "skill": "vocabulary",
+   "topic": "travel-places",
+   "text": null,
+   "stem": "Excuse me, how do I get to the train ___?",
+   "options": [
+    "station",
+    "stop",
+    "airport",
+    "port"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-1525ed99",
+   "level": "A1",
+   "skill": "vocabulary",
+   "topic": "people-feelings",
+   "text": null,
+   "stem": "She is very ___. She is 1.90 metres.",
+   "options": [
+    "tall",
+    "long",
+    "high",
+    "heavy"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-72713ba8",
+   "level": "A1",
+   "skill": "vocabulary",
+   "topic": "everyday",
+   "text": null,
+   "stem": "What time do you ___ up in the morning?",
+   "options": [
+    "get",
+    "stand",
+    "go",
+    "make"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-4123836b",
+   "level": "A1",
+   "skill": "vocabulary",
+   "topic": "work-study",
+   "text": null,
+   "stem": "I borrow books from the ___.",
+   "options": [
+    "library",
+    "swimming pool",
+    "garage",
+    "bakery"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-0fb10c2f",
+   "level": "A1",
+   "skill": "reading",
+   "topic": "reading-detail",
+   "text": "Hi Tom! I'm at the café next to the park. Can you come at three? I'm wearing a red coat.\nLisa",
+   "stem": "Where is Lisa?",
+   "options": [
+    "in a café",
+    "in the park",
+    "at home",
+    "at the station"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-ff651f16",
+   "level": "A1",
+   "skill": "reading",
+   "topic": "reading-detail",
+   "text": "Hi Tom! I'm at the café next to the park. Can you come at three? I'm wearing a red coat.\nLisa",
+   "stem": "What is Lisa wearing?",
+   "options": [
+    "a red coat",
+    "a red hat",
+    "a blue coat",
+    "a black dress"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-b7a9abb4",
+   "level": "A1",
+   "skill": "reading",
+   "topic": "reading-detail",
+   "text": "SHOP OPENING HOURS\nMonday to Friday: 9:00–18:00\nSaturday: 10:00–16:00\nSunday: closed",
+   "stem": "When is the shop closed?",
+   "options": [
+    "all day on Sunday",
+    "all day on Saturday",
+    "on Monday morning",
+    "on Friday afternoon"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-70ccfffa",
+   "level": "A1",
+   "skill": "reading",
+   "topic": "reading-detail",
+   "text": "SHOP OPENING HOURS\nMonday to Friday: 9:00–18:00\nSaturday: 10:00–16:00\nSunday: closed",
+   "stem": "Can you go to the shop at 17:00 on Saturday?",
+   "options": [
+    "No, it closes at 16:00.",
+    "Yes, it is open until 18:00.",
+    "Yes, it is open all day."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-66bb18f7",
+   "level": "A1",
+   "skill": "reading",
+   "topic": "reading-gist",
+   "text": "My name is Ana. I live in a small flat with my cat. Every morning I take the bus to work. I work in a school: I teach English to children.",
+   "stem": "What is Ana's job?",
+   "options": [
+    "She is a teacher.",
+    "She is a bus driver.",
+    "She is a student.",
+    "She works in a shop."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-6c57b314",
+   "level": "A1",
+   "skill": "reading",
+   "topic": "reading-gist",
+   "text": "My name is Ana. I live in a small flat with my cat. Every morning I take the bus to work. I work in a school: I teach English to children.",
+   "stem": "How does Ana go to work?",
+   "options": [
+    "by bus",
+    "by car",
+    "on foot",
+    "by bike"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a1-965be733",
+   "level": "A1",
+   "skill": "reading",
+   "topic": "reading-detail",
+   "text": "Dear Mr Brown,\nI am sorry, but I can't come to the meeting on Tuesday. I am ill. Can we meet on Thursday?\nBest wishes,\nKate Hill",
+   "stem": "Why can't Kate come on Tuesday?",
+   "options": [
+    "She is ill.",
+    "She is on holiday.",
+    "She has another meeting.",
+    "She is at work."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-c70d0454",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "perfect",
+   "text": null,
+   "stem": "I ___ never been to Japan.",
+   "options": [
+    "have",
+    "has",
+    "am",
+    "did"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-84580096",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "modals",
+   "text": null,
+   "stem": "You ___ wear a uniform at our school. It's the rule.",
+   "options": [
+    "have to",
+    "don't have to",
+    "mustn't to",
+    "has to"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-38b327df",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "quantifiers",
+   "text": null,
+   "stem": "How ___ money do you have?",
+   "options": [
+    "much",
+    "many",
+    "lot",
+    "few"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-6bdb3a8c",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "quantifiers",
+   "text": null,
+   "stem": "There isn't ___ milk in the fridge.",
+   "options": [
+    "any",
+    "some",
+    "many",
+    "no"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-1bedbdb8",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "verb-patterns",
+   "text": null,
+   "stem": "I enjoy ___ in the mountains.",
+   "options": [
+    "walking",
+    "to walk",
+    "walk",
+    "walked"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-4c564632",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "prepositions",
+   "text": null,
+   "stem": "I'm interested ___ photography.",
+   "options": [
+    "in",
+    "on",
+    "at",
+    "for"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-4aeab5a9",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "clauses",
+   "text": null,
+   "stem": "I stayed at home ___ I was tired.",
+   "options": [
+    "because",
+    "but",
+    "so",
+    "although"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-8719808c",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "present-tenses",
+   "text": null,
+   "stem": "Listen! Someone ___ at the door.",
+   "options": [
+    "is knocking",
+    "knocks",
+    "knock",
+    "knocking"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-96919a9c",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "nouns-pronouns",
+   "text": null,
+   "stem": "Is this your bag or ___?",
+   "options": [
+    "mine",
+    "my",
+    "me",
+    "I"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-bd0db50f",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "articles",
+   "text": null,
+   "stem": "___ Thames flows through London.",
+   "options": [
+    "The",
+    "A",
+    "An",
+    "One"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-80920b21",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "past-tenses",
+   "text": null,
+   "stem": "We ___ to Spain last summer.",
+   "options": [
+    "went",
+    "go",
+    "have gone",
+    "goes"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-42339bfa",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "past-tenses",
+   "text": null,
+   "stem": "___ you see the film last night?",
+   "options": [
+    "Did",
+    "Do",
+    "Were",
+    "Have"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-e3ea92ef",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "past-tenses",
+   "text": null,
+   "stem": "I was having a shower when the phone ___.",
+   "options": [
+    "rang",
+    "was ringing",
+    "rings",
+    "has rung"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-6740bd28",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "comparison",
+   "text": null,
+   "stem": "My new flat is ___ than my old one.",
+   "options": [
+    "bigger",
+    "more big",
+    "biggest",
+    "the bigger"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-4cae156a",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "comparison",
+   "text": null,
+   "stem": "This is the ___ day of the year so far.",
+   "options": [
+    "hottest",
+    "hotter",
+    "most hot",
+    "hotest"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-50e1c1e9",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "future",
+   "text": null,
+   "stem": "Look at those dark clouds! It ___ rain.",
+   "options": [
+    "'s going to",
+    "is going",
+    "goes to",
+    "will going to"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-17f78452",
+   "level": "A2",
+   "skill": "vocabulary",
+   "topic": "travel-places",
+   "text": null,
+   "stem": "We need to ___ a table at the restaurant for Friday.",
+   "options": [
+    "book",
+    "buy",
+    "take",
+    "hold"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-1c4b3459",
+   "level": "A2",
+   "skill": "vocabulary",
+   "topic": "everyday",
+   "text": null,
+   "stem": "Can you ___ the light? It's dark in here.",
+   "options": [
+    "switch on",
+    "switch off",
+    "take off",
+    "get on"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-7bbb4f48",
+   "level": "A2",
+   "skill": "vocabulary",
+   "topic": "people-feelings",
+   "text": null,
+   "stem": "I failed my exam, so I feel really ___.",
+   "options": [
+    "disappointed",
+    "excited",
+    "relaxed",
+    "proud"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-b0cf6b72",
+   "level": "A2",
+   "skill": "vocabulary",
+   "topic": "work-study",
+   "text": null,
+   "stem": "She sent her ___ to five companies, but nobody has called yet.",
+   "options": [
+    "CV",
+    "salary",
+    "boss",
+    "uniform"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-a8ca96db",
+   "level": "A2",
+   "skill": "vocabulary",
+   "topic": "everyday",
+   "text": null,
+   "stem": "This jacket is too small. Can I ___ it on in a bigger size?",
+   "options": [
+    "try",
+    "wear",
+    "dress",
+    "fit"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-20ead104",
+   "level": "A2",
+   "skill": "vocabulary",
+   "topic": "travel-places",
+   "text": null,
+   "stem": "The flight was ___, so we waited at the airport for three hours.",
+   "options": [
+    "delayed",
+    "early",
+    "crowded",
+    "missed"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-ea367690",
+   "level": "A2",
+   "skill": "vocabulary",
+   "topic": "everyday",
+   "text": null,
+   "stem": "I don't eat meat. I'm a ___.",
+   "options": [
+    "vegetarian",
+    "vegetable",
+    "farmer",
+    "butcher"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-1d373680",
+   "level": "A2",
+   "skill": "vocabulary",
+   "topic": "collocations",
+   "text": null,
+   "stem": "Could you ___ me a favour?",
+   "options": [
+    "do",
+    "make",
+    "give",
+    "take"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-be4f5321",
+   "level": "A2",
+   "skill": "vocabulary",
+   "topic": "collocations",
+   "text": null,
+   "stem": "I need to ___ a decision soon.",
+   "options": [
+    "make",
+    "do",
+    "get",
+    "put"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-7e8febae",
+   "level": "A2",
+   "skill": "vocabulary",
+   "topic": "people-feelings",
+   "text": null,
+   "stem": "He never shares his things. He's very ___.",
+   "options": [
+    "selfish",
+    "generous",
+    "polite",
+    "shy"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-64b62541",
+   "level": "A2",
+   "skill": "vocabulary",
+   "topic": "everyday",
+   "text": null,
+   "stem": "Can I pay by ___? I haven't got any cash.",
+   "options": [
+    "card",
+    "coins",
+    "price",
+    "change"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-a83b020b",
+   "level": "A2",
+   "skill": "vocabulary",
+   "topic": "work-study",
+   "text": null,
+   "stem": "I have a ___ about the homework. Can you help me?",
+   "options": [
+    "question",
+    "answer",
+    "lesson",
+    "mark"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-0dedf7df",
+   "level": "A2",
+   "skill": "vocabulary",
+   "topic": "linking",
+   "text": null,
+   "stem": "I like tea. ___, I don't like coffee.",
+   "options": [
+    "However",
+    "Because",
+    "Also",
+    "So"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-bc8e4d99",
+   "level": "A2",
+   "skill": "reading",
+   "topic": "reading-detail",
+   "text": "NOTICE\nThe swimming pool will be closed from 1 to 14 March for repairs. During this time, members can use the pool at Hill Street Sports Centre for free. Please show your membership card at reception.",
+   "stem": "What do members need to do at Hill Street?",
+   "options": [
+    "show their membership card",
+    "pay for a ticket",
+    "book a lane online",
+    "bring a photo"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-50440da7",
+   "level": "A2",
+   "skill": "reading",
+   "topic": "reading-detail",
+   "text": "NOTICE\nThe swimming pool will be closed from 1 to 14 March for repairs. During this time, members can use the pool at Hill Street Sports Centre for free. Please show your membership card at reception.",
+   "stem": "Why is the pool closing?",
+   "options": [
+    "It needs repairs.",
+    "There are not enough members.",
+    "It is too expensive.",
+    "It is moving to Hill Street."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-c9276131",
+   "level": "A2",
+   "skill": "reading",
+   "topic": "reading-gist",
+   "text": "Hi Sam,\nThanks for inviting me to your party on Saturday! I'd love to come, but my parents are visiting that weekend and I haven't seen them for six months. Could we meet for coffee next week instead? I'll call you on Monday.\nJo",
+   "stem": "What is the main purpose of Jo's message?",
+   "options": [
+    "to say no to an invitation",
+    "to invite Sam to a party",
+    "to ask Sam about his parents",
+    "to cancel a coffee meeting"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-067a4573",
+   "level": "A2",
+   "skill": "reading",
+   "topic": "reading-inference",
+   "text": "Max started a new job in March. At first he took the train every day, but it was often late and very crowded. In May he bought a bicycle. Now he gets to work in twenty minutes and feels much fitter.",
+   "stem": "Why did Max buy a bicycle?",
+   "options": [
+    "The trains were often late and full.",
+    "His office moved closer to his home.",
+    "His doctor told him to do more sport.",
+    "He lost his train ticket."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-0effb8d8",
+   "level": "A2",
+   "skill": "reading",
+   "topic": "reading-inference",
+   "text": "Max started a new job in March. At first he took the train every day, but it was often late and very crowded. In May he bought a bicycle. Now he gets to work in twenty minutes and feels much fitter.",
+   "stem": "How does Max feel about the change?",
+   "options": [
+    "positive",
+    "worried",
+    "bored",
+    "angry"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-a2-916538b0",
+   "level": "A2",
+   "skill": "reading",
+   "topic": "reading-detail",
+   "text": "LOST: small black dog called Bella, last seen near the river on Tuesday evening. She is friendly but afraid of loud noises. If you see her, please don't run after her. Call Mark on 07700 900123.",
+   "stem": "What should you do if you see Bella?",
+   "options": [
+    "phone Mark",
+    "catch her and take her home",
+    "take her to the river",
+    "make a loud noise so she comes"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-6e9412bd",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "passive",
+   "text": null,
+   "stem": "This bridge ___ in 1890.",
+   "options": [
+    "was built",
+    "built",
+    "is building",
+    "has built"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-810101be",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "passive",
+   "text": null,
+   "stem": "English ___ in many countries.",
+   "options": [
+    "is spoken",
+    "speaks",
+    "is speaking",
+    "spoken"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-fbb21556",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "reported-speech",
+   "text": null,
+   "stem": "He asked me where ___.",
+   "options": [
+    "I lived",
+    "did I live",
+    "do I live",
+    "I did live"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-fc4f6c5f",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "modals",
+   "text": null,
+   "stem": "You ___ smoke here. It's forbidden.",
+   "options": [
+    "mustn't",
+    "don't have to",
+    "needn't",
+    "shouldn't to"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-422deb95",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "verb-patterns",
+   "text": null,
+   "stem": "I'm looking forward to ___ you.",
+   "options": [
+    "seeing",
+    "see",
+    "have seen",
+    "will see"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-7fd0c05d",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "verb-patterns",
+   "text": null,
+   "stem": "My parents wouldn't let me ___ out late.",
+   "options": [
+    "stay",
+    "to stay",
+    "staying",
+    "stayed"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-e0638e64",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "clauses",
+   "text": null,
+   "stem": "That's the man ___ car was stolen.",
+   "options": [
+    "whose",
+    "who",
+    "which",
+    "who's"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-ba622f7e",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "future",
+   "text": null,
+   "stem": "This time next week I ___ on a beach in Greece.",
+   "options": [
+    "'ll be lying",
+    "lie",
+    "'ll have lain",
+    "was lying"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-8bc6bfd9",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "quantifiers",
+   "text": null,
+   "stem": "There were very ___ people at the concert, so we left early.",
+   "options": [
+    "few",
+    "little",
+    "a few",
+    "much"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-dc6e5c97",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "articles",
+   "text": null,
+   "stem": "He's ___ best player in the team.",
+   "options": [
+    "the",
+    "a",
+    "an",
+    "most"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-aad237ae",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "perfect",
+   "text": null,
+   "stem": "I ___ here since 2019.",
+   "options": [
+    "have lived",
+    "live",
+    "am living",
+    "lived"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-8e0d9f9b",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "perfect",
+   "text": null,
+   "stem": "How long ___ you known each other?",
+   "options": [
+    "have",
+    "do",
+    "are",
+    "did"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-38f692c7",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "past-tenses",
+   "text": null,
+   "stem": "When I got to the station, the train ___ already left.",
+   "options": [
+    "had",
+    "has",
+    "was",
+    "did"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-16374275",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "past-tenses",
+   "text": null,
+   "stem": "I ___ to play tennis a lot, but now I don't have time.",
+   "options": [
+    "used",
+    "use",
+    "was used",
+    "am used"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-4d0541d0",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "conditionals",
+   "text": null,
+   "stem": "If it ___ tomorrow, we'll stay at home.",
+   "options": [
+    "rains",
+    "will rain",
+    "would rain",
+    "rained"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-383f2312",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "conditionals",
+   "text": null,
+   "stem": "If I ___ more time, I would learn to play the guitar.",
+   "options": [
+    "had",
+    "have",
+    "would have",
+    "will have"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-926df801",
+   "level": "B1",
+   "skill": "vocabulary",
+   "topic": "phrasal-verbs",
+   "text": null,
+   "stem": "The meeting was ___ until next week because the manager was ill.",
+   "options": [
+    "put off",
+    "put on",
+    "put out",
+    "put up"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-da1d6696",
+   "level": "B1",
+   "skill": "vocabulary",
+   "topic": "phrasal-verbs",
+   "text": null,
+   "stem": "I'm trying to ___ smoking.",
+   "options": [
+    "give up",
+    "give in",
+    "give away",
+    "give out"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-32a6a13d",
+   "level": "B1",
+   "skill": "vocabulary",
+   "topic": "collocations",
+   "text": null,
+   "stem": "It's important to ___ attention in class.",
+   "options": [
+    "pay",
+    "make",
+    "take",
+    "do"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-7fe05367",
+   "level": "B1",
+   "skill": "vocabulary",
+   "topic": "work-study",
+   "text": null,
+   "stem": "He lost his job. His boss ___ him for being late every day.",
+   "options": [
+    "sacked",
+    "retired",
+    "employed",
+    "promoted"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-515d6a57",
+   "level": "B1",
+   "skill": "vocabulary",
+   "topic": "word-formation",
+   "text": null,
+   "stem": "The ___ of the new hospital took three years.",
+   "options": [
+    "construction",
+    "construct",
+    "constructive",
+    "constructed"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-7750fb95",
+   "level": "B1",
+   "skill": "vocabulary",
+   "topic": "word-formation",
+   "text": null,
+   "stem": "The instructions were ___, so nobody knew what to do.",
+   "options": [
+    "confusing",
+    "confused",
+    "confusion",
+    "confuse"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-171ad709",
+   "level": "B1",
+   "skill": "vocabulary",
+   "topic": "people-feelings",
+   "text": null,
+   "stem": "She's very ___. She always tells the truth.",
+   "options": [
+    "honest",
+    "jealous",
+    "lazy",
+    "rude"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-aac8d89b",
+   "level": "B1",
+   "skill": "vocabulary",
+   "topic": "linking",
+   "text": null,
+   "stem": "___ the rain, we went for a walk.",
+   "options": [
+    "Despite",
+    "Although",
+    "However",
+    "Because"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-f1559272",
+   "level": "B1",
+   "skill": "vocabulary",
+   "topic": "travel-places",
+   "text": null,
+   "stem": "We stayed in a lovely ___ with a view of the sea.",
+   "options": [
+    "guesthouse",
+    "journey",
+    "luggage",
+    "destination"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-0720fc34",
+   "level": "B1",
+   "skill": "vocabulary",
+   "topic": "everyday",
+   "text": null,
+   "stem": "Could you ___ me how to use this machine?",
+   "options": [
+    "show",
+    "say",
+    "explain",
+    "speak"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-d99f258c",
+   "level": "B1",
+   "skill": "vocabulary",
+   "topic": "collocations",
+   "text": null,
+   "stem": "I've ___ a mistake in the report.",
+   "options": [
+    "made",
+    "done",
+    "taken",
+    "had"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-01067644",
+   "level": "B1",
+   "skill": "vocabulary",
+   "topic": "everyday",
+   "text": null,
+   "stem": "I can't buy a new car. They're too ___.",
+   "options": [
+    "expensive",
+    "cheap",
+    "free",
+    "poor"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-f43cac82",
+   "level": "B1",
+   "skill": "reading",
+   "topic": "reading-gist",
+   "text": "Many people think that working from home is always more relaxing. However, a recent survey found that people who work at home often work longer hours, because it is harder to separate their job from their free time. Some say they check emails late at night or at weekends.",
+   "stem": "What is the main point of the text?",
+   "options": [
+    "Working from home can lead to working more.",
+    "Working from home is more relaxing than the office.",
+    "Most people prefer to work in an office.",
+    "People should not check emails at weekends."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-63999805",
+   "level": "B1",
+   "skill": "reading",
+   "topic": "reading-gist",
+   "text": "Many people think that working from home is always more relaxing. However, a recent survey found that people who work at home often work longer hours, because it is harder to separate their job from their free time. Some say they check emails late at night or at weekends.",
+   "stem": "According to the survey, why do people at home work longer?",
+   "options": [
+    "It is difficult to keep work and free time apart.",
+    "Their managers ask them to.",
+    "They have more work than office workers.",
+    "Their internet is slower at home."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-760b9142",
+   "level": "B1",
+   "skill": "reading",
+   "topic": "reading-attitude",
+   "text": "I had high hopes for the new Italian restaurant on King Street. The pasta was fine and the waiters were friendly, but we waited forty minutes for our main course, and the bill was much higher than I expected. I might go back for a coffee, but not for dinner.",
+   "stem": "What is the writer's opinion of the restaurant?",
+   "options": [
+    "Disappointed overall, despite some good points.",
+    "Completely negative about everything.",
+    "Very happy and keen to return for dinner.",
+    "Unsure, because they did not eat there."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-7c5898ce",
+   "level": "B1",
+   "skill": "reading",
+   "topic": "reading-detail",
+   "text": "To all staff: from next Monday, the car park behind the building will be used only by visitors. Staff who drive to work can park at the Riverside car park, which is a five-minute walk away. Parking there is free with your staff card. The company will also pay half the cost of a monthly bus ticket.",
+   "stem": "Where should staff park from next Monday?",
+   "options": [
+    "at Riverside",
+    "behind the building",
+    "in the street",
+    "at the bus station"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-c9300027",
+   "level": "B1",
+   "skill": "reading",
+   "topic": "reading-detail",
+   "text": "To all staff: from next Monday, the car park behind the building will be used only by visitors. Staff who drive to work can park at the Riverside car park, which is a five-minute walk away. Parking there is free with your staff card. The company will also pay half the cost of a monthly bus ticket.",
+   "stem": "What will the company offer?",
+   "options": [
+    "to pay part of a monthly bus ticket",
+    "a free bus ticket",
+    "a new car park for staff",
+    "extra pay for drivers"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b1-190bad62",
+   "level": "B1",
+   "skill": "reading",
+   "topic": "reading-inference",
+   "text": "When Lena moved to Oslo, she didn't know anyone. She joined a choir, although she had never sung in public before. A year later she sang a solo at the Christmas concert, and half the audience were her friends.",
+   "stem": "What can we understand about Lena?",
+   "options": [
+    "Joining the choir helped her make friends.",
+    "She was a professional singer before.",
+    "She didn't enjoy living in Oslo.",
+    "She organised the Christmas concert."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-2759f743",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "verb-patterns",
+   "text": null,
+   "stem": "We regret ___ you that your application has been unsuccessful.",
+   "options": [
+    "to inform",
+    "informing",
+    "inform",
+    "to informing"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-f2c3b8fa",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "clauses",
+   "text": null,
+   "stem": "The town ___ I grew up has changed a lot.",
+   "options": [
+    "where",
+    "which",
+    "that",
+    "what"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-5108ef2d",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "perfect",
+   "text": null,
+   "stem": "By the time we arrived, the film ___.",
+   "options": [
+    "had already started",
+    "already started",
+    "has already started",
+    "was already starting"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-13b11c94",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "perfect",
+   "text": null,
+   "stem": "By next June I ___ for this company for ten years.",
+   "options": [
+    "will have worked",
+    "will work",
+    "am working",
+    "have worked"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-87c630f9",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "verb-patterns",
+   "text": null,
+   "stem": "I'm not used to ___ up so early.",
+   "options": [
+    "getting",
+    "get",
+    "got",
+    "have got"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-17946f55",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "clauses",
+   "text": null,
+   "stem": "___ being tired, she finished the report.",
+   "options": [
+    "Despite",
+    "Although",
+    "Even though",
+    "In spite"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-cd82efdf",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "quantifiers",
+   "text": null,
+   "stem": "___ of my two brothers lives in London. They both live in Leeds.",
+   "options": [
+    "Neither",
+    "None",
+    "Both",
+    "Either"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-a192a75f",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "past-tenses",
+   "text": null,
+   "stem": "I wish I ___ so much money last weekend.",
+   "options": [
+    "hadn't spent",
+    "didn't spend",
+    "haven't spent",
+    "wouldn't spend"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-3e300cde",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "future",
+   "text": null,
+   "stem": "Don't call me at eight. I ___ dinner with clients then.",
+   "options": [
+    "'ll be having",
+    "'ll have had",
+    "had",
+    "having"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-a99573a3",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "conditionals",
+   "text": null,
+   "stem": "If I'd known about the traffic, I ___ earlier.",
+   "options": [
+    "would have left",
+    "would leave",
+    "had left",
+    "will have left"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-e11254f6",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "conditionals",
+   "text": null,
+   "stem": "___ you need any help, just give me a call.",
+   "options": [
+    "Should",
+    "Would",
+    "Had",
+    "Were"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-a4b807de",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "modals",
+   "text": null,
+   "stem": "You ___ have seen John yesterday. He's been in Australia for a month.",
+   "options": [
+    "can't",
+    "must",
+    "should",
+    "would"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-4680553f",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "passive",
+   "text": null,
+   "stem": "The results ___ until next month.",
+   "options": [
+    "won't be announced",
+    "won't announce",
+    "aren't announcing",
+    "haven't announced"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-28748810",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "passive",
+   "text": null,
+   "stem": "She had her hair ___ yesterday.",
+   "options": [
+    "cut",
+    "cutting",
+    "to cut",
+    "been cut"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-0328b155",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "reported-speech",
+   "text": null,
+   "stem": "He suggested ___ a taxi.",
+   "options": [
+    "taking",
+    "to take",
+    "us to take",
+    "take"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-038dd988",
+   "level": "B2",
+   "skill": "vocabulary",
+   "topic": "phrasal-verbs",
+   "text": null,
+   "stem": "We've ___ of milk. Can you get some on your way home?",
+   "options": [
+    "run out",
+    "run over",
+    "run into",
+    "run off"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-2fad1401",
+   "level": "B2",
+   "skill": "vocabulary",
+   "topic": "phrasal-verbs",
+   "text": null,
+   "stem": "I can't ___ with the noise from my neighbours any more.",
+   "options": [
+    "put up",
+    "get on",
+    "make up",
+    "take up"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-4d77b8e6",
+   "level": "B2",
+   "skill": "vocabulary",
+   "topic": "collocations",
+   "text": null,
+   "stem": "The company has ___ a lot of progress this year.",
+   "options": [
+    "made",
+    "done",
+    "taken",
+    "given"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-adde110c",
+   "level": "B2",
+   "skill": "vocabulary",
+   "topic": "collocations",
+   "text": null,
+   "stem": "We need to ___ into account the cost of transport.",
+   "options": [
+    "take",
+    "bring",
+    "put",
+    "make"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-7bb02207",
+   "level": "B2",
+   "skill": "vocabulary",
+   "topic": "word-formation",
+   "text": null,
+   "stem": "Unemployment has risen ___ over the past year.",
+   "options": [
+    "significantly",
+    "significant",
+    "significance",
+    "signify"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-8fb7e871",
+   "level": "B2",
+   "skill": "vocabulary",
+   "topic": "word-formation",
+   "text": null,
+   "stem": "It's ___ to drive without insurance.",
+   "options": [
+    "illegal",
+    "unlegal",
+    "dislegal",
+    "inlegal"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-8f412b4c",
+   "level": "B2",
+   "skill": "vocabulary",
+   "topic": "abstract",
+   "text": null,
+   "stem": "The government has introduced new ___ to reduce air pollution.",
+   "options": [
+    "measures",
+    "sizes",
+    "scales",
+    "weights"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-04e84680",
+   "level": "B2",
+   "skill": "vocabulary",
+   "topic": "linking",
+   "text": null,
+   "stem": "The hotel was expensive. ___, the service was excellent.",
+   "options": [
+    "On the other hand",
+    "As a result",
+    "For instance",
+    "Therefore"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-d286f196",
+   "level": "B2",
+   "skill": "vocabulary",
+   "topic": "people-feelings",
+   "text": null,
+   "stem": "He's so ___. He never changes his mind, even when he's wrong.",
+   "options": [
+    "stubborn",
+    "sensitive",
+    "reliable",
+    "modest"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-148d7b0e",
+   "level": "B2",
+   "skill": "vocabulary",
+   "topic": "work-study",
+   "text": null,
+   "stem": "She ___ for a job at the bank but didn't get it.",
+   "options": [
+    "applied",
+    "requested",
+    "demanded",
+    "offered"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-b378cc11",
+   "level": "B2",
+   "skill": "vocabulary",
+   "topic": "idioms",
+   "text": null,
+   "stem": "Learning Chinese in three months? That's easier said than ___.",
+   "options": [
+    "done",
+    "made",
+    "spoken",
+    "finished"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-f67cd0c7",
+   "level": "B2",
+   "skill": "vocabulary",
+   "topic": "register",
+   "text": null,
+   "stem": "Which is the best way to start a formal email to someone whose name you don't know?",
+   "options": [
+    "Dear Sir or Madam,",
+    "Hi guys!",
+    "Hey there,",
+    "What's up?"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-70189f79",
+   "level": "B2",
+   "skill": "vocabulary",
+   "topic": "collocations",
+   "text": null,
+   "stem": "I didn't want to go, but my friends ___ me into it.",
+   "options": [
+    "talked",
+    "said",
+    "spoke",
+    "told"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-72d6db1a",
+   "level": "B2",
+   "skill": "reading",
+   "topic": "reading-attitude",
+   "text": "Critics have praised the novel's ambitious structure, but I found it exhausting. Each chapter jumps to a different decade, and by the halfway point I had lost track of who was who. That said, the final chapter, which ties the stories together, is genuinely moving; it almost made the effort worthwhile.",
+   "stem": "How does the reviewer feel about the novel?",
+   "options": [
+    "Mostly critical, but impressed by the ending.",
+    "Enthusiastic, like the other critics.",
+    "Completely negative from start to finish.",
+    "Confused about why critics disliked it."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-e71405f1",
+   "level": "B2",
+   "skill": "reading",
+   "topic": "reading-attitude",
+   "text": "Critics have praised the novel's ambitious structure, but I found it exhausting. Each chapter jumps to a different decade, and by the halfway point I had lost track of who was who. That said, the final chapter, which ties the stories together, is genuinely moving; it almost made the effort worthwhile.",
+   "stem": "What does \"lost track of\" mean here?",
+   "options": [
+    "stopped being able to follow",
+    "forgot to read",
+    "refused to accept",
+    "disagreed with"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-9b1dd8be",
+   "level": "B2",
+   "skill": "reading",
+   "topic": "reading-inference",
+   "text": "The town council claims the new bypass has reduced traffic in the centre. Shop owners, however, point out that fewer cars also means fewer customers stopping on their way through, and several cafés on the high street have closed since the road opened.",
+   "stem": "What can be inferred from the text?",
+   "options": [
+    "The bypass may have had a negative effect on some businesses.",
+    "The council wants to close the cafés.",
+    "Traffic in the centre has increased.",
+    "Shop owners asked for the bypass to be built."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-baff1609",
+   "level": "B2",
+   "skill": "reading",
+   "topic": "reading-gist",
+   "text": "Remote villages in northern Norway are experimenting with a simple idea to attract young families: free land. Anyone who builds a house and stays at least five years can keep the plot. So far the results are mixed. Some villages have welcomed dozens of newcomers, while others have had no applicants at all, mostly because there are few jobs nearby.",
+   "stem": "What is the text mainly about?",
+   "options": [
+    "A scheme to bring new residents to villages, and how well it works.",
+    "Why young families leave northern Norway.",
+    "How to build a house in a remote area.",
+    "The rising price of land in Norway."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-8fb6bdb9",
+   "level": "B2",
+   "skill": "reading",
+   "topic": "reading-gist",
+   "text": "Remote villages in northern Norway are experimenting with a simple idea to attract young families: free land. Anyone who builds a house and stays at least five years can keep the plot. So far the results are mixed. Some villages have welcomed dozens of newcomers, while others have had no applicants at all, mostly because there are few jobs nearby.",
+   "stem": "Why have some villages had no applicants?",
+   "options": [
+    "There is little work in the area.",
+    "The land is too expensive.",
+    "Families must stay for ten years.",
+    "The houses are too small."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-b2-be82db25",
+   "level": "B2",
+   "skill": "reading",
+   "topic": "reading-vocabulary",
+   "text": "After months of negotiations, the two sides finally reached a compromise: the workers will get a smaller pay rise than they asked for, but they will have an extra week of holiday.",
+   "stem": "What does \"compromise\" mean in this text?",
+   "options": [
+    "an agreement where both sides give up something",
+    "a complete victory for the workers",
+    "a decision made by a court",
+    "a failure to agree"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-51da9678",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "clauses",
+   "text": null,
+   "stem": "___ the circumstances, I think we did quite well.",
+   "options": [
+    "Given",
+    "Giving",
+    "To give",
+    "Being give"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-7721d3f8",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "passive",
+   "text": null,
+   "stem": "The minister is ___ to have known about the problem for months.",
+   "options": [
+    "said",
+    "saying",
+    "says",
+    "telling"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-9c762f8a",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "verb-patterns",
+   "text": null,
+   "stem": "I'd rather you ___ anyone about this.",
+   "options": [
+    "didn't tell",
+    "don't tell",
+    "won't tell",
+    "not tell"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-a9b84c58",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "quantifiers",
+   "text": null,
+   "stem": "Hardly ___ students passed the exam. It was extremely difficult.",
+   "options": [
+    "any",
+    "some",
+    "no",
+    "none"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-cd542799",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "clauses",
+   "text": null,
+   "stem": "___ the report, she sent it to her manager.",
+   "options": [
+    "Having finished",
+    "Finished",
+    "Being finish",
+    "To have finish"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-42ba6985",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "past-tenses",
+   "text": null,
+   "stem": "It's high time we ___ home.",
+   "options": [
+    "went",
+    "go",
+    "will go",
+    "are going"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-50921732",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "perfect",
+   "text": null,
+   "stem": "She'll be exhausted when she gets here. She ___ all night.",
+   "options": [
+    "'ll have been driving",
+    "'ll drive",
+    "'s been drive",
+    "would drive"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-074f849f",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "verb-patterns",
+   "text": null,
+   "stem": "There's no point ___ about it now. It's too late.",
+   "options": [
+    "worrying",
+    "to worry",
+    "worry",
+    "in worry"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-22cc0b82",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "inversion-emphasis",
+   "text": null,
+   "stem": "Not only ___ late, but he also forgot the documents.",
+   "options": [
+    "did he arrive",
+    "he arrived",
+    "he did arrive",
+    "arrived he"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-0555dd03",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "inversion-emphasis",
+   "text": null,
+   "stem": "Hardly ___ sat down when the phone rang.",
+   "options": [
+    "had I",
+    "I had",
+    "did I",
+    "have I"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-598f9abd",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "inversion-emphasis",
+   "text": null,
+   "stem": "It was only when I got home ___ I realised my wallet was missing.",
+   "options": [
+    "that",
+    "when",
+    "which",
+    "then"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-f9f3cb98",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "conditionals",
+   "text": null,
+   "stem": "If she hadn't missed the train, she ___ here now.",
+   "options": [
+    "would be",
+    "would have been",
+    "will be",
+    "had been"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-445befac",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "conditionals",
+   "text": null,
+   "stem": "___ it not been for your help, I would never have finished.",
+   "options": [
+    "Had",
+    "Were",
+    "Should",
+    "If"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-dcd49770",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "modals",
+   "text": null,
+   "stem": "You ___ have bought me a present, but thank you, it's lovely!",
+   "options": [
+    "needn't",
+    "mustn't",
+    "can't",
+    "wouldn't"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-c661b193",
+   "level": "C1",
+   "skill": "vocabulary",
+   "topic": "idioms",
+   "text": null,
+   "stem": "I know you're nervous, but just ___ the bullet and tell him the truth.",
+   "options": [
+    "bite",
+    "chew",
+    "take",
+    "hit"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-d814e782",
+   "level": "C1",
+   "skill": "vocabulary",
+   "topic": "idioms",
+   "text": null,
+   "stem": "Her argument doesn't ___ water: the figures contradict it.",
+   "options": [
+    "hold",
+    "carry",
+    "keep",
+    "bear"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-03c566c4",
+   "level": "C1",
+   "skill": "vocabulary",
+   "topic": "idioms",
+   "text": null,
+   "stem": "After the scandal, the company tried hard to ___ face.",
+   "options": [
+    "save",
+    "keep",
+    "hold",
+    "protect"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-e15399ba",
+   "level": "C1",
+   "skill": "vocabulary",
+   "topic": "collocations",
+   "text": null,
+   "stem": "The company is facing ___ criticism over its prices.",
+   "options": [
+    "mounting",
+    "climbing",
+    "raising",
+    "lifting"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-7d8cc400",
+   "level": "C1",
+   "skill": "vocabulary",
+   "topic": "collocations",
+   "text": null,
+   "stem": "It was a ___ decision. We didn't plan it at all.",
+   "options": [
+    "spur-of-the-moment",
+    "heat-of-the-time",
+    "top-of-the-hour",
+    "turn-of-the-moment"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-eaec6562",
+   "level": "C1",
+   "skill": "vocabulary",
+   "topic": "word-formation",
+   "text": null,
+   "stem": "The ___ of the evidence is still being questioned.",
+   "options": [
+    "reliability",
+    "reliance",
+    "reliant",
+    "reliably"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-3d22e4e7",
+   "level": "C1",
+   "skill": "vocabulary",
+   "topic": "abstract",
+   "text": null,
+   "stem": "The new policy has been ___ by experts as unrealistic.",
+   "options": [
+    "dismissed",
+    "discharged",
+    "disposed",
+    "distributed"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-afaae475",
+   "level": "C1",
+   "skill": "vocabulary",
+   "topic": "abstract",
+   "text": null,
+   "stem": "The report ___ the importance of early education.",
+   "options": [
+    "highlights",
+    "enlightens",
+    "brightens",
+    "lightens"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-dcedb05f",
+   "level": "C1",
+   "skill": "vocabulary",
+   "topic": "phrasal-verbs",
+   "text": null,
+   "stem": "The negotiations ___ down after the two sides failed to agree on pay.",
+   "options": [
+    "broke",
+    "fell",
+    "came",
+    "went"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-9c3d8dfb",
+   "level": "C1",
+   "skill": "vocabulary",
+   "topic": "phrasal-verbs",
+   "text": null,
+   "stem": "We need to ___ up with a better plan before Friday.",
+   "options": [
+    "come",
+    "make",
+    "put",
+    "take"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-b186972e",
+   "level": "C1",
+   "skill": "vocabulary",
+   "topic": "register",
+   "text": null,
+   "stem": "Which verb is the most formal choice in \"You must ___ a visa before you travel\"?",
+   "options": [
+    "obtain",
+    "grab",
+    "pick up",
+    "sort out"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-bee3f3fb",
+   "level": "C1",
+   "skill": "vocabulary",
+   "topic": "linking",
+   "text": null,
+   "stem": "The plan is expensive; ___, it is unlikely to work.",
+   "options": [
+    "what is more",
+    "nevertheless",
+    "whereas",
+    "otherwise"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-e9f9b89f",
+   "level": "C1",
+   "skill": "vocabulary",
+   "topic": "people-feelings",
+   "text": null,
+   "stem": "She was so ___ by the news that she couldn't speak for a moment.",
+   "options": [
+    "stunned",
+    "amused",
+    "bored",
+    "relieved"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-f36898c5",
+   "level": "C1",
+   "skill": "reading",
+   "topic": "reading-inference",
+   "text": "The museum's decision to charge an entrance fee was presented as a way to fund new exhibitions. Yet visitor numbers have fallen by a third, and the promised exhibitions have yet to materialise. Local schools, which once brought pupils every term, now visit only occasionally.",
+   "stem": "What does the writer imply?",
+   "options": [
+    "The fee has not delivered what it promised.",
+    "The museum will soon close.",
+    "Schools are not interested in museums.",
+    "The exhibitions were cancelled because of the schools."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-175fa0ad",
+   "level": "C1",
+   "skill": "reading",
+   "topic": "reading-inference",
+   "text": "The museum's decision to charge an entrance fee was presented as a way to fund new exhibitions. Yet visitor numbers have fallen by a third, and the promised exhibitions have yet to materialise. Local schools, which once brought pupils every term, now visit only occasionally.",
+   "stem": "What does \"have yet to materialise\" mean?",
+   "options": [
+    "have not happened so far",
+    "are about to open",
+    "have already been seen",
+    "were never planned"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-b0929699",
+   "level": "C1",
+   "skill": "reading",
+   "topic": "reading-attitude",
+   "text": "There is something faintly absurd about a society that sells mindfulness apps to people too busy to sit still for five minutes. The apps themselves may be harmless enough; what troubles me is the assumption that stress is a personal failing to be fixed with a subscription, rather than a symptom of how we organise our working lives.",
+   "stem": "What is the writer's main criticism?",
+   "options": [
+    "Stress is treated as an individual problem instead of a social one.",
+    "Mindfulness apps are dangerous.",
+    "People should pay more for mindfulness.",
+    "Mindfulness does not reduce stress at all."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-e47f69d4",
+   "level": "C1",
+   "skill": "reading",
+   "topic": "reading-attitude",
+   "text": "There is something faintly absurd about a society that sells mindfulness apps to people too busy to sit still for five minutes. The apps themselves may be harmless enough; what troubles me is the assumption that stress is a personal failing to be fixed with a subscription, rather than a symptom of how we organise our working lives.",
+   "stem": "How would you describe the writer's tone?",
+   "options": [
+    "wry and critical",
+    "warmly enthusiastic",
+    "strictly neutral",
+    "openly hostile"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-cdf33bc2",
+   "level": "C1",
+   "skill": "reading",
+   "topic": "reading-gist",
+   "text": "Contrary to popular belief, the \"ten thousand hours\" rule does not guarantee expertise. The original study looked at violinists who had already been selected for an elite academy. It showed that among talented people, practice mattered, not that anyone could become a virtuoso simply by putting in the hours.",
+   "stem": "What is the text mainly arguing?",
+   "options": [
+    "A well-known idea about practice is often misunderstood.",
+    "Practice does not matter for musicians.",
+    "Only violinists can become experts.",
+    "Everyone can become an expert with enough practice."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c1-9dcdfb64",
+   "level": "C1",
+   "skill": "reading",
+   "topic": "reading-detail",
+   "text": "Applicants must hold a valid work permit at the time of application. Those whose permit is being renewed may apply, provided they enclose written confirmation from the immigration authorities that their case is being processed.",
+   "stem": "Who can apply while their permit is being renewed?",
+   "options": [
+    "those who include proof that the renewal is being processed",
+    "anyone who has applied for a renewal",
+    "nobody until the new permit arrives",
+    "only people who already work for the company"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-ab349a76",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "clauses",
+   "text": null,
+   "stem": "___ as it may seem, the theory has been confirmed by experiments.",
+   "options": [
+    "Strange",
+    "Strangely",
+    "How strange",
+    "So strange"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-2621e7e6",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "modals",
+   "text": null,
+   "stem": "The documents ___ have been destroyed; nobody can find them anywhere.",
+   "options": [
+    "may well",
+    "can't",
+    "needn't",
+    "ought"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-3448039e",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "passive",
+   "text": null,
+   "stem": "The suspect is believed ___ the country last week.",
+   "options": [
+    "to have left",
+    "to leave",
+    "leaving",
+    "having left"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-1bfe239f",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "verb-patterns",
+   "text": null,
+   "stem": "She was on the point of ___ when the offer arrived.",
+   "options": [
+    "resigning",
+    "resign",
+    "to resign",
+    "resigned"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-19365b56",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "verb-patterns",
+   "text": null,
+   "stem": "I'd sooner ___ than apologise to him.",
+   "options": [
+    "resign",
+    "resigning",
+    "to resign",
+    "resigned"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-5189fe15",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "quantifiers",
+   "text": null,
+   "stem": "The two proposals differ in ___ respects that comparing them is pointless.",
+   "options": [
+    "so many",
+    "such many",
+    "so much",
+    "such a lot"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-72b8b9a6",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "reported-speech",
+   "text": null,
+   "stem": "The committee recommended that the plan ___ postponed.",
+   "options": [
+    "be",
+    "being",
+    "to be",
+    "been"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-3072b669",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "perfect",
+   "text": null,
+   "stem": "Scarcely had the meeting begun ___ the fire alarm went off.",
+   "options": [
+    "when",
+    "than",
+    "that",
+    "then"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-d5df2928",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "inversion-emphasis",
+   "text": null,
+   "stem": "Little ___ that his decision would change the company's future.",
+   "options": [
+    "did he realise",
+    "he realised",
+    "realised he",
+    "had realised he"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-7ad6465f",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "inversion-emphasis",
+   "text": null,
+   "stem": "So ___ the demand that the tickets sold out in minutes.",
+   "options": [
+    "great was",
+    "great it was",
+    "was great",
+    "much great was"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-29dfd961",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "inversion-emphasis",
+   "text": null,
+   "stem": "Under no circumstances ___ to leave the room during the exam.",
+   "options": [
+    "are candidates allowed",
+    "candidates are allowed",
+    "candidates allowed",
+    "allowed are candidates"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-b78f79a0",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "conditionals",
+   "text": null,
+   "stem": "Were the government ___ the tax, prices would rise sharply.",
+   "options": [
+    "to raise",
+    "raising",
+    "raise",
+    "raised"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-fb0dcdff",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "clauses",
+   "text": null,
+   "stem": "He resigned, ___ surprised no one.",
+   "options": [
+    "which",
+    "what",
+    "that",
+    "it"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-142fa86e",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "clauses",
+   "text": null,
+   "stem": "___ hard she tried, she couldn't open the jar.",
+   "options": [
+    "However",
+    "Whatever",
+    "Although",
+    "So"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-dca8e324",
+   "level": "C2",
+   "skill": "vocabulary",
+   "topic": "idioms",
+   "text": null,
+   "stem": "His plan to retire at forty is just pie in the ___.",
+   "options": [
+    "sky",
+    "oven",
+    "air",
+    "wind"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-a04c7b9a",
+   "level": "C2",
+   "skill": "vocabulary",
+   "topic": "idioms",
+   "text": null,
+   "stem": "The new manager rules with a rod of ___.",
+   "options": [
+    "iron",
+    "steel",
+    "stone",
+    "wood"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-c50e46b8",
+   "level": "C2",
+   "skill": "vocabulary",
+   "topic": "idioms",
+   "text": null,
+   "stem": "Don't take his criticism to heart. He's just ___ off steam.",
+   "options": [
+    "letting",
+    "giving",
+    "putting",
+    "throwing"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-c4619aa8",
+   "level": "C2",
+   "skill": "vocabulary",
+   "topic": "abstract",
+   "text": null,
+   "stem": "The minister's ___ remarks about teachers offended many voters.",
+   "options": [
+    "disparaging",
+    "disputable",
+    "dispensable",
+    "disposable"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-d48cd81f",
+   "level": "C2",
+   "skill": "vocabulary",
+   "topic": "abstract",
+   "text": null,
+   "stem": "Her account of events was ___ by several witnesses.",
+   "options": [
+    "corroborated",
+    "collaborated",
+    "correlated",
+    "coordinated"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-1bdf7f46",
+   "level": "C2",
+   "skill": "vocabulary",
+   "topic": "abstract",
+   "text": null,
+   "stem": "The novel ___ the boundary between fact and fiction.",
+   "options": [
+    "blurs",
+    "blots",
+    "bluffs",
+    "blunts"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-8592cc23",
+   "level": "C2",
+   "skill": "vocabulary",
+   "topic": "word-formation",
+   "text": null,
+   "stem": "Such behaviour is completely ___ for a judge.",
+   "options": [
+    "inappropriate",
+    "unappropriate",
+    "disappropriate",
+    "misappropriate"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-eb3958df",
+   "level": "C2",
+   "skill": "vocabulary",
+   "topic": "collocations",
+   "text": null,
+   "stem": "The proposal met with ___ opposition from local residents.",
+   "options": [
+    "fierce",
+    "hot",
+    "burning",
+    "wild"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-29386a41",
+   "level": "C2",
+   "skill": "vocabulary",
+   "topic": "collocations",
+   "text": null,
+   "stem": "The new findings have ___ doubt on the theory.",
+   "options": [
+    "cast",
+    "laid",
+    "dropped",
+    "placed"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-25ed7731",
+   "level": "C2",
+   "skill": "vocabulary",
+   "topic": "register",
+   "text": null,
+   "stem": "Which expression would sound too informal in an academic essay?",
+   "options": [
+    "loads of",
+    "numerous",
+    "a considerable number of",
+    "a great many"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-44daa9c4",
+   "level": "C2",
+   "skill": "vocabulary",
+   "topic": "phrasal-verbs",
+   "text": null,
+   "stem": "The rumours eventually ___ out to be completely unfounded.",
+   "options": [
+    "turned",
+    "came",
+    "worked",
+    "found"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-fcb739ec",
+   "level": "C2",
+   "skill": "vocabulary",
+   "topic": "linking",
+   "text": null,
+   "stem": "The evidence is limited; ___, the conclusions should be treated with caution.",
+   "options": [
+    "consequently",
+    "notwithstanding",
+    "whereas",
+    "albeit"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-4654252a",
+   "level": "C2",
+   "skill": "reading",
+   "topic": "reading-attitude",
+   "text": "The biography is, on the face of it, exhaustive: eight hundred pages, every letter quoted, every dinner party catalogued. Yet for all its industry, it never quite tells us why its subject mattered. One closes the book knowing a great deal about what she ate and almost nothing about what she thought.",
+   "stem": "What is the reviewer's main criticism?",
+   "options": [
+    "The book is detailed but gives little insight into the subject's ideas.",
+    "The book is too short to be useful.",
+    "The author invented some of the letters.",
+    "The subject is not important enough for a biography."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-28ffc245",
+   "level": "C2",
+   "skill": "reading",
+   "topic": "reading-attitude",
+   "text": "The biography is, on the face of it, exhaustive: eight hundred pages, every letter quoted, every dinner party catalogued. Yet for all its industry, it never quite tells us why its subject mattered. One closes the book knowing a great deal about what she ate and almost nothing about what she thought.",
+   "stem": "\"For all its industry\" suggests that the book is…",
+   "options": [
+    "the result of a great deal of work",
+    "about the history of industry",
+    "commercially very successful",
+    "written in a dry, technical style"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-aec6efa9",
+   "level": "C2",
+   "skill": "reading",
+   "topic": "reading-inference",
+   "text": "Officially, the merger was a union of equals. It was, however, the larger firm's name that went above the door, its chief executive who took the chair, and its software that the combined company adopted. Within a year, most of the smaller firm's senior managers had left.",
+   "stem": "What does the writer suggest about the merger?",
+   "options": [
+    "In reality, the larger firm took over the smaller one.",
+    "Both companies benefited equally.",
+    "The smaller firm's managers were promoted.",
+    "The larger firm's software was abandoned."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-4f39a028",
+   "level": "C2",
+   "skill": "reading",
+   "topic": "reading-inference",
+   "text": "Officially, the merger was a union of equals. It was, however, the larger firm's name that went above the door, its chief executive who took the chair, and its software that the combined company adopted. Within a year, most of the smaller firm's senior managers had left.",
+   "stem": "What is the function of \"Officially\" at the start?",
+   "options": [
+    "to signal that the reality was different",
+    "to show that the information comes from a reliable source",
+    "to emphasise that the merger was legal",
+    "to introduce a quotation"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-14de0cf0",
+   "level": "C2",
+   "skill": "reading",
+   "topic": "reading-gist",
+   "text": "Translation has long been described as a necessary betrayal: to render a poem faithfully word by word is to lose its music, while to recreate its music is to stray from its words. The best translators, it is argued, do not resolve this tension but make it visible, letting the reader sense the original behind the version.",
+   "stem": "Which statement best summarises the text?",
+   "options": [
+    "Good translation accepts and reveals the conflict between meaning and sound.",
+    "Poems cannot be translated at all.",
+    "Word-for-word translation is the most faithful method.",
+    "Readers should learn the original language instead."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "en-c2-74554541",
+   "level": "C2",
+   "skill": "reading",
+   "topic": "reading-vocabulary",
+   "text": "The council's response to the flooding has been, to put it charitably, unhurried: residents waited three weeks for sandbags that arrived after the water had receded.",
+   "stem": "What does \"to put it charitably\" signal?",
+   "options": [
+    "The writer is describing something more kindly than it deserves.",
+    "The council gave money to charity.",
+    "The residents were generous.",
+    "The writer is quoting the council."
+   ],
+   "answer": 0
+  }
+ ],
+ "writing": [
+  {
+   "level": "A1",
+   "task": "Write a short message to a new friend. Tell them your name, where you live, what you do and what you like."
+  },
+  {
+   "level": "A2",
+   "task": "Write an email to a friend about your last weekend. Where did you go, what did you do and how did you feel?"
+  },
+  {
+   "level": "B1",
+   "task": "Some people say it is better to live in a city than in the countryside. Do you agree? Give your opinion with reasons and examples."
+  },
+  {
+   "level": "B2",
+   "task": "Write an essay: \"Social media does more harm than good.\" Discuss both sides and give your own view."
+  },
+  {
+   "level": "C1",
+   "task": "Write an essay: \"Governments should limit how many hours people can work each week.\" Discuss the arguments and reach a reasoned conclusion."
+  },
+  {
+   "level": "C2",
+   "task": "Write an essay: \"Technology has made us more connected but more lonely.\" Evaluate this claim, considering different perspectives."
+  }
+ ]
+}

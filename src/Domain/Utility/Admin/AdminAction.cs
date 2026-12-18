@@ -37,4 +37,6 @@ public enum AdminAction
     // A library material hidden from the library without taking it from those who have it, and brought back
     ArchiveItem = 19,
     UnarchiveItem = 20,
+    // Stuart's chat switched back on for a user before the 24-hour block ran out
+    UnblockStuart = 21,
 }

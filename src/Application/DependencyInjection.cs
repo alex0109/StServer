@@ -45,6 +45,10 @@ public static class DependencyInjection
         services.AddScoped<IWordExerciseService, WordExerciseService>();
         services.AddSingleton(onboardingOptions ?? new Application.Onboarding.OnboardingOptions());
         services.AddScoped<IOnboardingService, OnboardingService>();
+        // The question banks are read from the assembly once
+        services.AddSingleton<Application.LevelTest.LevelTestBanks>();
+        services.AddScoped<ILevelTestService, LevelTestService>();
+        services.AddScoped<ILanguageLevels, LanguageLevelReader>();
         services.AddSingleton(wordTypingOptions ?? new Application.Evaluators.WordTypingOptions());
         services.AddSingleton(telegramOptions ?? new Application.Telegram.TelegramOptions());
         services.AddScoped<ITelegramLinkService, TelegramLinkService>();

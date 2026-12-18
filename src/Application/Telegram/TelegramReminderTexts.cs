@@ -120,7 +120,7 @@ public static class TelegramReminderTexts
 
     private static readonly Daily[] UkDaily =
     [
-        new(due => $"🐦 Тук-тук! Соловейко приніс {due}", "Усе вже чекає в «Сьогодні», лишилося тільки відкрити.", "Кілька хвилин — і день зараховано ✅"),
+        new(due => $"🚪 Тук-тук! Studytracker приніс тобі {due}", "Усе вже чекає в «Сьогодні», лишилося тільки відкрити.", "Кілька хвилин — і день зараховано ✅"),
         new(due => $"🎭 Драма дня: {due} досі не повторено", "Пам'ять — штука ревнива: не навідаєшся сьогодні, і щось тихенько вислизне 🫣",
             "Врятуй ситуацію за п'ять хвилин 💪"),
         new(due => $"💪 Розминка на сьогодні: {due}", "Коротко, по ділу й без поспіху — саме так пам'ять і тренується.", "Ти це вмієш. Погнали! 🚀"),
@@ -131,7 +131,7 @@ public static class TelegramReminderTexts
 
     private static readonly Daily[] NbDaily =
     [
-        new(due => $"🐦 Bank bank! Nattergalen har med seg {due}", "Alt ligger klart i «I dag», du trenger bare å åpne det.", "Noen minutter, så er dagen i boks ✅"),
+        new(due => $"🚪 Bank bank! Studytracker har med seg {due} til deg", "Alt ligger klart i «I dag», du trenger bare å åpne det.", "Noen minutter, så er dagen i boks ✅"),
         new(due => $"🎭 Dagens drama: {due} er fortsatt ikke repetert", "Hukommelsen er sjalu: stikker du ikke innom i dag, sniker noe seg unna 🫣",
             "Redd situasjonen på fem minutter 💪"),
         new(due => $"💪 Dagens oppvarming: {due}", "Kort, konkret og uten stress — sånn trenes hukommelsen.", "Du får dette til. Kjør på! 🚀"),
@@ -142,7 +142,7 @@ public static class TelegramReminderTexts
 
     private static readonly Daily[] EnDaily =
     [
-        new(due => $"🐦 Knock knock! The nightingale brought you {due}", "It's all waiting in Today, you just need to open it.", "A few minutes and today counts ✅"),
+        new(due => $"🚪 Knock knock! Studytracker brought you {due}", "It's all waiting in Today, you just need to open it.", "A few minutes and today counts ✅"),
         new(due => $"🎭 Today's drama: {due}, still not reviewed", "Memory is the jealous type: skip today and something quietly slips away 🫣",
             "Save the day in five minutes 💪"),
         new(due => $"💪 Today's warm-up: {due}", "Short, to the point and no rush. That's how memory gets stronger.", "You've got this. Let's go! 🚀"),
@@ -161,7 +161,7 @@ public static class TelegramReminderTexts
     private static readonly Streak[] UkStreak =
     [
         new(n => $"😱 Серія з {UkOfDays(n)} висить на волосинці!", "До півночі ще є час, але годинник цокає ⏳", "Одне коротке заняття — і драму скасовано."),
-        new(n => $"🐦 Соловейко хвилюється: твоя серія — {UkDays(n)}, а сьогодні ще тиша",
+        new(n => $"😟 Трохи хвилюємося: твоя серія — {UkDays(n)}, а сьогодні ще тиша",
             "Так хочеться, щоб вона жила далі.", "Кілька хвилин — і можна спокійно засинати 🌙"),
         new(n => $"🔥 Уже {UkDays(n)} у серії! Не зупиняйся зараз", "Сьогоднішній день ще не зараховано.", "Коротка сесія — і серія росте далі 📈"),
         new(n => $"🕛 Опівночі серія з {UkOfDays(n)} перетвориться на гарбуз", "Але є чарівне закляття: одне коротке заняття ✨",
@@ -176,7 +176,7 @@ public static class TelegramReminderTexts
     [
         new(n => $"😱 Rekken din på {NbDays(n)} henger i en tynn tråd!", "Det er fortsatt tid før midnatt, men klokka tikker ⏳",
             "Én kort økt, så er dramaet avlyst."),
-        new(n => $"🐦 Nattergalen er bekymret for rekken din på {NbDays(n)}", "Du har ikke studert i dag ennå, og det hadde vært synd å miste den.",
+        new(n => $"😟 Vi er litt bekymret for rekken din på {NbDays(n)}", "Du har ikke studert i dag ennå, og det hadde vært synd å miste den.",
             "Noen minutter, så kan du sove godt 🌙"),
         new(n => $"🔥 Rekken er på {NbDays(n)}! Ikke stopp nå", "Dagen i dag er ikke telt med ennå.", "Én kort økt, så vokser rekken videre 📈"),
         new(n => $"🕛 Ved midnatt blir rekken på {NbDays(n)} til et gresskar", "Men det finnes en trylleformel: én kort økt ✨",
@@ -191,7 +191,7 @@ public static class TelegramReminderTexts
     [
         new(n => $"😱 Your {n}-day streak is hanging by a thread!", "There's still time before midnight, but the clock is ticking ⏳",
             "One short session and the drama is cancelled."),
-        new(n => $"🐦 The nightingale is worried about your {n}-day streak", "No study yet today, and it would be a shame to lose it.",
+        new(n => $"😟 We're a little worried about your {n}-day streak", "No study yet today, and it would be a shame to lose it.",
             "A few minutes and you can sleep easy 🌙"),
         new(n => $"🔥 {EnDays(n)} and counting! Don't stop now", "Today doesn't count yet.", "One short session and the streak keeps growing 📈"),
         new(n => $"🕛 At midnight your {n}-day streak turns into a pumpkin", "But there's a spell for that: one short session ✨",
@@ -249,7 +249,7 @@ public static class TelegramReminderTexts
 
     private static readonly Frame[] UkWeek =
     [
-        new("🐦 Соловейко підбив підсумки твого тижня", "Новий тиждень — нова пісня. Почнемо? 🎶"),
+        new("🗒️ Studytracker підбив підсумки твого тижня", "Новий тиждень — чиста сторінка. Почнемо? ✍️"),
         new("🏁 Тиждень позаду! Ось як він пройшов", "Кожен день із навчанням — ще одна цеглинка у фундамент 🧱"),
         new("📈 Свіжа статистика, ще тепла", "Цифри не брешуть: ти рухаєшся вперед 🚀"),
         new("🎬 У попередніх серіях «Мого тижня»…", "Наступна серія вже сьогодні. Не пропусти! 🍿"),
@@ -258,7 +258,7 @@ public static class TelegramReminderTexts
 
     private static readonly Frame[] NbWeek =
     [
-        new("🐦 Nattergalen har oppsummert uka di", "Ny uke, ny sang. Skal vi begynne? 🎶"),
+        new("🗒️ Studytracker har oppsummert uka di", "Ny uke, blanke ark. Skal vi begynne? ✍️"),
         new("🏁 Uka er over! Slik gikk den", "Hver dag med studier er enda en murstein i grunnmuren 🧱"),
         new("📈 Fersk statistikk, fortsatt varm", "Tallene lyver ikke: du er på vei fremover 🚀"),
         new("🎬 Tidligere i serien «Uka mi» …", "Neste episode starter i dag. Ikke gå glipp av den! 🍿"),
@@ -267,7 +267,7 @@ public static class TelegramReminderTexts
 
     private static readonly Frame[] EnWeek =
     [
-        new("🐦 The nightingale has wrapped up your week", "New week, new song. Shall we begin? 🎶"),
+        new("🗒️ Studytracker has wrapped up your week", "New week, clean page. Shall we begin? ✍️"),
         new("🏁 That's a wrap on the week! Here's how it went", "Every day of study is another brick in the foundation 🧱"),
         new("📈 Fresh stats, still warm", "The numbers don't lie: you're moving forward 🚀"),
         new("🎬 Previously on \"My Week\"…", "The next episode starts today. Don't miss it! 🍿"),

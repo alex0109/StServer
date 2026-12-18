@@ -78,6 +78,10 @@ public static class AccountDataPolicy
         DeleteByUser<FlashcardSession>(),
         // The answers to "set it up for you"
         DeleteByUser<OnboardingProfile>(),
+        // Level tests and the levels they gave; guests' attempts have no user and go with the nightly cleanup
+        new(typeof(LevelTestAttempt), AccountDataAction.Delete, "Level tests the user took",
+            (db, userId, _) => db.LevelTestAttempts.Where(x => x.UserId == userId).ExecuteDeleteAsync()),
+        DeleteByUser<LanguageLevel>(),
         // Sentences and definitions the user wrote, and what AI said about them
         DeleteByUser<WordExerciseAttempt>(),
         DeleteByUser<Result>(),
@@ -99,6 +103,9 @@ public static class AccountDataPolicy
         DeleteByUser<TelegramLink>(),
         DeleteByUser<TelegramLinkToken>(),
         DeleteByUser<UserNotificationSettings>(),
+        // Stuart's limits and the strikes behind them; his chats are never stored
+        DeleteByUser<StuartSecurityEvent>(),
+        DeleteByUser<StuartUserState>(),
         new(typeof(UserProfile), AccountDataAction.Delete,
             "The profile goes; accounts this user's link brought keep the count but no longer point to them",
             async (db, userId, tombstone) =>
