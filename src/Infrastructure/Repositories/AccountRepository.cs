@@ -232,6 +232,31 @@ public class AccountRepository : IAccountRepository
             .Select(a => new ExportWordCheck(a.Id, a.EntryId, a.Exercise, a.Language, a.Answer, a.Verdict, a.Feedback, a.CreatedAt))
             .ToListAsync();
 
+        var levelTests = await _db.LevelTestAttempts.AsNoTracking()
+            .Where(a => a.UserId == userId)
+            .OrderBy(a => a.CreatedAt)
+            .Select(a => new ExportLevelTest(a.Id, a.Language, a.Answers, a.Level, a.CloserTo, a.Breakdown, a.WritingLevel,
+                a.Writing, a.CreatedAt, a.FinishedAt))
+            .ToListAsync();
+
+        var languageLevels = await _db.LanguageLevels.AsNoTracking()
+            .Where(l => l.UserId == userId)
+            .OrderBy(l => l.Language)
+            .Select(l => new ExportLanguageLevel(l.Language, l.Level, l.CloserTo, l.WritingLevel, l.MeasuredAt))
+            .ToListAsync();
+
+        var stuart = await _db.StuartUserStates.AsNoTracking()
+            .Where(s => s.UserId == userId)
+            .Select(s => new ExportStuartState(
+                s.CooldownUntil, s.BlockedUntil, s.FlaggedAt, s.InitiativesOff, s.LastInitiativeAt, s.InitiativesPausedUntil))
+            .FirstOrDefaultAsync();
+
+        var stuartEvents = await _db.StuartSecurityEvents.AsNoTracking()
+            .Where(e => e.UserId == userId)
+            .OrderBy(e => e.CreatedAt)
+            .Select(e => new ExportStuartEvent(e.CreatedAt, e.Category, e.Strikes, e.ClosedConversation))
+            .ToListAsync();
+
         return new AccountExportDto
         {
             ExportedAt = exportedAt,
@@ -265,6 +290,10 @@ public class AccountRepository : IAccountRepository
             Nudges = nudges,
             Onboarding = onboarding,
             WordChecks = wordChecks,
+            LevelTests = levelTests,
+            LanguageLevels = languageLevels,
+            Stuart = stuart,
+            StuartEvents = stuartEvents,
         };
     }
 

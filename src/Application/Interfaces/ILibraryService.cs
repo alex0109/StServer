@@ -30,6 +30,9 @@ public interface ILibraryAdminService
 
     Task<LibraryRequestDetailsDto?> GetRequestAsync(Guid requestId);
 
+    // Published items, or the archive, with the archive date
+    Task<LibraryPageDto> ListItemsAsync(bool archived, string? search, int page, int pageSize);
+
     // The labels given here win; without them the author's suggestion, then the item's own, are used
     Task<LibraryRequestDto?> ApproveAsync(Guid requestId, LibraryLabelsDto? labels = null);
 
@@ -53,4 +56,9 @@ public interface ILibraryAdminService
     Task<List<LibraryCopyStatsDto>> GetCopyStatsAsync();
 
     Task<bool> RemoveItemAsync(Guid itemId);
+
+    // Hidden from the library and brought back; those who already learn from it are not affected
+    Task<LibraryItemSummaryDto?> ArchiveItemAsync(Guid itemId);
+
+    Task<LibraryItemSummaryDto?> UnarchiveItemAsync(Guid itemId);
 }

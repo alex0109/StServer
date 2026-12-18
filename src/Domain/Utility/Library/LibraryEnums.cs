@@ -5,6 +5,9 @@ public enum LibraryItemStatus
     Published = 1,
     // Taken out of the library: hidden, copies already imported stay with their owners
     Removed = 2,
+    // Put away by the owner: hidden from the library and can come back. Copies and groups made from it
+    // keep following it, so it still serves them
+    Archived = 3,
 }
 
 // The marker of a request: what the author asks the library owner to do

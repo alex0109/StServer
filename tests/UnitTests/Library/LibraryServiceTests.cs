@@ -502,6 +502,82 @@ public class LibraryServiceTests
     }
 
     [Fact]
+    public async Task Archive_HidesFromTheLibraryAndComesBackAsItWas()
+    {
+        var item = await PublishedItemAsync();
+        item.ImportsCount = 3;
+
+        var archived = await AsAdmin().ArchiveItemAsync(item.Id);
+
+        archived!.ArchivedAt.ShouldNotBeNull();
+        item.Status.ShouldBe(LibraryItemStatus.Archived);
+        (await AsUser(_reader).GetAsync(item.Id)).ShouldBeNull();
+        (await AsUser(_reader).ImportAsync(item.Id)).ShouldBeNull();
+        (await AsUser(_reader).ListAsync(null, null, 1, 24)).Total.ShouldBe(0);
+        (await AsAdmin().ListItemsAsync(archived: true, null, 1, 24)).Items.Single().Id.ShouldBe(item.Id);
+        (await AsAdmin().ListItemsAsync(archived: false, null, 1, 24)).Total.ShouldBe(0);
+
+        var back = await AsAdmin().UnarchiveItemAsync(item.Id);
+
+        back!.ArchivedAt.ShouldBeNull();
+        item.Status.ShouldBe(LibraryItemStatus.Published);
+        item.ImportsCount.ShouldBe(3);
+        item.Version.ShouldBe(1);
+        (await AsUser(_reader).GetAsync(item.Id)).ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task Archive_KeepsServingCopiesAndGroups()
+    {
+        var item = await PublishedItemAsync();
+
+        await AsAdmin().ArchiveItemAsync(item.Id);
+
+        LibraryRules.IsServed(item).ShouldBeTrue();
+        (await new Application.Sync.LibrarySnapshotSource(_library).LoadAsync(item.Id)).IsGone.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Remove_WorksFromTheArchive()
+    {
+        var item = await PublishedItemAsync();
+        await AsAdmin().ArchiveItemAsync(item.Id);
+
+        (await AsAdmin().RemoveItemAsync(item.Id)).ShouldBeTrue();
+
+        item.Status.ShouldBe(LibraryItemStatus.Removed);
+        (await AsAdmin().UnarchiveItemAsync(item.Id)).ShouldBeNull();
+        (await new Application.Sync.LibrarySnapshotSource(_library).LoadAsync(item.Id)).IsGone.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Import_AnArchivedTitle_UpdatesItAndKeepsItArchived()
+    {
+        var first = await AsAdmin().ImportAsync(ImportOf("German A1", "Old"));
+        await AsAdmin().ArchiveItemAsync(first.Item.Id);
+
+        var second = await AsAdmin().ImportAsync(ImportOf("German A1", "New"));
+
+        second.Created.ShouldBeFalse();
+        second.Item.Id.ShouldBe(first.Item.Id);
+        second.Item.ArchivedAt.ShouldNotBeNull();
+        var item = _library.Items.Single();
+        item.Status.ShouldBe(LibraryItemStatus.Archived);
+        item.Version.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task Archive_OnlyPublishedItems()
+    {
+        var item = await PublishedItemAsync();
+        await AsAdmin().RemoveItemAsync(item.Id);
+
+        (await AsAdmin().ArchiveItemAsync(item.Id)).ShouldBeNull();
+        (await AsAdmin().ArchiveItemAsync(Guid.NewGuid())).ShouldBeNull();
+        item.Status.ShouldBe(LibraryItemStatus.Removed);
+    }
+
+    [Fact]
     public async Task Import_BrokenMaterial_PublishesNothing()
     {
         await Should.ThrowAsync<BadRequestException>(() => AsAdmin().ImportAsync(ImportOf(new string('a', 71))));
@@ -662,9 +738,19 @@ public class LibraryServiceTests
         public Task<List<Guid>> GetPublishedItemIdsAsync() =>
             Task.FromResult(Items.Where(x => x.Status == LibraryItemStatus.Published).Select(x => x.Id).ToList());
 
-        public Task<LibraryItem?> GetPublishedItemAsync(Guid authorUserId, string title) =>
-            Task.FromResult(Items.FirstOrDefault(x =>
-                x.AuthorUserId == authorUserId && x.Title == title && x.Status == LibraryItemStatus.Published));
+        public Task<(List<LibraryItemSummaryDto> Items, int Total)> ListForAdminAsync(
+            Guid userId, LibraryItemStatus status, string? search, int skip, int take)
+        {
+            var items = Items.Where(x => x.Status == status).Select(x => LibraryRules.ToSummaryDto(x, userId, false)).ToList();
+            return Task.FromResult((items.Skip(skip).Take(take).ToList(), items.Count));
+        }
+
+        public Task<LibraryItem?> GetOwnItemAsync(Guid authorUserId, string title) =>
+            Task.FromResult(Items
+                .Where(x => x.AuthorUserId == authorUserId && x.Title == title
+                            && x.Status is LibraryItemStatus.Published or LibraryItemStatus.Archived)
+                .OrderBy(x => x.Status == LibraryItemStatus.Published ? 0 : 1)
+                .FirstOrDefault());
 
         public Task<bool> HasImportedAsync(Guid itemId, Guid userId) => Task.FromResult(false);
 

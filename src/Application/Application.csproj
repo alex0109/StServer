@@ -23,6 +23,10 @@
   <ItemGroup>
     <!-- Library topics for essays shipped with the app; EssayPromptSeeder adds the missing ones on start -->
     <EmbeddedResource Include="Essays\Seed\essay-prompts.json" LogicalName="Application.Essays.Seed.essay-prompts.json" />
+    <!-- Stuart's system prompt; a new version is a new file, so a reply can be traced to the prompt it had -->
+    <EmbeddedResource Include="Stuart\Resources\stuart-system-prompt.v1.md" LogicalName="Application.Stuart.stuart-system-prompt.v1.md" />
+    <!-- Question banks of the level test, one per language, built by library-content/level-test/build.py -->
+    <EmbeddedResource Include="LevelTest\Bank\*.json" LogicalName="Application.LevelTest.Bank.%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

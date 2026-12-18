@@ -99,7 +99,7 @@ public class StudyGroupService : IStudyGroupService
         if (type == SyncSourceType.Library)
         {
             var item = await _library.GetItemAsync(sourceId);
-            if (item is not { Status: LibraryItemStatus.Published })
+            if (!LibraryRules.IsServed(item))
                 throw new ConflictException("The library material is no longer published");
             title = item.Title;
         }
@@ -399,7 +399,7 @@ public class StudyGroupService : IStudyGroupService
         if (group.SourceType == SyncSourceType.Library)
         {
             item = await _library.GetItemAsync(group.SourceId);
-            if (item is not { Status: LibraryItemStatus.Published })
+            if (!LibraryRules.IsServed(item))
                 throw new ConflictException("The library material is no longer published");
         }
         else

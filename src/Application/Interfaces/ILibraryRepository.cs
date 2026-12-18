@@ -13,6 +13,10 @@ public interface ILibraryRepository
     Task<(List<LibraryItemSummaryDto> Items, int Total)> ListPublishedAsync(
         Guid? userId, string? search, MaterialType? type, int skip, int take, string? language = null);
 
+    // For the admin panel: items with this status, the archive included
+    Task<(List<LibraryItemSummaryDto> Items, int Total)> ListForAdminAsync(
+        Guid userId, LibraryItemStatus status, string? search, int skip, int take);
+
     Task<LibraryItem?> GetItemAsync(Guid itemId);
 
     Task<List<Guid>> GetPublishedItemIdsAsync();
@@ -20,7 +24,8 @@ public interface ILibraryRepository
     // Copies of every item that has any, counted by how they follow it
     Task<List<LibraryCopyStatsDto>> GetCopyStatsAsync();
 
-    Task<LibraryItem?> GetPublishedItemAsync(Guid authorUserId, string title);
+    // The author's published or archived item of this title: importing the same title updates it
+    Task<LibraryItem?> GetOwnItemAsync(Guid authorUserId, string title);
 
     Task<bool> HasImportedAsync(Guid itemId, Guid userId);
 

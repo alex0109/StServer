@@ -27,6 +27,8 @@ public class LibraryItemSummaryDto
     // "Start learning" opens a material the user already has: a copy, or for the author the original they sent.
     // An author without either (an admin who imported the file, or whose original is deleted) gets a new copy
     public bool HasMaterial { get; set; }
+    // Only in the admin list: when the owner put it in the archive. The public library never shows archived items
+    public DateTime? ArchivedAt { get; set; }
 }
 
 public class LibraryItemDto : LibraryItemSummaryDto

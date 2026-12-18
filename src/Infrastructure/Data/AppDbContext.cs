@@ -67,9 +67,29 @@ public class AppDbContext : DbContext
     public DbSet<EssayReview> EssayReviews => Set<EssayReview>();
     public DbSet<EssayCorrection> EssayCorrections => Set<EssayCorrection>();
     public DbSet<EssayPrompt> EssayPrompts => Set<EssayPrompt>();
-    
+    public DbSet<LevelTestAttempt> LevelTestAttempts => Set<LevelTestAttempt>();
+    public DbSet<LanguageLevel> LanguageLevels => Set<LanguageLevel>();
+    public DbSet<StuartSecurityEvent> StuartSecurityEvents => Set<StuartSecurityEvent>();
+    public DbSet<StuartUserState> StuartUserStates => Set<StuartUserState>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // Answers come one at a time; two sent at once must not both count, so a save checks UpdatedAt
+        modelBuilder.Entity<LevelTestAttempt>(entity =>
+        {
+            entity.Property(x => x.Id).ValueGeneratedNever();
+            entity.Property(x => x.Answers).HasColumnType("jsonb");
+            entity.Property(x => x.Breakdown).HasColumnType("jsonb");
+            entity.Property(x => x.Writing).HasColumnType("jsonb");
+            entity.Property(x => x.UpdatedAt).IsConcurrencyToken();
+            entity.HasIndex(x => new { x.UserId, x.FinishedAt });
+            // The cleanup looks for old guests' and unfinished attempts
+            entity.HasIndex(x => x.CreatedAt);
+        });
+
+        // One level per user and language
+        modelBuilder.Entity<LanguageLevel>().HasKey(x => new { x.UserId, x.Language });
+
         modelBuilder.Entity<Material>()
             .Property(x => x.Id)
             .HasDefaultValueSql("gen_random_uuid()");
@@ -743,6 +763,22 @@ public class AppDbContext : DbContext
                 .ValueGeneratedNever();
 
             entity.HasIndex(x => x.CreatedAt);
+        });
+
+        // Stuart's security log: no message content, deleted after 90 days
+        modelBuilder.Entity<StuartSecurityEvent>(entity =>
+        {
+            entity.Property(x => x.Id).ValueGeneratedNever();
+            entity.Property(x => x.Category).HasMaxLength(40);
+            entity.HasIndex(x => new { x.UserId, x.CreatedAt });
+            entity.HasIndex(x => x.CreatedAt);
+        });
+
+        modelBuilder.Entity<StuartUserState>(entity =>
+        {
+            entity.HasKey(x => x.UserId);
+            entity.Property(x => x.UserId).ValueGeneratedNever();
+            entity.HasIndex(x => x.FlaggedAt);
         });
 
         modelBuilder.Entity<FeedbackSubmission>(entity =>

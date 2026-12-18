@@ -24,6 +24,7 @@ public static class DependencyInjection
     {
         services.AddScoped<IMaterialRepository, MaterialRepository>();
         services.AddScoped<IOnboardingRepository, OnboardingRepository>();
+        services.AddScoped<ILevelTestRepository, LevelTestRepository>();
         services.AddScoped<IWordExerciseRepository, WordExerciseRepository>();
         services.AddScoped<IQuestionRepository, QuestionRepository>();
         services.AddScoped<IAssessmentRepository, AssessmentRepository>();

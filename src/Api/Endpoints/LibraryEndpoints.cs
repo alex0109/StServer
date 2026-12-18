@@ -34,12 +34,16 @@ public static class LibraryEndpoints
         admin.MapGet("/requests/{requestId:guid}", AdminRequest);
         admin.MapPost("/requests/{requestId:guid}/approve", Approve);
         admin.MapPost("/requests/{requestId:guid}/reject", Reject);
+        // The owner's list sees the archive too; the public list above never does
+        admin.MapGet("/items", AdminItems);
         admin.MapPost("/items", Publish);
         admin.MapPost("/items/import", ImportItem)
             .WithBodyLimit(RequestLimits.LibraryImportBodyBytes);
         admin.MapPost("/items/import/preview", PreviewImportItem)
             .WithBodyLimit(RequestLimits.LibraryImportBodyBytes);
         admin.MapDelete("/items/{itemId:guid}", Remove);
+        admin.MapPost("/items/{itemId:guid}/archive", Archive);
+        admin.MapPost("/items/{itemId:guid}/unarchive", Unarchive);
         admin.MapPut("/items/{itemId:guid}/labels", SetLabels);
         // Once, for snapshots published before keys: a dry run by default, the real run must say so
         admin.MapPost("/keys", AssignKeys);
@@ -69,6 +73,10 @@ public static class LibraryEndpoints
 
         static async Task<IResult> CancelRequest(Guid requestId, ILibraryService service) =>
             await service.CancelRequestAsync(requestId) ? TypedResults.NoContent() : TypedResults.NotFound();
+
+        static async Task<IResult> AdminItems(
+            ILibraryAdminService service, bool archived = false, string? search = null, int page = 1, int pageSize = 24) =>
+            TypedResults.Ok(await service.ListItemsAsync(archived, search, page, pageSize));
 
         static async Task<IResult> AdminRequests(ILibraryAdminService service, LibraryRequestStatus? status = LibraryRequestStatus.Pending) =>
             TypedResults.Ok(await service.GetRequestsAsync(status));
@@ -160,6 +168,22 @@ public static class LibraryEndpoints
 
             await audit.RecordAsync(AdminAction.RemoveItem, itemId);
             return TypedResults.NoContent();
+        }
+
+        static async Task<IResult> Archive(Guid itemId, ILibraryAdminService service, IAdminAudit audit)
+        {
+            if (await service.ArchiveItemAsync(itemId) is not { } item) return TypedResults.NotFound();
+
+            await audit.RecordAsync(AdminAction.ArchiveItem, item.Id, item.Title);
+            return TypedResults.Ok(item);
+        }
+
+        static async Task<IResult> Unarchive(Guid itemId, ILibraryAdminService service, IAdminAudit audit)
+        {
+            if (await service.UnarchiveItemAsync(itemId) is not { } item) return TypedResults.NotFound();
+
+            await audit.RecordAsync(AdminAction.UnarchiveItem, item.Id, item.Title);
+            return TypedResults.Ok(item);
         }
     }
 }

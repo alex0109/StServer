@@ -1,8 +1,10 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Application.DTOs.Library;
 using Application.Exceptions;
 using Domain.Entities;
+using Domain.Utility.Library;
 
 namespace Application.Library;
 
@@ -13,6 +15,10 @@ public static partial class LibraryRules
     public const int MaxCommentLength = 500;
     // Content with pasted images can be large; the library is not file storage
     public const int MaxSnapshotLength = 5_000_000;
+
+    // Copies and groups made from an item keep following it in the archive too; only removal ends that
+    public static bool IsServed([NotNullWhen(true)] LibraryItem? item) =>
+        item is { Status: LibraryItemStatus.Published or LibraryItemStatus.Archived };
 
     // Letters (any alphabet), digits, spaces and _ . ' -, starting with a letter or digit, 2 to 40 long
     [GeneratedRegex(@"^[\p{L}\p{N}][\p{L}\p{N} _.'\-]{1,39}$")]
@@ -97,6 +103,7 @@ public static partial class LibraryRules
         IsMine = item.AuthorUserId == userId,
         IsImported = isImported,
         HasMaterial = hasMaterial,
+        ArchivedAt = item.ArchivedAt,
     };
 
     // Takes the snapshot's title, type and counts into the item

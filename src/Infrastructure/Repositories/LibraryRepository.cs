@@ -39,49 +39,68 @@ public class LibraryRepository : ILibraryRepository
         if (language is not null)
             query = query.Where(x => x.Language == language);
 
-        if (search is not null)
-        {
-            var pattern = $"%{EscapeLike(search)}%";
-            query = query.Where(x =>
-                EF.Functions.ILike(x.Title, pattern, "\\") || EF.Functions.ILike(x.AuthorNickname, pattern, "\\"));
-        }
+        query = Search(query, search);
 
         if (type is not null)
             query = query.Where(x => x.Type == type);
 
         var total = await query.CountAsync();
 
-        var items = await query
-            .OrderByDescending(x => x.PublishedAt)
-            .ThenBy(x => x.Id)
-            .Skip(skip)
-            .Take(take)
-            .Select(x => new LibraryItemSummaryDto
-            {
-                Id = x.Id,
-                Title = x.Title,
-                Type = x.Type,
-                AuthorNickname = x.AuthorNickname,
-                NotesCount = x.NotesCount,
-                QuestionsCount = x.QuestionsCount,
-                DictionariesCount = x.DictionariesCount,
-                WordsCount = x.WordsCount,
-                ImportsCount = x.ImportsCount,
-                Language = x.Language,
-                Level = x.Level,
-                ExamFormat = x.ExamFormat,
-                PublishedAt = x.PublishedAt,
-                UpdatedAt = x.UpdatedAt,
-                IsMine = x.AuthorUserId == userId,
-                IsImported = _db.Materials.Any(m => m.UserId == userId && m.ImportedFromLibraryItemId == x.Id),
-                // As FindCopyAsync: a copy, or the author's original
-                HasMaterial = _db.Materials.Any(m => m.UserId == userId
-                                                     && (m.ImportedFromLibraryItemId == x.Id || m.Id == x.SourceMaterialId)),
-            })
+        var items = await Summaries(query.OrderByDescending(x => x.PublishedAt).ThenBy(x => x.Id).Skip(skip).Take(take), userId)
             .ToListAsync();
 
         return (items, total);
     }
+
+    // The owner's list: published or archived, the archive newest first
+    public async Task<(List<LibraryItemSummaryDto> Items, int Total)> ListForAdminAsync(
+        Guid userId, LibraryItemStatus status, string? search, int skip, int take)
+    {
+        var query = Search(_db.LibraryItems.Where(x => x.Status == status), search);
+        var total = await query.CountAsync();
+
+        var ordered = status == LibraryItemStatus.Archived
+            ? query.OrderByDescending(x => x.ArchivedAt).ThenByDescending(x => x.PublishedAt)
+            : query.OrderByDescending(x => x.PublishedAt);
+
+        var items = await Summaries(ordered.ThenBy(x => x.Id).Skip(skip).Take(take), userId).ToListAsync();
+
+        return (items, total);
+    }
+
+    private static IQueryable<LibraryItem> Search(IQueryable<LibraryItem> query, string? search)
+    {
+        if (search is null) return query;
+
+        var pattern = $"%{EscapeLike(search)}%";
+        return query.Where(x =>
+            EF.Functions.ILike(x.Title, pattern, "\\") || EF.Functions.ILike(x.AuthorNickname, pattern, "\\"));
+    }
+
+    private IQueryable<LibraryItemSummaryDto> Summaries(IQueryable<LibraryItem> query, Guid? userId) =>
+        query.Select(x => new LibraryItemSummaryDto
+        {
+            Id = x.Id,
+            Title = x.Title,
+            Type = x.Type,
+            AuthorNickname = x.AuthorNickname,
+            NotesCount = x.NotesCount,
+            QuestionsCount = x.QuestionsCount,
+            DictionariesCount = x.DictionariesCount,
+            WordsCount = x.WordsCount,
+            ImportsCount = x.ImportsCount,
+            Language = x.Language,
+            Level = x.Level,
+            ExamFormat = x.ExamFormat,
+            PublishedAt = x.PublishedAt,
+            UpdatedAt = x.UpdatedAt,
+            IsMine = x.AuthorUserId == userId,
+            IsImported = _db.Materials.Any(m => m.UserId == userId && m.ImportedFromLibraryItemId == x.Id),
+            // As FindCopyAsync: a copy, or the author's original
+            HasMaterial = _db.Materials.Any(m => m.UserId == userId
+                                                 && (m.ImportedFromLibraryItemId == x.Id || m.Id == x.SourceMaterialId)),
+            ArchivedAt = x.ArchivedAt,
+        });
 
     public Task<LibraryItem?> GetItemAsync(Guid itemId) =>
         _db.LibraryItems.FirstOrDefaultAsync(x => x.Id == itemId);
@@ -131,9 +150,14 @@ public class LibraryRepository : ILibraryRepository
             .ToList();
     }
 
-    public Task<LibraryItem?> GetPublishedItemAsync(Guid authorUserId, string title) =>
-        _db.LibraryItems.FirstOrDefaultAsync(x =>
-            x.AuthorUserId == authorUserId && x.Title == title && x.Status == LibraryItemStatus.Published);
+    // A published one first: an archived twin of the same title is older
+    public Task<LibraryItem?> GetOwnItemAsync(Guid authorUserId, string title) =>
+        _db.LibraryItems
+            .Where(x => x.AuthorUserId == authorUserId && x.Title == title
+                        && (x.Status == LibraryItemStatus.Published || x.Status == LibraryItemStatus.Archived))
+            .OrderBy(x => x.Status == LibraryItemStatus.Published ? 0 : 1)
+            .ThenByDescending(x => x.ArchivedAt)
+            .FirstOrDefaultAsync();
 
     public Task<bool> HasImportedAsync(Guid itemId, Guid userId) =>
         _db.Materials.AnyAsync(m => m.UserId == userId && m.ImportedFromLibraryItemId == itemId);

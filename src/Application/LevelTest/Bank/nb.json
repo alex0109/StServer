@@ -1,0 +1,3386 @@
+{
+ "language": "nb",
+ "version": "1a9ee8a37bb9",
+ "topics": [
+  {
+   "key": "present-tenses",
+   "names": {
+    "uk": "Теперішній час",
+    "en-GB": "Present tense",
+    "nb": "Presens"
+   }
+  },
+  {
+   "key": "past-tenses",
+   "names": {
+    "uk": "Минулий час",
+    "en-GB": "Past tense",
+    "nb": "Preteritum"
+   }
+  },
+  {
+   "key": "perfect",
+   "names": {
+    "uk": "Перфект і плюсквамперфект",
+    "en-GB": "Perfect tenses",
+    "nb": "Perfektum og pluskvamperfektum"
+   }
+  },
+  {
+   "key": "future",
+   "names": {
+    "uk": "Майбутній час",
+    "en-GB": "Future forms",
+    "nb": "Framtid"
+   }
+  },
+  {
+   "key": "noun-forms",
+   "names": {
+    "uk": "Рід і форми іменників",
+    "en-GB": "Noun gender and forms",
+    "nb": "Kjønn og bøying av substantiv"
+   }
+  },
+  {
+   "key": "adjectives",
+   "names": {
+    "uk": "Узгодження прикметників",
+    "en-GB": "Adjective agreement",
+    "nb": "Bøying av adjektiv"
+   }
+  },
+  {
+   "key": "pronouns",
+   "names": {
+    "uk": "Займенники (зокрема sin і seg)",
+    "en-GB": "Pronouns (including sin and seg)",
+    "nb": "Pronomen (også sin og seg)"
+   }
+  },
+  {
+   "key": "possessives",
+   "names": {
+    "uk": "Присвійні займенники",
+    "en-GB": "Possessives",
+    "nb": "Eiendomsord"
+   }
+  },
+  {
+   "key": "word-order",
+   "names": {
+    "uk": "Порядок слів",
+    "en-GB": "Word order",
+    "nb": "Ordstilling"
+   }
+  },
+  {
+   "key": "prepositions",
+   "names": {
+    "uk": "Прийменники",
+    "en-GB": "Prepositions",
+    "nb": "Preposisjoner"
+   }
+  },
+  {
+   "key": "modals",
+   "names": {
+    "uk": "Модальні дієслова",
+    "en-GB": "Modal verbs",
+    "nb": "Modalverb"
+   }
+  },
+  {
+   "key": "comparison",
+   "names": {
+    "uk": "Ступені порівняння",
+    "en-GB": "Comparatives and superlatives",
+    "nb": "Gradbøying"
+   }
+  },
+  {
+   "key": "questions-negation",
+   "names": {
+    "uk": "Питання й заперечення",
+    "en-GB": "Questions and negatives",
+    "nb": "Spørsmål og nektelse"
+   }
+  },
+  {
+   "key": "quantifiers",
+   "names": {
+    "uk": "Слова кількості",
+    "en-GB": "Quantifiers",
+    "nb": "Mengdeord"
+   }
+  },
+  {
+   "key": "verb-patterns",
+   "names": {
+    "uk": "Інфінітив з «å» і без",
+    "en-GB": "Infinitive with and without «å»",
+    "nb": "Infinitiv med og uten «å»"
+   }
+  },
+  {
+   "key": "conditionals",
+   "names": {
+    "uk": "Умовні речення",
+    "en-GB": "Conditionals",
+    "nb": "Vilkårssetninger"
+   }
+  },
+  {
+   "key": "passive",
+   "names": {
+    "uk": "Пасив",
+    "en-GB": "Passive voice",
+    "nb": "Passiv"
+   }
+  },
+  {
+   "key": "reported-speech",
+   "names": {
+    "uk": "Непряма мова",
+    "en-GB": "Reported speech",
+    "nb": "Indirekte tale"
+   }
+  },
+  {
+   "key": "clauses",
+   "names": {
+    "uk": "Підрядні речення й сполучники",
+    "en-GB": "Clauses and conjunctions",
+    "nb": "Leddsetninger og konjunksjoner"
+   }
+  },
+  {
+   "key": "everyday",
+   "names": {
+    "uk": "Побут",
+    "en-GB": "Everyday life",
+    "nb": "Hverdagen"
+   }
+  },
+  {
+   "key": "people-feelings",
+   "names": {
+    "uk": "Люди й почуття",
+    "en-GB": "People and feelings",
+    "nb": "Mennesker og følelser"
+   }
+  },
+  {
+   "key": "work-study",
+   "names": {
+    "uk": "Робота й навчання",
+    "en-GB": "Work and study",
+    "nb": "Jobb og studier"
+   }
+  },
+  {
+   "key": "travel-places",
+   "names": {
+    "uk": "Подорожі й місця",
+    "en-GB": "Travel and places",
+    "nb": "Reise og steder"
+   }
+  },
+  {
+   "key": "collocations",
+   "names": {
+    "uk": "Сталі сполучення",
+    "en-GB": "Collocations",
+    "nb": "Faste ordforbindelser"
+   }
+  },
+  {
+   "key": "phrasal-verbs",
+   "names": {
+    "uk": "Дієслова з частками",
+    "en-GB": "Particle verbs",
+    "nb": "Partikkelverb"
+   }
+  },
+  {
+   "key": "word-formation",
+   "names": {
+    "uk": "Словотвір",
+    "en-GB": "Word formation",
+    "nb": "Orddannelse"
+   }
+  },
+  {
+   "key": "idioms",
+   "names": {
+    "uk": "Ідіоми",
+    "en-GB": "Idioms",
+    "nb": "Idiomer"
+   }
+  },
+  {
+   "key": "linking",
+   "names": {
+    "uk": "Слова-зв'язки",
+    "en-GB": "Linking words",
+    "nb": "Bindeord"
+   }
+  },
+  {
+   "key": "abstract",
+   "names": {
+    "uk": "Абстрактна лексика",
+    "en-GB": "Abstract vocabulary",
+    "nb": "Abstrakt ordforråd"
+   }
+  },
+  {
+   "key": "register",
+   "names": {
+    "uk": "Стиль і регістр",
+    "en-GB": "Register and style",
+    "nb": "Stil og register"
+   }
+  },
+  {
+   "key": "reading-detail",
+   "names": {
+    "uk": "Деталі в тексті",
+    "en-GB": "Reading for detail",
+    "nb": "Detaljer i teksten"
+   }
+  },
+  {
+   "key": "reading-gist",
+   "names": {
+    "uk": "Головна думка",
+    "en-GB": "Main idea",
+    "nb": "Hovedpoenget"
+   }
+  },
+  {
+   "key": "reading-inference",
+   "names": {
+    "uk": "Висновки з тексту",
+    "en-GB": "Reading between the lines",
+    "nb": "Å lese mellom linjene"
+   }
+  },
+  {
+   "key": "reading-attitude",
+   "names": {
+    "uk": "Позиція автора",
+    "en-GB": "Writer's attitude",
+    "nb": "Forfatterens holdning"
+   }
+  },
+  {
+   "key": "reading-vocabulary",
+   "names": {
+    "uk": "Слово в контексті",
+    "en-GB": "Words in context",
+    "nb": "Ord i kontekst"
+   }
+  }
+ ],
+ "items": [
+  {
+   "id": "nb-a1-1df8ed81",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "noun-forms",
+   "text": null,
+   "stem": "Vi bor i ___ hus.",
+   "options": [
+    "et",
+    "en",
+    "den"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-73f29cd7",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "noun-forms",
+   "text": null,
+   "stem": "Jeg har to ___.",
+   "options": [
+    "barn",
+    "barna",
+    "barner",
+    "barnen"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-dd7f0c94",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "pronouns",
+   "text": null,
+   "stem": "Dette er broren min. ___ er lærer.",
+   "options": [
+    "Han",
+    "Hun",
+    "Ham",
+    "Hans"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-f22d2562",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "possessives",
+   "text": null,
+   "stem": "Dette er bilen ___.",
+   "options": [
+    "min",
+    "mitt",
+    "mine",
+    "meg"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-8900cebc",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "prepositions",
+   "text": null,
+   "stem": "Vi ses ___ mandag.",
+   "options": [
+    "på",
+    "i",
+    "om",
+    "til"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-eef73af8",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "prepositions",
+   "text": null,
+   "stem": "Hun kommer ___ Polen.",
+   "options": [
+    "fra",
+    "til",
+    "av",
+    "på"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-cb22cffd",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "word-order",
+   "text": null,
+   "stem": "I dag ___ på jobb.",
+   "options": [
+    "går jeg",
+    "jeg går",
+    "jeg gå",
+    "gå jeg"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-ed8c240c",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "modals",
+   "text": null,
+   "stem": "Jeg kan ___ norsk.",
+   "options": [
+    "snakke",
+    "snakker",
+    "å snakke",
+    "snakket"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-e2dbeab8",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "past-tenses",
+   "text": null,
+   "stem": "I går ___ jeg hjemme.",
+   "options": [
+    "var",
+    "er",
+    "være",
+    "vært"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-6f6e4852",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "present-tenses",
+   "text": null,
+   "stem": "Jeg ___ i Oslo.",
+   "options": [
+    "bor",
+    "bo",
+    "å bo",
+    "boer"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-0341f4ef",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "present-tenses",
+   "text": null,
+   "stem": "Hva ___ du?",
+   "options": [
+    "heter",
+    "hete",
+    "å hete",
+    "hetet"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-7fb3935d",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "questions-negation",
+   "text": null,
+   "stem": "___ du norsk?",
+   "options": [
+    "Snakker",
+    "Snakke",
+    "Å snakke",
+    "Snakk"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-45cbe784",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "questions-negation",
+   "text": null,
+   "stem": "Jeg drikker ___ kaffe.",
+   "options": [
+    "ikke",
+    "nei",
+    "uten",
+    "ingenting"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-36ca5b13",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "questions-negation",
+   "text": null,
+   "stem": "___ bor du? – I Bergen.",
+   "options": [
+    "Hvor",
+    "Hva",
+    "Hvem",
+    "Når"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-bbf013f4",
+   "level": "A1",
+   "skill": "grammar",
+   "topic": "noun-forms",
+   "text": null,
+   "stem": "Jeg har ___ katt.",
+   "options": [
+    "en",
+    "et",
+    "den"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-14544fba",
+   "level": "A1",
+   "skill": "vocabulary",
+   "topic": "everyday",
+   "text": null,
+   "stem": "Jeg er sulten. Jeg vil spise en ___.",
+   "options": [
+    "brødskive",
+    "stol",
+    "avis",
+    "billett"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-edbf3846",
+   "level": "A1",
+   "skill": "vocabulary",
+   "topic": "everyday",
+   "text": null,
+   "stem": "Det motsatte av «varm» er ___.",
+   "options": [
+    "kald",
+    "stor",
+    "våt",
+    "ny"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-45b8988e",
+   "level": "A1",
+   "skill": "vocabulary",
+   "topic": "people-feelings",
+   "text": null,
+   "stem": "Mammas bror er min ___.",
+   "options": [
+    "onkel",
+    "tante",
+    "fetter",
+    "bestefar"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-12786d41",
+   "level": "A1",
+   "skill": "vocabulary",
+   "topic": "everyday",
+   "text": null,
+   "stem": "Om morgenen spiser vi ___.",
+   "options": [
+    "frokost",
+    "middag",
+    "seng",
+    "kjøkken"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-351d088e",
+   "level": "A1",
+   "skill": "vocabulary",
+   "topic": "travel-places",
+   "text": null,
+   "stem": "Du kan kjøpe medisin på ___.",
+   "options": [
+    "apoteket",
+    "biblioteket",
+    "kinoen",
+    "svømmehallen"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-e81ab691",
+   "level": "A1",
+   "skill": "vocabulary",
+   "topic": "everyday",
+   "text": null,
+   "stem": "Det regner. Ta med deg ___!",
+   "options": [
+    "paraply",
+    "solbriller",
+    "håndkle",
+    "billett"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-ebe15502",
+   "level": "A1",
+   "skill": "vocabulary",
+   "topic": "work-study",
+   "text": null,
+   "stem": "En ___ jobber på sykehus og hjelper syke mennesker.",
+   "options": [
+    "sykepleier",
+    "pilot",
+    "servitør",
+    "bonde"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-26b8b56b",
+   "level": "A1",
+   "skill": "vocabulary",
+   "topic": "everyday",
+   "text": null,
+   "stem": "Det er sju dager i en ___.",
+   "options": [
+    "uke",
+    "måned",
+    "time",
+    "dag"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-02e59175",
+   "level": "A1",
+   "skill": "vocabulary",
+   "topic": "everyday",
+   "text": null,
+   "stem": "Jeg dusjer på ___.",
+   "options": [
+    "badet",
+    "soverommet",
+    "garasjen",
+    "stua"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-78fddfc2",
+   "level": "A1",
+   "skill": "vocabulary",
+   "topic": "travel-places",
+   "text": null,
+   "stem": "Unnskyld, hvor er ___? Jeg skal ta toget.",
+   "options": [
+    "jernbanestasjonen",
+    "flyplassen",
+    "havna",
+    "bensinstasjonen"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-e5b6a785",
+   "level": "A1",
+   "skill": "vocabulary",
+   "topic": "people-feelings",
+   "text": null,
+   "stem": "Hun er veldig ___. Hun er 1,90 meter.",
+   "options": [
+    "høy",
+    "tung",
+    "gammel",
+    "tykk"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-d563b868",
+   "level": "A1",
+   "skill": "vocabulary",
+   "topic": "everyday",
+   "text": null,
+   "stem": "Når står du ___ om morgenen?",
+   "options": [
+    "opp",
+    "ned",
+    "ut",
+    "inn"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-43ddde39",
+   "level": "A1",
+   "skill": "vocabulary",
+   "topic": "work-study",
+   "text": null,
+   "stem": "Jeg låner bøker på ___.",
+   "options": [
+    "biblioteket",
+    "svømmehallen",
+    "bakeriet",
+    "garasjen"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-5574d262",
+   "level": "A1",
+   "skill": "reading",
+   "topic": "reading-detail",
+   "text": "Hei Tom! Jeg sitter på kafeen ved siden av parken. Kan du komme klokka tre? Jeg har på meg en rød jakke.\nLise",
+   "stem": "Hvor er Lise?",
+   "options": [
+    "på en kafé",
+    "i parken",
+    "hjemme",
+    "på stasjonen"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-1d8c1eca",
+   "level": "A1",
+   "skill": "reading",
+   "topic": "reading-detail",
+   "text": "Hei Tom! Jeg sitter på kafeen ved siden av parken. Kan du komme klokka tre? Jeg har på meg en rød jakke.\nLise",
+   "stem": "Hva har Lise på seg?",
+   "options": [
+    "en rød jakke",
+    "en rød lue",
+    "en blå jakke",
+    "en svart kjole"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-56646155",
+   "level": "A1",
+   "skill": "reading",
+   "topic": "reading-detail",
+   "text": "ÅPNINGSTIDER\nMandag–fredag: 9–18\nLørdag: 10–16\nSøndag: stengt",
+   "stem": "Når er butikken stengt hele dagen?",
+   "options": [
+    "på søndag",
+    "på lørdag",
+    "på mandag",
+    "på fredag"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-d1c609da",
+   "level": "A1",
+   "skill": "reading",
+   "topic": "reading-detail",
+   "text": "ÅPNINGSTIDER\nMandag–fredag: 9–18\nLørdag: 10–16\nSøndag: stengt",
+   "stem": "Kan du handle der klokka 17 på lørdag?",
+   "options": [
+    "Nei, butikken stenger klokka 16.",
+    "Ja, den er åpen til 18.",
+    "Ja, den er åpen hele dagen."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-1b47f6b2",
+   "level": "A1",
+   "skill": "reading",
+   "topic": "reading-gist",
+   "text": "Jeg heter Ana. Jeg bor i en liten leilighet med katten min. Hver morgen tar jeg bussen til jobben. Jeg jobber på en skole. Der underviser jeg barn i engelsk.",
+   "stem": "Hva jobber Ana som?",
+   "options": [
+    "lærer",
+    "bussjåfør",
+    "student",
+    "ekspeditør"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-1a03c645",
+   "level": "A1",
+   "skill": "reading",
+   "topic": "reading-gist",
+   "text": "Jeg heter Ana. Jeg bor i en liten leilighet med katten min. Hver morgen tar jeg bussen til jobben. Jeg jobber på en skole. Der underviser jeg barn i engelsk.",
+   "stem": "Hvordan kommer Ana seg til jobben?",
+   "options": [
+    "med buss",
+    "med bil",
+    "til fots",
+    "med sykkel"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a1-919501b9",
+   "level": "A1",
+   "skill": "reading",
+   "topic": "reading-detail",
+   "text": "Hei Per!\nBeklager, men jeg kan ikke komme på møtet på tirsdag. Jeg er syk. Kan vi møtes på torsdag?\nHilsen Kari",
+   "stem": "Hvorfor kan ikke Kari komme på tirsdag?",
+   "options": [
+    "Hun er syk.",
+    "Hun er på ferie.",
+    "Hun har et annet møte.",
+    "Hun er på jobb."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-c40f7657",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "comparison",
+   "text": null,
+   "stem": "Leiligheten min er ___ enn din.",
+   "options": [
+    "større",
+    "storere",
+    "mer stor",
+    "størst"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-8075f09e",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "comparison",
+   "text": null,
+   "stem": "Dette er den ___ dagen i år.",
+   "options": [
+    "varmeste",
+    "varmere",
+    "varmest",
+    "mest varm"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-bdc9e12c",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "future",
+   "text": null,
+   "stem": "Neste år ___ jeg begynne på universitetet.",
+   "options": [
+    "skal",
+    "har",
+    "blir",
+    "er"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-41735a75",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "modals",
+   "text": null,
+   "stem": "Vil du ___ med på kino?",
+   "options": [
+    "bli",
+    "blir",
+    "å bli",
+    "ble"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-53831b7f",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "verb-patterns",
+   "text": null,
+   "stem": "Jeg liker ___ i fjellet.",
+   "options": [
+    "å gå tur",
+    "gå tur",
+    "går tur",
+    "gikk tur"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-ec2ca7cf",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "prepositions",
+   "text": null,
+   "stem": "Jeg er interessert ___ fotografering.",
+   "options": [
+    "i",
+    "på",
+    "for",
+    "om"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-cabbfb2a",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "word-order",
+   "text": null,
+   "stem": "Hun sier at hun ___.",
+   "options": [
+    "ikke kan komme",
+    "kan ikke komme",
+    "komme ikke kan",
+    "kan komme ikke"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-ef44ac9b",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "possessives",
+   "text": null,
+   "stem": "Vi besøkte foreldrene ___ i helgen.",
+   "options": [
+    "våre",
+    "vår",
+    "vårt",
+    "oss"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-a2e405e1",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "quantifiers",
+   "text": null,
+   "stem": "Det var ___ mennesker på konserten.",
+   "options": [
+    "mange",
+    "mye",
+    "lite",
+    "noe"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-3739f0cd",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "noun-forms",
+   "text": null,
+   "stem": "Jeg har to katter. ___ heter Pus og Mons.",
+   "options": [
+    "Kattene",
+    "Katter",
+    "Katten",
+    "Kattens"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-b63a842f",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "past-tenses",
+   "text": null,
+   "stem": "I fjor ___ vi til Spania.",
+   "options": [
+    "reiste",
+    "reiser",
+    "har reist",
+    "reise"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-416de426",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "past-tenses",
+   "text": null,
+   "stem": "Hva ___ du i går kveld?",
+   "options": [
+    "gjorde",
+    "gjør",
+    "gjort",
+    "gjøre"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-4d4c7b18",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "past-tenses",
+   "text": null,
+   "stem": "Han ___ et brev til moren sin i går.",
+   "options": [
+    "skrev",
+    "skrevet",
+    "skriv",
+    "skrivde"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-8025d390",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "perfect",
+   "text": null,
+   "stem": "Jeg ___ aldri vært i Japan.",
+   "options": [
+    "har",
+    "er",
+    "var",
+    "ble"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-cdd82700",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "adjectives",
+   "text": null,
+   "stem": "Vi bor i et ___ hus.",
+   "options": [
+    "stort",
+    "stor",
+    "store",
+    "storte"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-7941e9ce",
+   "level": "A2",
+   "skill": "grammar",
+   "topic": "adjectives",
+   "text": null,
+   "stem": "Jeg har kjøpt to ___ bøker.",
+   "options": [
+    "nye",
+    "ny",
+    "nytt",
+    "nyen"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-dfd838e2",
+   "level": "A2",
+   "skill": "vocabulary",
+   "topic": "travel-places",
+   "text": null,
+   "stem": "Vi må ___ et bord på restauranten til fredag.",
+   "options": [
+    "bestille",
+    "kjøpe",
+    "ta",
+    "holde"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-d613ac26",
+   "level": "A2",
+   "skill": "vocabulary",
+   "topic": "everyday",
+   "text": null,
+   "stem": "Kan du ___ lyset? Det er mørkt her.",
+   "options": [
+    "skru på",
+    "skru av",
+    "ta av",
+    "gå på"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-b720fae9",
+   "level": "A2",
+   "skill": "vocabulary",
+   "topic": "people-feelings",
+   "text": null,
+   "stem": "Jeg strøk på eksamen, så jeg er veldig ___.",
+   "options": [
+    "skuffet",
+    "spent",
+    "avslappet",
+    "stolt"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-10937bc6",
+   "level": "A2",
+   "skill": "vocabulary",
+   "topic": "work-study",
+   "text": null,
+   "stem": "Hun sendte ___ sin til fem bedrifter, men ingen har ringt ennå.",
+   "options": [
+    "CV-en",
+    "lønna",
+    "sjefen",
+    "uniformen"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-bafc707d",
+   "level": "A2",
+   "skill": "vocabulary",
+   "topic": "everyday",
+   "text": null,
+   "stem": "Denne jakka er for liten. Kan jeg ___ en større størrelse?",
+   "options": [
+    "prøve",
+    "kle",
+    "passe",
+    "vaske"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-36048fa2",
+   "level": "A2",
+   "skill": "vocabulary",
+   "topic": "travel-places",
+   "text": null,
+   "stem": "Flyet var ___, så vi ventet på flyplassen i tre timer.",
+   "options": [
+    "forsinket",
+    "tidlig",
+    "billig",
+    "raskt"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-84a47220",
+   "level": "A2",
+   "skill": "vocabulary",
+   "topic": "everyday",
+   "text": null,
+   "stem": "Jeg spiser ikke kjøtt. Jeg er ___.",
+   "options": [
+    "vegetarianer",
+    "grønnsak",
+    "bonde",
+    "slakter"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-78642393",
+   "level": "A2",
+   "skill": "vocabulary",
+   "topic": "collocations",
+   "text": null,
+   "stem": "Kan du gjøre meg en ___?",
+   "options": [
+    "tjeneste",
+    "hjelp",
+    "fordel",
+    "favoritt"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-b5054740",
+   "level": "A2",
+   "skill": "vocabulary",
+   "topic": "collocations",
+   "text": null,
+   "stem": "Jeg må ___ en beslutning snart.",
+   "options": [
+    "ta",
+    "gjøre",
+    "lage",
+    "sette"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-dfced456",
+   "level": "A2",
+   "skill": "vocabulary",
+   "topic": "people-feelings",
+   "text": null,
+   "stem": "Han deler aldri noe med andre. Han er veldig ___.",
+   "options": [
+    "egoistisk",
+    "raus",
+    "høflig",
+    "sjenert"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-a8b3dd06",
+   "level": "A2",
+   "skill": "vocabulary",
+   "topic": "everyday",
+   "text": null,
+   "stem": "Kan jeg betale med ___? Jeg har ikke kontanter.",
+   "options": [
+    "kort",
+    "mynter",
+    "pris",
+    "kvittering"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-ea137517",
+   "level": "A2",
+   "skill": "vocabulary",
+   "topic": "work-study",
+   "text": null,
+   "stem": "Jeg har et ___ om leksene. Kan du hjelpe meg?",
+   "options": [
+    "spørsmål",
+    "svar",
+    "kurs",
+    "klasserom"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-2f22e90d",
+   "level": "A2",
+   "skill": "vocabulary",
+   "topic": "linking",
+   "text": null,
+   "stem": "Jeg liker te. ___ liker jeg ikke kaffe.",
+   "options": [
+    "Derimot",
+    "Fordi",
+    "Også",
+    "Hvis"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-ce6fc298",
+   "level": "A2",
+   "skill": "reading",
+   "topic": "reading-detail",
+   "text": "OPPSLAG\nSvømmehallen er stengt fra 1. til 14. mars på grunn av reparasjoner. I denne perioden kan medlemmene bruke bassenget på Storgata idrettssenter gratis. Vis medlemskortet ditt i resepsjonen.",
+   "stem": "Hva må medlemmene gjøre på Storgata idrettssenter?",
+   "options": [
+    "vise medlemskortet",
+    "kjøpe billett",
+    "bestille bane på nettet",
+    "ta med et bilde"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-9459c941",
+   "level": "A2",
+   "skill": "reading",
+   "topic": "reading-detail",
+   "text": "OPPSLAG\nSvømmehallen er stengt fra 1. til 14. mars på grunn av reparasjoner. I denne perioden kan medlemmene bruke bassenget på Storgata idrettssenter gratis. Vis medlemskortet ditt i resepsjonen.",
+   "stem": "Hvorfor er svømmehallen stengt?",
+   "options": [
+    "Den skal repareres.",
+    "Det er for få medlemmer.",
+    "Den er for dyr.",
+    "Den skal flytte til Storgata."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-a205a388",
+   "level": "A2",
+   "skill": "reading",
+   "topic": "reading-gist",
+   "text": "Hei Sam!\nTakk for invitasjonen til festen på lørdag! Jeg skulle gjerne kommet, men foreldrene mine kommer på besøk den helgen, og jeg har ikke sett dem på et halvt år. Kan vi heller ta en kaffe neste uke? Jeg ringer deg på mandag.\nJo",
+   "stem": "Hva er hovedpoenget med meldingen?",
+   "options": [
+    "Jo takker nei til en invitasjon.",
+    "Jo inviterer Sam til en fest.",
+    "Jo spør om foreldrene til Sam.",
+    "Jo avlyser en kaffeavtale."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-806cbd28",
+   "level": "A2",
+   "skill": "reading",
+   "topic": "reading-inference",
+   "text": "Max begynte i ny jobb i mars. Først tok han toget hver dag, men det var ofte forsinket og fullt. I mai kjøpte han sykkel. Nå bruker han tjue minutter til jobben og er i mye bedre form.",
+   "stem": "Hvorfor kjøpte Max sykkel?",
+   "options": [
+    "Toget var ofte forsinket og fullt.",
+    "Kontoret flyttet nærmere hjemmet hans.",
+    "Legen sa at han måtte trene mer.",
+    "Han mistet togkortet sitt."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-43b27ae7",
+   "level": "A2",
+   "skill": "reading",
+   "topic": "reading-inference",
+   "text": "Max begynte i ny jobb i mars. Først tok han toget hver dag, men det var ofte forsinket og fullt. I mai kjøpte han sykkel. Nå bruker han tjue minutter til jobben og er i mye bedre form.",
+   "stem": "Hva synes Max om forandringen?",
+   "options": [
+    "Han er fornøyd.",
+    "Han er bekymret.",
+    "Han kjeder seg.",
+    "Han er sint."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-a2-fe7146aa",
+   "level": "A2",
+   "skill": "reading",
+   "topic": "reading-detail",
+   "text": "SAVNET: liten svart hund som heter Bella. Hun ble sist sett ved elva tirsdag kveld. Hun er snill, men redd for høye lyder. Hvis du ser henne, må du ikke løpe etter henne. Ring eieren, Mark, i stedet.",
+   "stem": "Hva skal du gjøre hvis du ser Bella?",
+   "options": [
+    "ringe Mark",
+    "fange henne og ta henne med hjem",
+    "ta henne med til elva",
+    "lage høye lyder så hun kommer"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-5ed074bd",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "reported-speech",
+   "text": null,
+   "stem": "Han spurte meg hvor ___.",
+   "options": [
+    "jeg bodde",
+    "bodde jeg",
+    "bor jeg",
+    "om jeg bodde"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-17e10655",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "word-order",
+   "text": null,
+   "stem": "Jeg vet at han ___ i dag.",
+   "options": [
+    "ikke kommer",
+    "kommer ikke",
+    "ikke komme",
+    "ikke å komme"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-bb8fa3a1",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "word-order",
+   "text": null,
+   "stem": "Jeg var syk. Derfor ___ hjemme i går.",
+   "options": [
+    "ble jeg",
+    "jeg ble",
+    "jeg har blitt",
+    "jeg var blitt"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-401d0510",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "pronouns",
+   "text": null,
+   "stem": "Kari ringte til moren ___ i går.",
+   "options": [
+    "sin",
+    "sitt",
+    "sine",
+    "seg"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-0b77b189",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "modals",
+   "text": null,
+   "stem": "Vi ___ dra nå hvis vi skal rekke bussen.",
+   "options": [
+    "må",
+    "pleier",
+    "tør",
+    "liker"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-a6730a23",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "verb-patterns",
+   "text": null,
+   "stem": "Jeg gleder meg til å ___ deg.",
+   "options": [
+    "se",
+    "ser",
+    "så",
+    "sett"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-5b801c8e",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "clauses",
+   "text": null,
+   "stem": "Kjenner du jenta ___ står der borte?",
+   "options": [
+    "som",
+    "hvem",
+    "hva",
+    "hvilken"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-3d0f41eb",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "future",
+   "text": null,
+   "stem": "Hun ___ sikkert komme for sent igjen.",
+   "options": [
+    "kommer til å",
+    "kommer å",
+    "skal til å",
+    "vil til å"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-a8d0a710",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "adjectives",
+   "text": null,
+   "stem": "Jeg liker ___ huset ved sjøen.",
+   "options": [
+    "det gamle",
+    "den gamle",
+    "det gammel",
+    "gamle det"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-c8d03b49",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "comparison",
+   "text": null,
+   "stem": "Hun er ___ søsteren sin.",
+   "options": [
+    "eldre enn",
+    "mer gammel enn",
+    "eldst enn",
+    "gammelere enn"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-7ebe7697",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "perfect",
+   "text": null,
+   "stem": "Jeg ___ i Norge siden 2019.",
+   "options": [
+    "har bodd",
+    "bor",
+    "bodde",
+    "har bott"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-f18d0848",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "past-tenses",
+   "text": null,
+   "stem": "Da jeg kom til stasjonen, ___ toget allerede gått.",
+   "options": [
+    "hadde",
+    "har",
+    "ble",
+    "skulle"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-76cba043",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "conditionals",
+   "text": null,
+   "stem": "Hvis det ___ i morgen, blir vi hjemme.",
+   "options": [
+    "regner",
+    "regnet",
+    "vil regne",
+    "har regnet"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-265de8c5",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "conditionals",
+   "text": null,
+   "stem": "Hvis jeg ___ mer tid, ville jeg lært meg å spille gitar.",
+   "options": [
+    "hadde",
+    "har",
+    "ville ha",
+    "skulle ha"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-d045f42f",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "passive",
+   "text": null,
+   "stem": "Brua ___ i 1890.",
+   "options": [
+    "ble bygd",
+    "bygde",
+    "har bygd",
+    "bygges"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-656298fc",
+   "level": "B1",
+   "skill": "grammar",
+   "topic": "passive",
+   "text": null,
+   "stem": "Her ___ det både norsk og engelsk.",
+   "options": [
+    "snakkes",
+    "snakker",
+    "snakket",
+    "snakk"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-835e36a0",
+   "level": "B1",
+   "skill": "vocabulary",
+   "topic": "phrasal-verbs",
+   "text": null,
+   "stem": "Møtet ble ___ til neste uke fordi sjefen var syk.",
+   "options": [
+    "utsatt",
+    "avlyst",
+    "oversatt",
+    "utført"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-a3bedff8",
+   "level": "B1",
+   "skill": "vocabulary",
+   "topic": "phrasal-verbs",
+   "text": null,
+   "stem": "Det var så vanskelig at jeg nesten ga ___.",
+   "options": [
+    "opp",
+    "ut",
+    "av",
+    "inn"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-3a250233",
+   "level": "B1",
+   "skill": "vocabulary",
+   "topic": "phrasal-verbs",
+   "text": null,
+   "stem": "Kan du finne ___ når toget går?",
+   "options": [
+    "ut",
+    "opp",
+    "av",
+    "på"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-1fdaa33c",
+   "level": "B1",
+   "skill": "vocabulary",
+   "topic": "collocations",
+   "text": null,
+   "stem": "Det er viktig å følge ___ i timen.",
+   "options": [
+    "med",
+    "på",
+    "til",
+    "etter"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-632bff74",
+   "level": "B1",
+   "skill": "vocabulary",
+   "topic": "work-study",
+   "text": null,
+   "stem": "Han mistet jobben. Sjefen ___ ham fordi han alltid kom for sent.",
+   "options": [
+    "sa opp",
+    "ga opp",
+    "tok opp",
+    "sto opp"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-92751bd2",
+   "level": "B1",
+   "skill": "vocabulary",
+   "topic": "word-formation",
+   "text": null,
+   "stem": "___ av det nye sykehuset tok tre år.",
+   "options": [
+    "Byggingen",
+    "Bygge",
+    "Bygget",
+    "Byggende"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-69116ee9",
+   "level": "B1",
+   "skill": "vocabulary",
+   "topic": "word-formation",
+   "text": null,
+   "stem": "Bruksanvisningen var så ___ at ingen skjønte noe.",
+   "options": [
+    "forvirrende",
+    "forvirret",
+    "forvirring",
+    "forvirre"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-49227ef6",
+   "level": "B1",
+   "skill": "vocabulary",
+   "topic": "people-feelings",
+   "text": null,
+   "stem": "Hun er veldig ___. Hun sier alltid sannheten.",
+   "options": [
+    "ærlig",
+    "sjalu",
+    "lat",
+    "frekk"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-c2a52454",
+   "level": "B1",
+   "skill": "vocabulary",
+   "topic": "linking",
+   "text": null,
+   "stem": "___ regnet gikk vi en tur.",
+   "options": [
+    "Til tross for",
+    "Selv om",
+    "Likevel",
+    "Fordi"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-bf45f418",
+   "level": "B1",
+   "skill": "vocabulary",
+   "topic": "travel-places",
+   "text": null,
+   "stem": "Vi bodde på et koselig ___ med utsikt over havet.",
+   "options": [
+    "gjestehus",
+    "reisemål",
+    "kart",
+    "fly"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-a513a102",
+   "level": "B1",
+   "skill": "vocabulary",
+   "topic": "everyday",
+   "text": null,
+   "stem": "Kan du ___ meg hvordan denne maskinen virker?",
+   "options": [
+    "vise",
+    "snakke",
+    "prate",
+    "se"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-6087adc0",
+   "level": "B1",
+   "skill": "vocabulary",
+   "topic": "collocations",
+   "text": null,
+   "stem": "Jeg har ___ en feil i rapporten.",
+   "options": [
+    "gjort",
+    "laget",
+    "tatt",
+    "hatt"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-792b6db8",
+   "level": "B1",
+   "skill": "vocabulary",
+   "topic": "everyday",
+   "text": null,
+   "stem": "Jeg har ikke råd til ny bil. Den er altfor ___.",
+   "options": [
+    "dyr",
+    "billig",
+    "gratis",
+    "fattig"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-82e07165",
+   "level": "B1",
+   "skill": "reading",
+   "topic": "reading-gist",
+   "text": "Mange tror at det alltid er mer avslappende å jobbe hjemmefra. En ny undersøkelse viser likevel at folk som jobber hjemme, ofte jobber lengre dager, fordi det er vanskeligere å skille mellom jobb og fritid. Noen sier at de sjekker e-post sent på kvelden og i helgene.",
+   "stem": "Hva er hovedpoenget i teksten?",
+   "options": [
+    "Hjemmekontor kan føre til at man jobber mer.",
+    "Det er mer avslappende å jobbe hjemme enn på kontoret.",
+    "De fleste vil helst jobbe på kontoret.",
+    "Man bør ikke sjekke e-post i helgene."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-403c6a8b",
+   "level": "B1",
+   "skill": "reading",
+   "topic": "reading-gist",
+   "text": "Mange tror at det alltid er mer avslappende å jobbe hjemmefra. En ny undersøkelse viser likevel at folk som jobber hjemme, ofte jobber lengre dager, fordi det er vanskeligere å skille mellom jobb og fritid. Noen sier at de sjekker e-post sent på kvelden og i helgene.",
+   "stem": "Hvorfor jobber folk hjemme lenger, ifølge undersøkelsen?",
+   "options": [
+    "Det er vanskelig å holde jobb og fritid fra hverandre.",
+    "Sjefene ber dem om det.",
+    "De har mer arbeid enn de som er på kontoret.",
+    "Nettet er tregere hjemme."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-3b4939c8",
+   "level": "B1",
+   "skill": "reading",
+   "topic": "reading-attitude",
+   "text": "Jeg hadde store forventninger til den nye italienske restauranten i Kirkegata. Pastaen var grei og servitørene vennlige, men vi ventet førti minutter på hovedretten, og regningen var mye høyere enn jeg hadde trodd. Jeg kan godt gå dit for å ta en kaffe, men ikke for å spise middag.",
+   "stem": "Hva synes skribenten om restauranten?",
+   "options": [
+    "Skuffet alt i alt, selv om noe var bra.",
+    "Helt negativ til alt.",
+    "Veldig fornøyd, og vil gjerne spise middag der igjen.",
+    "Usikker, fordi skribenten ikke spiste der."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-13967277",
+   "level": "B1",
+   "skill": "reading",
+   "topic": "reading-detail",
+   "text": "Til alle ansatte: Fra og med neste mandag skal parkeringsplassen bak bygget bare brukes av besøkende. Ansatte som kjører til jobben, kan parkere i Elvebakken parkeringshus, fem minutter å gå herfra. Der er parkeringen gratis med ansattkort. Bedriften betaler også halvparten av et månedskort på bussen.",
+   "stem": "Hvor skal de ansatte parkere fra neste mandag?",
+   "options": [
+    "i Elvebakken parkeringshus",
+    "bak bygget",
+    "i gata",
+    "på busstasjonen"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-5ce402ee",
+   "level": "B1",
+   "skill": "reading",
+   "topic": "reading-detail",
+   "text": "Til alle ansatte: Fra og med neste mandag skal parkeringsplassen bak bygget bare brukes av besøkende. Ansatte som kjører til jobben, kan parkere i Elvebakken parkeringshus, fem minutter å gå herfra. Der er parkeringen gratis med ansattkort. Bedriften betaler også halvparten av et månedskort på bussen.",
+   "stem": "Hva tilbyr bedriften?",
+   "options": [
+    "å betale en del av et månedskort",
+    "en gratis bussbillett",
+    "en ny parkeringsplass for ansatte",
+    "ekstra lønn til dem som kjører"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b1-f5aae9c3",
+   "level": "B1",
+   "skill": "reading",
+   "topic": "reading-inference",
+   "text": "Da Lena flyttet til Bergen, kjente hun ingen. Hun begynte i et kor, selv om hun aldri hadde sunget offentlig før. Et år senere sang hun solo på julekonserten, og halvparten av publikum var vennene hennes.",
+   "stem": "Hva kan vi forstå om Lena?",
+   "options": [
+    "Koret hjalp henne med å få venner.",
+    "Hun var profesjonell sanger fra før.",
+    "Hun trivdes ikke i Bergen.",
+    "Hun arrangerte julekonserten."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-8a802ae3",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "clauses",
+   "text": null,
+   "stem": "Byen ___ jeg vokste opp, har forandret seg mye.",
+   "options": [
+    "der",
+    "som",
+    "hva",
+    "hvem"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-c291ee00",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "clauses",
+   "text": null,
+   "stem": "___ hun var trøtt, gjorde hun ferdig rapporten.",
+   "options": [
+    "Selv om",
+    "Til tross for",
+    "Likevel",
+    "Derfor"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-773f5629",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "clauses",
+   "text": null,
+   "stem": "Verken Per ___ Kari kom på festen.",
+   "options": [
+    "eller",
+    "og",
+    "men",
+    "heller"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-f3b38a69",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "past-tenses",
+   "text": null,
+   "stem": "Da vi kom fram, ___ filmen allerede begynt.",
+   "options": [
+    "hadde",
+    "har",
+    "ble",
+    "skulle"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-03758d67",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "perfect",
+   "text": null,
+   "stem": "Til sommeren ___ jeg jobbet her i ti år.",
+   "options": [
+    "har",
+    "skal",
+    "blir",
+    "er"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-484d9087",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "verb-patterns",
+   "text": null,
+   "stem": "Jeg er ikke vant til å ___ så tidlig.",
+   "options": [
+    "stå opp",
+    "står opp",
+    "sto opp",
+    "stått opp"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-bd67b696",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "pronouns",
+   "text": null,
+   "stem": "Kari og mannen ___ flyttet til Tromsø i fjor.",
+   "options": [
+    "hennes",
+    "sin",
+    "hans",
+    "sine"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-16e4a63b",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "adjectives",
+   "text": null,
+   "stem": "Det var et svært ___ foredrag.",
+   "options": [
+    "interessant",
+    "interessante",
+    "interessantt",
+    "interessanter"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-f33c3bd8",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "future",
+   "text": null,
+   "stem": "Jeg ___ akkurat til å gå da telefonen ringte.",
+   "options": [
+    "skulle",
+    "skal",
+    "ville",
+    "måtte"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-967cdf1f",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "conditionals",
+   "text": null,
+   "stem": "___ jeg visst det, hadde jeg kommet.",
+   "options": [
+    "Hadde",
+    "Har",
+    "Hvis",
+    "Var"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-a6d146bc",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "conditionals",
+   "text": null,
+   "stem": "Hvis jeg ___ deg, ville jeg tatt den jobben.",
+   "options": [
+    "var",
+    "er",
+    "blir",
+    "være"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-ea1a2004",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "passive",
+   "text": null,
+   "stem": "Skjemaet må ___ ut før fredag.",
+   "options": [
+    "fylles",
+    "fylle",
+    "fylt",
+    "fyller"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-da6df49f",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "passive",
+   "text": null,
+   "stem": "Resultatene blir ikke ___ før neste måned.",
+   "options": [
+    "offentliggjort",
+    "offentliggjøre",
+    "offentliggjøres",
+    "offentliggjorde"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-aeefb021",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "reported-speech",
+   "text": null,
+   "stem": "Han foreslo at vi ___ en taxi.",
+   "options": [
+    "tok",
+    "å ta",
+    "ta",
+    "tatt"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-734c1cd4",
+   "level": "B2",
+   "skill": "grammar",
+   "topic": "reported-speech",
+   "text": null,
+   "stem": "Han spurte hvorfor ___.",
+   "options": [
+    "jeg ikke hadde ringt",
+    "hadde jeg ikke ringt",
+    "jeg hadde ikke ringt",
+    "ikke jeg hadde ringt"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-5e27c1ae",
+   "level": "B2",
+   "skill": "vocabulary",
+   "topic": "phrasal-verbs",
+   "text": null,
+   "stem": "Vi har gått ___ for melk. Kan du kjøpe på vei hjem?",
+   "options": [
+    "tom",
+    "ut",
+    "bort",
+    "ned"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-d71a8d1e",
+   "level": "B2",
+   "skill": "vocabulary",
+   "topic": "phrasal-verbs",
+   "text": null,
+   "stem": "Jeg holder ikke ___ bråket fra naboene lenger.",
+   "options": [
+    "ut",
+    "på",
+    "av",
+    "med"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-1e5ab888",
+   "level": "B2",
+   "skill": "vocabulary",
+   "topic": "collocations",
+   "text": null,
+   "stem": "Bedriften har ___ store framskritt i år.",
+   "options": [
+    "gjort",
+    "laget",
+    "tatt",
+    "gitt"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-888de805",
+   "level": "B2",
+   "skill": "vocabulary",
+   "topic": "collocations",
+   "text": null,
+   "stem": "Vi må ta ___ til hva transporten koster.",
+   "options": [
+    "hensyn",
+    "tanke",
+    "vare",
+    "del"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-94aa8264",
+   "level": "B2",
+   "skill": "vocabulary",
+   "topic": "word-formation",
+   "text": null,
+   "stem": "Arbeidsledigheten har økt ___ det siste året.",
+   "options": [
+    "betydelig",
+    "betydning",
+    "betydde",
+    "betyr"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-37a7ed53",
+   "level": "B2",
+   "skill": "vocabulary",
+   "topic": "word-formation",
+   "text": null,
+   "stem": "Det er ___ å kjøre uten forsikring.",
+   "options": [
+    "ulovlig",
+    "mislovlig",
+    "avlovlig",
+    "inlovlig"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-137e93ef",
+   "level": "B2",
+   "skill": "vocabulary",
+   "topic": "abstract",
+   "text": null,
+   "stem": "Regjeringen har innført nye ___ for å redusere luftforurensningen.",
+   "options": [
+    "tiltak",
+    "størrelser",
+    "skalaer",
+    "vekter"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-6d0f0ebb",
+   "level": "B2",
+   "skill": "vocabulary",
+   "topic": "linking",
+   "text": null,
+   "stem": "Hotellet var dyrt. ___ var servicen utmerket.",
+   "options": [
+    "Til gjengjeld",
+    "Derfor",
+    "For eksempel",
+    "Dermed"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-d249b884",
+   "level": "B2",
+   "skill": "vocabulary",
+   "topic": "people-feelings",
+   "text": null,
+   "stem": "Han er så ___. Han ombestemmer seg aldri, selv når han tar feil.",
+   "options": [
+    "sta",
+    "følsom",
+    "pålitelig",
+    "beskjeden"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-4b3789eb",
+   "level": "B2",
+   "skill": "vocabulary",
+   "topic": "work-study",
+   "text": null,
+   "stem": "Hun ___ på en stilling i banken, men fikk den ikke.",
+   "options": [
+    "søkte",
+    "spurte",
+    "krevde",
+    "tilbød"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-ba90a1e3",
+   "level": "B2",
+   "skill": "vocabulary",
+   "topic": "idioms",
+   "text": null,
+   "stem": "Lære kinesisk på tre måneder? Det er lettere sagt enn ___.",
+   "options": [
+    "gjort",
+    "laget",
+    "snakket",
+    "ferdig"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-54bb8d60",
+   "level": "B2",
+   "skill": "vocabulary",
+   "topic": "register",
+   "text": null,
+   "stem": "Hvilken hilsen passer best til slutt i en formell e-post?",
+   "options": [
+    "Med vennlig hilsen",
+    "Klem",
+    "Snakkes!",
+    "Ha det bra!"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-c4b0d342",
+   "level": "B2",
+   "skill": "vocabulary",
+   "topic": "collocations",
+   "text": null,
+   "stem": "Jeg ville egentlig ikke bli med, men vennene mine ___ meg.",
+   "options": [
+    "overtalte",
+    "snakket",
+    "sa",
+    "fortalte"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-5e66c89d",
+   "level": "B2",
+   "skill": "reading",
+   "topic": "reading-attitude",
+   "text": "Kritikerne har rost romanens ambisiøse oppbygning, men jeg syntes den var slitsom. Hvert kapittel hopper til et nytt tiår, og halvveis i boka hadde jeg mistet oversikten over hvem som var hvem. Når det er sagt, er det siste kapitlet, som binder historiene sammen, virkelig gripende. Det gjorde nesten anstrengelsen verdt det.",
+   "stem": "Hva synes anmelderen om romanen?",
+   "options": [
+    "Anmelderen er stort sett kritisk, men imponert over slutten.",
+    "Begeistret, akkurat som de andre kritikerne.",
+    "Helt negativ fra begynnelse til slutt.",
+    "Forvirret over at kritikerne ikke likte den."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-ab0c350e",
+   "level": "B2",
+   "skill": "reading",
+   "topic": "reading-attitude",
+   "text": "Kritikerne har rost romanens ambisiøse oppbygning, men jeg syntes den var slitsom. Hvert kapittel hopper til et nytt tiår, og halvveis i boka hadde jeg mistet oversikten over hvem som var hvem. Når det er sagt, er det siste kapitlet, som binder historiene sammen, virkelig gripende. Det gjorde nesten anstrengelsen verdt det.",
+   "stem": "Hva betyr «mistet oversikten» her?",
+   "options": [
+    "klarte ikke lenger å følge med",
+    "glemte å lese videre",
+    "nektet å godta handlingen",
+    "var uenig med forfatteren"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-1d4d0fab",
+   "level": "B2",
+   "skill": "reading",
+   "topic": "reading-inference",
+   "text": "Kommunen hevder at den nye omkjøringsveien har gitt mindre trafikk i sentrum. Butikkeierne påpeker derimot at færre biler også betyr færre kunder som stopper på vei gjennom byen, og flere kafeer i hovedgata har lagt ned siden veien åpnet.",
+   "stem": "Hva kan man slutte ut fra teksten?",
+   "options": [
+    "Omkjøringsveien kan ha hatt negative følger for noen bedrifter.",
+    "Kommunen vil legge ned kafeene.",
+    "Trafikken i sentrum har økt.",
+    "Butikkeierne ba om å få bygget veien."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-2247f42c",
+   "level": "B2",
+   "skill": "reading",
+   "topic": "reading-gist",
+   "text": "Små bygder i Nord-Norge prøver ut en enkel idé for å lokke til seg unge familier: gratis tomter. Den som bygger hus og blir boende i minst fem år, får beholde tomta. Så langt er resultatene blandet. Noen bygder har tatt imot flere titalls tilflyttere, mens andre ikke har fått en eneste søker, hovedsakelig fordi det er få arbeidsplasser i nærheten.",
+   "stem": "Hva handler teksten først og fremst om?",
+   "options": [
+    "Et tiltak for å få nye innbyggere til bygdene, og hvordan det virker.",
+    "Hvorfor unge familier flytter fra Nord-Norge.",
+    "Hvordan man bygger hus på et avsidesliggende sted.",
+    "At tomteprisene i Norge stiger."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-49ac3ba6",
+   "level": "B2",
+   "skill": "reading",
+   "topic": "reading-gist",
+   "text": "Små bygder i Nord-Norge prøver ut en enkel idé for å lokke til seg unge familier: gratis tomter. Den som bygger hus og blir boende i minst fem år, får beholde tomta. Så langt er resultatene blandet. Noen bygder har tatt imot flere titalls tilflyttere, mens andre ikke har fått en eneste søker, hovedsakelig fordi det er få arbeidsplasser i nærheten.",
+   "stem": "Hvorfor har noen bygder ikke fått søkere?",
+   "options": [
+    "Det er lite arbeid i området.",
+    "Tomtene er for dyre.",
+    "Familiene må bo der i ti år.",
+    "Husene er for små."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-b2-e3e8f3f2",
+   "level": "B2",
+   "skill": "reading",
+   "topic": "reading-vocabulary",
+   "text": "Etter flere måneder med forhandlinger kom partene endelig fram til et kompromiss: De ansatte får et mindre lønnstillegg enn de krevde, men de får en ekstra ferieuke.",
+   "stem": "Hva betyr «kompromiss» i denne teksten?",
+   "options": [
+    "en avtale der begge parter gir litt etter",
+    "en full seier for de ansatte",
+    "en avgjørelse i retten",
+    "at partene ikke ble enige"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-27fbaffb",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "verb-patterns",
+   "text": null,
+   "stem": "Jeg vil helst at du ikke ___ dette til noen.",
+   "options": [
+    "forteller",
+    "fortelle",
+    "å fortelle",
+    "fortalt"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-a5183beb",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "clauses",
+   "text": null,
+   "stem": "___ hjemme ringte hun moren sin.",
+   "options": [
+    "Vel",
+    "Godt",
+    "Bra",
+    "Fint"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-39233a8a",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "quantifiers",
+   "text": null,
+   "stem": "Knapt ___ av studentene besto eksamen.",
+   "options": [
+    "noen",
+    "noe",
+    "ingen",
+    "ingenting"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-3114df67",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "clauses",
+   "text": null,
+   "stem": "Han trakk seg, ___ ingen ble overrasket over.",
+   "options": [
+    "noe",
+    "som",
+    "det",
+    "hva"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-9db65e92",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "adjectives",
+   "text": null,
+   "stem": "De ___ vinduene må repareres.",
+   "options": [
+    "knuste",
+    "knust",
+    "knuses",
+    "knusende"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-b09f1a25",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "verb-patterns",
+   "text": null,
+   "stem": "Det er ingen vits i å ___ seg over det nå.",
+   "options": [
+    "bekymre",
+    "bekymrer",
+    "bekymret",
+    "bekymring"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-71fbe812",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "reported-speech",
+   "text": null,
+   "stem": "Han påsto at han ___ sett meg der.",
+   "options": [
+    "aldri hadde",
+    "hadde aldri",
+    "har aldri",
+    "aldri hatt"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-2ebe0444",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "clauses",
+   "text": null,
+   "stem": "___ hardt hun enn prøvde, fikk hun ikke opp lokket.",
+   "options": [
+    "Hvor",
+    "Hvordan",
+    "Selv om",
+    "Så"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-6fa54c1a",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "word-order",
+   "text": null,
+   "stem": "Ikke bare ___ for sent, men han glemte også dokumentene.",
+   "options": [
+    "kom han",
+    "han kom",
+    "han kom ikke",
+    "kommet han"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-1edafe14",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "word-order",
+   "text": null,
+   "stem": "Aldri ___ noe så vakkert.",
+   "options": [
+    "har jeg sett",
+    "jeg har sett",
+    "har sett jeg",
+    "jeg sett har"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-13e0ec26",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "conditionals",
+   "text": null,
+   "stem": "___ det ikke vært for hjelpen din, hadde jeg aldri blitt ferdig.",
+   "options": [
+    "Hadde",
+    "Var",
+    "Hvis",
+    "Om"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-d1e721b2",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "clauses",
+   "text": null,
+   "stem": "Jo mer jeg leser, ___ mer forstår jeg.",
+   "options": [
+    "desto",
+    "enn",
+    "så",
+    "som"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-f4cbbe8e",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "passive",
+   "text": null,
+   "stem": "Ministeren skal ___ visst om problemet i flere måneder.",
+   "options": [
+    "ha",
+    "være",
+    "å ha",
+    "hatt"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-de2a1614",
+   "level": "C1",
+   "skill": "grammar",
+   "topic": "passive",
+   "text": null,
+   "stem": "Det ___ at prisene vil stige neste år.",
+   "options": [
+    "ventes",
+    "venter",
+    "ventet",
+    "vente"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-e12c6396",
+   "level": "C1",
+   "skill": "vocabulary",
+   "topic": "idioms",
+   "text": null,
+   "stem": "Hun slo to fluer i én ___.",
+   "options": [
+    "smekk",
+    "hånd",
+    "sving",
+    "gang"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-86cf0cdc",
+   "level": "C1",
+   "skill": "vocabulary",
+   "topic": "idioms",
+   "text": null,
+   "stem": "Det er ingen grunn til å male ___ på veggen. Det går sikkert bra.",
+   "options": [
+    "fanden",
+    "huset",
+    "bildet",
+    "solen"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-c489f117",
+   "level": "C1",
+   "skill": "vocabulary",
+   "topic": "idioms",
+   "text": null,
+   "stem": "Nå må vi legge ___ på bordet og si hva vi egentlig mener.",
+   "options": [
+    "kortene",
+    "pengene",
+    "hendene",
+    "papirene"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-f6e2ceb4",
+   "level": "C1",
+   "skill": "vocabulary",
+   "topic": "collocations",
+   "text": null,
+   "stem": "Bedriften får ___ kritikk for prisene sine.",
+   "options": [
+    "skarp",
+    "spiss",
+    "kantete",
+    "tynn"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-24dd3dac",
+   "level": "C1",
+   "skill": "vocabulary",
+   "topic": "collocations",
+   "text": null,
+   "stem": "Det var en helt ___ beslutning. Vi hadde ikke planlagt noe.",
+   "options": [
+    "spontan",
+    "planmessig",
+    "gjennomtenkt",
+    "langsiktig"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-6e40123d",
+   "level": "C1",
+   "skill": "vocabulary",
+   "topic": "word-formation",
+   "text": null,
+   "stem": "Det stilles spørsmål ved ___ til bevisene.",
+   "options": [
+    "påliteligheten",
+    "pålitelig",
+    "pålite",
+    "påliteligvis"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-8d8a04da",
+   "level": "C1",
+   "skill": "vocabulary",
+   "topic": "abstract",
+   "text": null,
+   "stem": "Eksperter har ___ den nye politikken som urealistisk.",
+   "options": [
+    "avfeid",
+    "avlyst",
+    "avsatt",
+    "avlagt"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-cf93bf74",
+   "level": "C1",
+   "skill": "vocabulary",
+   "topic": "abstract",
+   "text": null,
+   "stem": "Rapporten ___ hvor viktig tidlig innsats er.",
+   "options": [
+    "understreker",
+    "undertrykker",
+    "underholder",
+    "undergraver"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-c73a633d",
+   "level": "C1",
+   "skill": "vocabulary",
+   "topic": "phrasal-verbs",
+   "text": null,
+   "stem": "Forhandlingene brøt ___ etter at partene ikke ble enige om lønn.",
+   "options": [
+    "sammen",
+    "ut",
+    "av",
+    "inn"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-8dd5bd00",
+   "level": "C1",
+   "skill": "vocabulary",
+   "topic": "phrasal-verbs",
+   "text": null,
+   "stem": "Kan du se ___ teksten min før jeg leverer den?",
+   "options": [
+    "over",
+    "ut",
+    "ned",
+    "opp"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-ba51940b",
+   "level": "C1",
+   "skill": "vocabulary",
+   "topic": "register",
+   "text": null,
+   "stem": "Hvilket verb er mest formelt i «Du må ___ visum før du reiser»?",
+   "options": [
+    "innhente",
+    "fikse",
+    "få tak i",
+    "ordne"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-44f0ff0d",
+   "level": "C1",
+   "skill": "vocabulary",
+   "topic": "linking",
+   "text": null,
+   "stem": "Planen er dyr, og ___ vil den neppe fungere.",
+   "options": [
+    "dessuten",
+    "derimot",
+    "ellers",
+    "imidlertid"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-77d70b9a",
+   "level": "C1",
+   "skill": "vocabulary",
+   "topic": "people-feelings",
+   "text": null,
+   "stem": "Hun ble så ___ av nyheten at hun ikke fikk fram et ord.",
+   "options": [
+    "lamslått",
+    "underholdt",
+    "uttråkket",
+    "likegyldig"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-0e4d7769",
+   "level": "C1",
+   "skill": "reading",
+   "topic": "reading-inference",
+   "text": "Museets beslutning om å innføre inngangspenger ble presentert som en måte å finansiere nye utstillinger på. Likevel har besøkstallet falt med en tredjedel, og de lovede utstillingene lar fortsatt vente på seg. Skolene i området, som tidligere kom med elever hvert semester, kommer nå bare en sjelden gang.",
+   "stem": "Hva antyder skribenten?",
+   "options": [
+    "Inngangspengene har ikke gitt det som ble lovet.",
+    "Museet kommer snart til å stenge.",
+    "Skolene er ikke interessert i museer.",
+    "Utstillingene ble avlyst på grunn av skolene."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-134405b0",
+   "level": "C1",
+   "skill": "reading",
+   "topic": "reading-inference",
+   "text": "Museets beslutning om å innføre inngangspenger ble presentert som en måte å finansiere nye utstillinger på. Likevel har besøkstallet falt med en tredjedel, og de lovede utstillingene lar fortsatt vente på seg. Skolene i området, som tidligere kom med elever hvert semester, kommer nå bare en sjelden gang.",
+   "stem": "Hva betyr «lar fortsatt vente på seg»?",
+   "options": [
+    "har ikke kommet ennå",
+    "åpner om kort tid",
+    "er allerede vist fram",
+    "var aldri planlagt"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-8c7c2309",
+   "level": "C1",
+   "skill": "reading",
+   "topic": "reading-attitude",
+   "text": "Det er noe svakt absurd ved et samfunn som selger mindfulness-apper til folk som har for dårlig tid til å sitte stille i fem minutter. Appene i seg selv er sikkert harmløse nok. Det som bekymrer meg, er antakelsen om at stress er en personlig svakhet som skal fikses med et abonnement, og ikke et symptom på hvordan vi har organisert arbeidslivet.",
+   "stem": "Hva er skribentens viktigste kritikk?",
+   "options": [
+    "Stress blir behandlet som et individuelt problem i stedet for et samfunnsproblem.",
+    "Mindfulness-apper er farlige.",
+    "Folk burde betale mer for mindfulness.",
+    "Mindfulness reduserer ikke stress i det hele tatt."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-80d01976",
+   "level": "C1",
+   "skill": "reading",
+   "topic": "reading-attitude",
+   "text": "Det er noe svakt absurd ved et samfunn som selger mindfulness-apper til folk som har for dårlig tid til å sitte stille i fem minutter. Appene i seg selv er sikkert harmløse nok. Det som bekymrer meg, er antakelsen om at stress er en personlig svakhet som skal fikses med et abonnement, og ikke et symptom på hvordan vi har organisert arbeidslivet.",
+   "stem": "Hvordan vil du beskrive tonen i teksten?",
+   "options": [
+    "ironisk og kritisk",
+    "varm og begeistret",
+    "helt nøytral",
+    "åpent fiendtlig"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-73a98b28",
+   "level": "C1",
+   "skill": "reading",
+   "topic": "reading-gist",
+   "text": "I motsetning til hva mange tror, garanterer ikke «titusentimersregelen» ekspertise. Den opprinnelige studien så på fiolinister som allerede var tatt opp ved et eliteakademi. Den viste at blant talentfulle mennesker hadde øvingen betydning, ikke at hvem som helst kan bli en virtuos bare ved å legge inn nok timer.",
+   "stem": "Hva argumenterer teksten først og fremst for?",
+   "options": [
+    "En kjent idé om øving blir ofte misforstått.",
+    "Øving betyr ingenting for musikere.",
+    "Bare fiolinister kan bli eksperter.",
+    "Alle kan bli eksperter hvis de øver nok."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c1-95d4c245",
+   "level": "C1",
+   "skill": "reading",
+   "topic": "reading-detail",
+   "text": "Søkere må ha gyldig arbeidstillatelse når de søker. De som har søkt om fornyelse av tillatelsen, kan likevel søke, forutsatt at de legger ved en skriftlig bekreftelse fra utlendingsmyndighetene på at saken er under behandling.",
+   "stem": "Hvem kan søke mens tillatelsen fornyes?",
+   "options": [
+    "de som legger ved bekreftelse på at saken behandles",
+    "alle som har søkt om fornyelse",
+    "ingen før den nye tillatelsen er klar",
+    "bare de som allerede jobber i bedriften"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-a8c83f53",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "clauses",
+   "text": null,
+   "stem": "___ rart det enn kan virke, er teorien bekreftet gjennom forsøk.",
+   "options": [
+    "Hvor",
+    "Hvordan",
+    "Hvilket",
+    "Hva"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-ef06d56e",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "modals",
+   "text": null,
+   "stem": "Dokumentene ___ godt ha blitt makulert; ingen finner dem noe sted.",
+   "options": [
+    "kan",
+    "må",
+    "skal",
+    "bør"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-d298f7b2",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "passive",
+   "text": null,
+   "stem": "Den mistenkte antas å ___ landet forrige uke.",
+   "options": [
+    "ha forlatt",
+    "forlate",
+    "forlot",
+    "forlatt"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-283778ba",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "verb-patterns",
+   "text": null,
+   "stem": "Hun var på nippet til å ___ da tilbudet kom.",
+   "options": [
+    "si opp",
+    "sier opp",
+    "sa opp",
+    "sagt opp"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-8e45a58c",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "verb-patterns",
+   "text": null,
+   "stem": "Jeg ville heller ___ enn å be ham om unnskyldning.",
+   "options": [
+    "si opp",
+    "å si opp",
+    "sier opp",
+    "sagt opp"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-96c92399",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "adjectives",
+   "text": null,
+   "stem": "Med ___ blikk så hun på oss.",
+   "options": [
+    "et lettere oppgitt",
+    "en lettere oppgitt",
+    "et lettere oppgitte",
+    "ett lettere oppgitt"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-2a8b30d1",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "pronouns",
+   "text": null,
+   "stem": "Hver av deltakerne fikk utdelt ___ egen kopi.",
+   "options": [
+    "sin",
+    "hans",
+    "deres",
+    "sitt"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-74fb9664",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "clauses",
+   "text": null,
+   "stem": "Hun hadde ikke før lagt seg, ___ telefonen ringte.",
+   "options": [
+    "før",
+    "enn",
+    "når",
+    "som"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-f714949a",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "word-order",
+   "text": null,
+   "stem": "Lite ___ at beslutningen hans skulle forandre hele bedriften.",
+   "options": [
+    "ante han",
+    "han ante",
+    "ante ikke han",
+    "anet han"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-f228e6e3",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "word-order",
+   "text": null,
+   "stem": "Så stor ___ etterspørselen at billettene ble utsolgt på få minutter.",
+   "options": [
+    "var",
+    "det var",
+    "den var",
+    "var den"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-e1319a0a",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "word-order",
+   "text": null,
+   "stem": "Under ingen omstendigheter ___ forlate rommet under eksamen.",
+   "options": [
+    "får kandidatene",
+    "kandidatene får",
+    "kandidatene ikke får",
+    "får ikke kandidatene"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-5a6736c5",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "conditionals",
+   "text": null,
+   "stem": "Skulle regjeringen ___ skatten, vil prisene stige kraftig.",
+   "options": [
+    "øke",
+    "øker",
+    "å øke",
+    "økt"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-8bd331e3",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "conditionals",
+   "text": null,
+   "stem": "Hadde det ikke vært for regnet, ___ vi gått tur.",
+   "options": [
+    "kunne",
+    "kan",
+    "kunnet",
+    "skal"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-57c434f4",
+   "level": "C2",
+   "skill": "grammar",
+   "topic": "clauses",
+   "text": null,
+   "stem": "Han ble frifunnet, ___ vakte sterke reaksjoner.",
+   "options": [
+    "hvilket",
+    "hvilken",
+    "som",
+    "hva"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-7589bf7f",
+   "level": "C2",
+   "skill": "vocabulary",
+   "topic": "idioms",
+   "text": null,
+   "stem": "Han bygger ___ om å bli millionær på et år.",
+   "options": [
+    "luftslott",
+    "sandslott",
+    "kortslott",
+    "luftballonger"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-3392ecf7",
+   "level": "C2",
+   "skill": "vocabulary",
+   "topic": "idioms",
+   "text": null,
+   "stem": "Det er visst ugler i ___. Regnskapet stemmer ikke.",
+   "options": [
+    "mosen",
+    "skogen",
+    "treet",
+    "gresset"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-a7621d09",
+   "level": "C2",
+   "skill": "vocabulary",
+   "topic": "idioms",
+   "text": null,
+   "stem": "Etter skandalen måtte partilederen legge seg ___ og be om unnskyldning.",
+   "options": [
+    "flat",
+    "ned",
+    "lav",
+    "rett"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-3a19d7dd",
+   "level": "C2",
+   "skill": "vocabulary",
+   "topic": "idioms",
+   "text": null,
+   "stem": "Hun prøvde å kaste ___ i øynene på revisorene.",
+   "options": [
+    "blår",
+    "støv",
+    "salt",
+    "vann"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-a40de78f",
+   "level": "C2",
+   "skill": "vocabulary",
+   "topic": "abstract",
+   "text": null,
+   "stem": "Ministerens ___ uttalelser om lærerne provoserte mange velgere.",
+   "options": [
+    "nedsettende",
+    "nedlagte",
+    "nedfelte",
+    "nedbetalte"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-7c473635",
+   "level": "C2",
+   "skill": "vocabulary",
+   "topic": "abstract",
+   "text": null,
+   "stem": "Hennes versjon av hendelsene ble ___ av flere vitner.",
+   "options": [
+    "underbygd",
+    "underlagt",
+    "underholdt",
+    "undervist"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-4647a6fa",
+   "level": "C2",
+   "skill": "vocabulary",
+   "topic": "abstract",
+   "text": null,
+   "stem": "Romanen ___ grensen mellom fakta og fiksjon.",
+   "options": [
+    "visker ut",
+    "vasker ut",
+    "tegner ut",
+    "viser ut"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-03e6b6fa",
+   "level": "C2",
+   "skill": "vocabulary",
+   "topic": "word-formation",
+   "text": null,
+   "stem": "En slik oppførsel er helt ___ for en dommer.",
+   "options": [
+    "upassende",
+    "mispassende",
+    "avpassende",
+    "ikkepassende"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-cb711618",
+   "level": "C2",
+   "skill": "vocabulary",
+   "topic": "collocations",
+   "text": null,
+   "stem": "Forslaget møtte ___ motstand fra beboerne.",
+   "options": [
+    "steil",
+    "bratt",
+    "høy",
+    "varm"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-0b0a80b6",
+   "level": "C2",
+   "skill": "vocabulary",
+   "topic": "collocations",
+   "text": null,
+   "stem": "De nye funnene ___ tvil om teorien.",
+   "options": [
+    "sår",
+    "planter",
+    "legger",
+    "dyrker"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-4a8fbffb",
+   "level": "C2",
+   "skill": "vocabulary",
+   "topic": "collocations",
+   "text": null,
+   "stem": "Ryktene viste ___ å være helt grunnløse.",
+   "options": [
+    "seg",
+    "fram",
+    "ut",
+    "opp"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-3c430cb2",
+   "level": "C2",
+   "skill": "vocabulary",
+   "topic": "register",
+   "text": null,
+   "stem": "Hvilket uttrykk passer dårligst i en akademisk tekst?",
+   "options": [
+    "kjempemange",
+    "tallrike",
+    "et betydelig antall",
+    "en rekke"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-efa9ba2f",
+   "level": "C2",
+   "skill": "vocabulary",
+   "topic": "linking",
+   "text": null,
+   "stem": "Datagrunnlaget er begrenset. ___ bør konklusjonene tolkes med forsiktighet.",
+   "options": [
+    "Følgelig",
+    "Uaktet",
+    "Derimot",
+    "Ettersom"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-d25c878f",
+   "level": "C2",
+   "skill": "reading",
+   "topic": "reading-attitude",
+   "text": "Biografien er tilsynelatende uttømmende: åtte hundre sider, hvert brev sitert, hvert middagsselskap nøye registrert. Likevel får den, med all sin grundighet, aldri helt fram hvorfor hovedpersonen betydde noe. Man legger fra seg boka og vet mye om hva hun spiste, men nesten ingenting om hva hun tenkte.",
+   "stem": "Hva er anmelderens viktigste innvending?",
+   "options": [
+    "Boka er detaljert, men sier lite om hovedpersonens tanker.",
+    "Boka er for kort til å være nyttig.",
+    "Forfatteren har diktet opp noen av brevene.",
+    "Hovedpersonen er ikke viktig nok til en biografi."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-bca7da82",
+   "level": "C2",
+   "skill": "reading",
+   "topic": "reading-attitude",
+   "text": "Biografien er tilsynelatende uttømmende: åtte hundre sider, hvert brev sitert, hvert middagsselskap nøye registrert. Likevel får den, med all sin grundighet, aldri helt fram hvorfor hovedpersonen betydde noe. Man legger fra seg boka og vet mye om hva hun spiste, men nesten ingenting om hva hun tenkte.",
+   "stem": "Hva betyr «tilsynelatende» her?",
+   "options": [
+    "slik det ser ut ved første øyekast",
+    "ifølge forfatteren selv",
+    "helt uten tvil",
+    "i motsetning til andre biografier"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-fe11cde9",
+   "level": "C2",
+   "skill": "reading",
+   "topic": "reading-inference",
+   "text": "Offisielt var fusjonen et samarbeid mellom likeverdige parter. Det var likevel det store selskapets navn som kom over døra, dets administrerende direktør som fikk lederstolen, og dets programvare det nye selskapet tok i bruk. Innen et år hadde de fleste lederne fra det lille selskapet sluttet.",
+   "stem": "Hva antyder skribenten om fusjonen?",
+   "options": [
+    "I realiteten overtok det store selskapet det lille.",
+    "Begge selskapene tjente like mye på den.",
+    "Lederne i det lille selskapet ble forfremmet.",
+    "Programvaren til det store selskapet ble faset ut."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-50f9a13b",
+   "level": "C2",
+   "skill": "reading",
+   "topic": "reading-inference",
+   "text": "Offisielt var fusjonen et samarbeid mellom likeverdige parter. Det var likevel det store selskapets navn som kom over døra, dets administrerende direktør som fikk lederstolen, og dets programvare det nye selskapet tok i bruk. Innen et år hadde de fleste lederne fra det lille selskapet sluttet.",
+   "stem": "Hvilken funksjon har ordet «Offisielt» i begynnelsen?",
+   "options": [
+    "Det signaliserer at virkeligheten var en annen.",
+    "Det viser at informasjonen kommer fra en pålitelig kilde.",
+    "Det understreker at fusjonen var lovlig.",
+    "Det innleder et sitat."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-e4caee43",
+   "level": "C2",
+   "skill": "reading",
+   "topic": "reading-gist",
+   "text": "Oversettelse har lenge blitt kalt et nødvendig svik: Gjengir man et dikt ord for ord, mister man musikken; gjenskaper man musikken, fjerner man seg fra ordene. De beste oversetterne, hevdes det, løser ikke denne spenningen, men gjør den synlig, slik at leseren aner originalen bak versjonen.",
+   "stem": "Hvilket utsagn oppsummerer teksten best?",
+   "options": [
+    "God oversettelse godtar og synliggjør konflikten mellom mening og klang.",
+    "Dikt kan ikke oversettes i det hele tatt.",
+    "Ord-for-ord-oversettelse er den mest trofaste metoden.",
+    "Leserne bør heller lære seg originalspråket."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "nb-c2-7680d945",
+   "level": "C2",
+   "skill": "reading",
+   "topic": "reading-vocabulary",
+   "text": "Kommunens håndtering av flommen har vært, mildt sagt, lite preget av hastverk: Beboerne ventet i tre uker på sandsekker som kom etter at vannet hadde trukket seg tilbake.",
+   "stem": "Hva signaliserer uttrykket «mildt sagt»?",
+   "options": [
+    "at skribenten beskriver noe mer skånsomt enn det fortjener",
+    "at kommunen var mild mot beboerne",
+    "at været var mildt under flommen",
+    "at skribenten siterer kommunen"
+   ],
+   "answer": 0
+  }
+ ],
+ "writing": [
+  {
+   "level": "A1",
+   "task": "Skriv en kort melding til en ny venn. Fortell hva du heter, hvor du bor, hva du gjør, og hva du liker."
+  },
+  {
+   "level": "A2",
+   "task": "Skriv en e-post til en venn om forrige helg. Hvor var du, hva gjorde du, og hvordan hadde du det?"
+  },
+  {
+   "level": "B1",
+   "task": "Noen mener at det er bedre å bo i byen enn på landet. Er du enig? Skriv hva du mener, og begrunn det med eksempler."
+  },
+  {
+   "level": "B2",
+   "task": "Skriv en tekst: «Sosiale medier gjør mer skade enn nytte.» Drøft fordeler og ulemper, og skriv hva du selv mener."
+  },
+  {
+   "level": "C1",
+   "task": "Skriv en drøftende tekst: «Staten bør begrense hvor mange timer folk kan jobbe i uka.» Drøft argumentene og kom fram til en begrunnet konklusjon."
+  },
+  {
+   "level": "C2",
+   "task": "Skriv en drøftende tekst: «Teknologien har gjort oss mer tilkoblet, men også mer ensomme.» Vurder påstanden fra ulike sider."
+  }
+ ]
+}
