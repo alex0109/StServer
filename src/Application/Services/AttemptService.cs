@@ -88,7 +88,7 @@ public class AttemptService : IAttemptService
         if (questionCount is < 1 or > MaxShortAttempt)
             throw new BadRequestException($"A short attempt has between 1 and {MaxShortAttempt} questions");
 
-        var assessment = await _assessmentRepo.GetAssessmentByMaterialIdAsync(assessmentId, _user.UserId);
+        var assessment = await _assessmentRepo.GetAssessmentAsync(assessmentId, _user.UserId);
         if (assessment is null) return null;
 
         var activeQuestions = await _questionRepo.GetActiveQuestionsAsync(assessment.MaterialId, _user.UserId);

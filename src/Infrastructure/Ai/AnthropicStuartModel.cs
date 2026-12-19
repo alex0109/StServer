@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using Anthropic;
+using Anthropic.Core;
 using Anthropic.Exceptions;
 using Anthropic.Models.Messages;
 using Application.Exceptions;
@@ -61,7 +62,7 @@ public sealed class AnthropicStuartModel : IStuartModel
         };
 
         var blocks = new SortedDictionary<long, BlockBuilder>();
-        string? stopReason = null;
+        var stopReason = StuartStopReason.Other;
         long input = 0, output = 0, cacheRead = 0, cacheWrite = 0;
 
         await using var events = _client.Messages.CreateStreaming(parameters, cancellationToken).GetAsyncEnumerator(cancellationToken);
@@ -108,7 +109,7 @@ public sealed class AnthropicStuartModel : IStuartModel
             }
             else if (streamEvent.TryPickDelta(out var messageDelta))
             {
-                stopReason = messageDelta.Delta.StopReason?.ToString();
+                stopReason = ReadStopReason(messageDelta.Delta.StopReason);
                 output = messageDelta.Usage.OutputTokens;
                 if (messageDelta.Usage.InputTokens is { } updatedInput) input = updatedInput;
                 if (messageDelta.Usage.CacheReadInputTokens is { } updatedRead) cacheRead = updatedRead;
@@ -122,18 +123,22 @@ public sealed class AnthropicStuartModel : IStuartModel
 
         yield return new StuartModelCompleted(
             blocks.Values.Select(x => x.Build()).OfType<StuartBlock>().ToList(),
-            stopReason switch
-            {
-                "end_turn" => StuartStopReason.EndTurn,
-                "tool_use" => StuartStopReason.ToolUse,
-                "max_tokens" => StuartStopReason.MaxTokens,
-                "refusal" => StuartStopReason.Refusal,
-                _ => StuartStopReason.Other,
-            },
+            stopReason,
             new StuartUsage(input, output, cacheRead, cacheWrite),
             ProviderName,
             _model);
     }
+
+    // Raw() is the bare value; the SDK's ToString() gives the JSON form with its quotes, which never matched
+    // and silently turned every tool call, refusal and cut-off into an ordinary end of reply
+    internal static StuartStopReason ReadStopReason(ApiEnum<string, StopReason>? value) => value?.Raw() switch
+    {
+        "end_turn" => StuartStopReason.EndTurn,
+        "tool_use" => StuartStopReason.ToolUse,
+        "max_tokens" => StuartStopReason.MaxTokens,
+        "refusal" => StuartStopReason.Refusal,
+        _ => StuartStopReason.Other,
+    };
 
     private static MessageParam ToMessage(StuartTurn turn)
     {

@@ -16,6 +16,9 @@ public interface IBillingRepository
     Task<DuoMembership?> FindDuoByMemberAsync(Guid memberUserId);
     Task<DuoMembership?> FindDuoByInviteAsync(string tokenHash);
     Task AddDuoAsync(DuoMembership duo);
+    // Takes the seat in one statement, only while the link is still open and the seat free:
+    // of two people joining at once, one gets it and the other is told the link is gone
+    Task<bool> TryJoinDuoAsync(Guid payerUserId, string tokenHash, Guid memberUserId, string? memberEmail, DateTime now);
 
     // False when the same provider event is already stored
     Task<bool> TryAddEventAsync(SubscriptionEvent subscriptionEvent);

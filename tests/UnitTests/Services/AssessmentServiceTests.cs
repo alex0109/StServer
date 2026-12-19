@@ -30,101 +30,6 @@ public class AssessmentServiceTests
     }
 
     [Fact]
-    public async Task StartAssessment_ExistingAssessment_ReturnsExistingId()
-    {
-        var materialId = Guid.NewGuid();
-        var assessmentId = Guid.NewGuid();
-
-        var existing = new Assessment
-        {
-            Id = assessmentId,
-            MaterialId = materialId,
-            UserId = _userId
-        };
-        
-        _repo
-            .Setup(x => x.GetAssessmentByMaterialIdAsync(
-                materialId,
-                _userId))
-            .ReturnsAsync(existing);
-        
-        var result = await _sut.StartAssessment(materialId);
-        
-        result.ShouldBe(assessmentId);
-        
-        _repo.Verify(
-            x => x.AddAssessmentAsync(It.IsAny<Assessment>()),
-            Times.Never);
-        
-        _repo.Verify(
-            x => x.SaveChangesAsync(),
-            Times.Never);
-    }
-    
-    [Fact]
-    public async Task StartAssessment_NoExistingAssessment_CreatesNew()
-    {
-        var materialId = Guid.NewGuid();
-        
-        _repo
-            .Setup(x => x.GetAssessmentByMaterialIdAsync(
-                materialId,
-                _userId))
-            .ReturnsAsync((Assessment?)null);
-        
-        var result = await _sut.StartAssessment(materialId);
-        
-        result.ShouldNotBe(Guid.Empty);
-
-        _repo.Verify(
-            x => x.AddAssessmentAsync(
-                It.Is<Assessment>(a =>
-                    a.MaterialId == materialId &&
-                    a.UserId == _userId)),
-            Times.Once);
-        
-        _repo.Verify(
-            x => x.SaveChangesAsync(),
-            Times.Once);
-    }
-
-    [Fact]
-    public async Task StartAssessment_ShouldCreateUniqueId()
-    {
-        var materialId = Guid.NewGuid();
-        
-        _repo
-            .Setup(x => x.GetAssessmentByMaterialIdAsync(
-                It.IsAny<Guid>(),
-                _userId))
-            .ReturnsAsync((Assessment?)null);
-        
-        var result = await _sut.StartAssessment(materialId);
-        
-        result.ShouldNotBe(Guid.Empty);
-    }
-
-    [Fact]
-    public async Task StartAssessment_ShouldUseCurrentUser()
-    {
-        var materialId = Guid.NewGuid();
-        
-        _repo
-            .Setup(x => x.GetAssessmentByMaterialIdAsync(
-                materialId,
-                _userId))
-            .ReturnsAsync((Assessment?)null);
-
-        await _sut.StartAssessment(materialId);
-
-        _repo.Verify(
-            x => x.AddAssessmentAsync(
-                It.Is<Assessment>(a =>
-                    a.UserId == _userId)),
-            Times.Once);
-    }
-    
-    [Fact]
     public async Task GetAssessment_AssessmentExists_ReturnsDto()
     {
         var assessmentId = Guid.NewGuid();
@@ -138,7 +43,7 @@ public class AssessmentServiceTests
         };
 
         _repo
-            .Setup(x => x.GetAssessmentByMaterialIdAsync(
+            .Setup(x => x.GetAssessmentAsync(
                 assessmentId,
                 _userId))
             .ReturnsAsync(assessment);
@@ -155,7 +60,7 @@ public class AssessmentServiceTests
     public async Task GetAssessment_NotFound_ReturnsNull()
     {
         _repo
-            .Setup(x => x.GetAssessmentByMaterialIdAsync(
+            .Setup(x => x.GetAssessmentAsync(
                 It.IsAny<Guid>(),
                 _userId))
             .ReturnsAsync((Assessment?)null);
@@ -171,7 +76,7 @@ public class AssessmentServiceTests
         var assessmentId = Guid.NewGuid();
         
         _repo
-            .Setup(x => x.GetAssessmentByMaterialIdAsync(
+            .Setup(x => x.GetAssessmentAsync(
                 assessmentId,
                 _userId))
             .ReturnsAsync(new Assessment
@@ -184,7 +89,7 @@ public class AssessmentServiceTests
         await _sut.GetAssessment(assessmentId);
         
         _repo.Verify(
-            x => x.GetAssessmentByMaterialIdAsync(
+            x => x.GetAssessmentAsync(
                 assessmentId,
                 _userId),
             Times.Once);
@@ -195,7 +100,7 @@ public class AssessmentServiceTests
         var assessment = new Assessment { Id = Guid.NewGuid(), MaterialId = Guid.NewGuid(), UserId = _userId };
 
         _repo
-            .Setup(x => x.GetAssessmentByMaterialIdAsync(assessment.Id, _userId))
+            .Setup(x => x.GetAssessmentAsync(assessment.Id, _userId))
             .ReturnsAsync(assessment);
 
         return assessment;

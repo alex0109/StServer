@@ -14,9 +14,9 @@ public class AssessmentRepository : IAssessmentRepository
         _db = db;
     }
 
-    public async Task<Assessment?> GetAssessmentByMaterialIdAsync(Guid materialId, Guid userId)
+    public async Task<Assessment?> GetAssessmentAsync(Guid assessmentId, Guid userId)
     {
-        return await _db.Assessments.FirstOrDefaultAsync(x => x.Id == materialId && x.UserId == userId);
+        return await _db.Assessments.FirstOrDefaultAsync(x => x.Id == assessmentId && x.UserId == userId);
     }
     
     public async Task AddAssessmentAsync(Assessment assessment)

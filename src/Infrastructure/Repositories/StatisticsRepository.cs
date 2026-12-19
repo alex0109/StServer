@@ -193,7 +193,7 @@ public class StatisticsRepository : IStatisticsRepository
                 m.Id,
                 m.Title,
                 m.Deadline!.Value,
-                m.Assessments.SelectMany(a => a.Attempts).Max(a => a.FinishedAt)))
+                m.Assessments.Where(a => a.UserId == m.UserId).SelectMany(a => a.Attempts).Max(a => a.FinishedAt)))
             .ToListAsync();
     }
 

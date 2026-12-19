@@ -52,6 +52,29 @@ public class BillingRepository : IBillingRepository
         await _db.DuoMemberships.AddAsync(duo);
     }
 
+    public async Task<bool> TryJoinDuoAsync(Guid payerUserId, string tokenHash, Guid memberUserId, string? memberEmail, DateTime now)
+    {
+        try
+        {
+            var updated = await _db.DuoMemberships
+                .Where(x => x.UserId == payerUserId && x.InviteTokenHash == tokenHash && x.MemberUserId == null)
+                .ExecuteUpdateAsync(set => set
+                    .SetProperty(x => x.MemberUserId, memberUserId)
+                    .SetProperty(x => x.MemberEmail, memberEmail)
+                    .SetProperty(x => x.JoinedAt, now)
+                    .SetProperty(x => x.InviteTokenHash, (string?)null)
+                    .SetProperty(x => x.InviteExpiresAt, (DateTime?)null)
+                    .SetProperty(x => x.UpdatedAt, now));
+            return updated == 1;
+        }
+        // The same person joining two Duos at once: the unique index on the member lets one through
+        catch (Exception exception) when (exception is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation }
+                                          || exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            return false;
+        }
+    }
+
     public async Task<bool> TryAddEventAsync(SubscriptionEvent subscriptionEvent)
     {
         // The unique index on the provider's event id is the guard: two parallel deliveries

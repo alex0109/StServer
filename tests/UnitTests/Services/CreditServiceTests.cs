@@ -34,8 +34,11 @@ public class CreditServiceTests
             _user.Object, time.Object, NullLogger<CreditService>.Instance);
     }
 
-    private CreditEvent Purchase(string eventId, string pack = "medium", Guid? user = null) => new(
-        eventId, BillingEventTypes.CheckoutCompleted, Now, CreditEventKind.Purchase, user ?? _userId, pack, "pi_1", "cs_1", 500, 0);
+    private CreditEvent Purchase(string eventId, string pack = "medium", Guid? user = null, long paid = 500) => new(
+        eventId, BillingEventTypes.CheckoutCompleted, Now, CreditEventKind.Purchase, user ?? _userId, pack, "pi_1", "cs_1", paid, 0);
+
+    private static CreditEvent Dispute(string eventId, long disputed) => new(
+        eventId, BillingEventTypes.ChargeDisputeCreated, Now, CreditEventKind.Refund, null, null, "pi_1", null, disputed, disputed);
 
     private static CreditEvent Refund(string eventId, long refunded, long amount = 500) => new(
         eventId, BillingEventTypes.ChargeRefunded, Now, CreditEventKind.Refund, null, null, "pi_1", null, amount, refunded);
@@ -83,6 +86,38 @@ public class CreditServiceTests
 
         _credits.Balance(_userId).ShouldBe(0);
         _credits.Transactions.Single(x => x.Reason == CreditReason.Refund).Note.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task ACheckoutThatPaidNothing_GrantsNothing()
+    {
+        (await _sut.ApplyAsync(Purchase("evt_1", paid: 0))).ShouldBe("Nothing paid for this pack");
+
+        _credits.Transactions.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task AChargeback_TakesTheWholePackBack_AndIsMarked()
+    {
+        await _sut.ApplyAsync(Purchase("evt_1"));
+
+        // Even a partly disputed payment takes the pack back whole
+        (await _sut.ApplyAsync(Dispute("evt_d1", disputed: 100))).ShouldBeNull();
+
+        _credits.Balance(_userId).ShouldBe(0);
+        _credits.Transactions.Single(x => x.Reason == CreditReason.Refund).Note.ShouldBe("Chargeback");
+    }
+
+    [Fact]
+    public async Task AChargebackAfterARefund_TakesOnlyWhatIsLeft()
+    {
+        await _sut.ApplyAsync(Purchase("evt_1"));
+        await _sut.ApplyAsync(Refund("evt_r1", refunded: 250));
+
+        await _sut.ApplyAsync(Dispute("evt_d1", disputed: 250));
+
+        _credits.Balance(_userId).ShouldBe(0);
+        _credits.Transactions.Where(x => x.Reason == CreditReason.Refund).Sum(x => x.Delta).ShouldBe(-500);
     }
 
     [Fact]

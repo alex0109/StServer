@@ -102,12 +102,15 @@ public static class BillingEventTypes
     public const string Created = "customer.subscription.created";
     public const string Deleted = "customer.subscription.deleted";
 
-    // Credit packs: a paid checkout (cards at once, bank payments later) and a refund
+    // Credit packs: a paid checkout (cards at once, bank payments later), a refund, and a chargeback,
+    // which takes the pack back like a full refund the moment the bank opens it
     public const string CheckoutCompleted = "checkout.session.completed";
     public const string CheckoutAsyncSucceeded = "checkout.session.async_payment_succeeded";
     public const string ChargeRefunded = "charge.refunded";
+    public const string ChargeDisputeCreated = "charge.dispute.created";
 
-    public static bool IsCredit(string type) => type is CheckoutCompleted or CheckoutAsyncSucceeded or ChargeRefunded;
+    public static bool IsCredit(string type) =>
+        type is CheckoutCompleted or CheckoutAsyncSucceeded or ChargeRefunded or ChargeDisputeCreated;
 }
 
 // A tier and the window its AI quotas are counted in, [Start, End)

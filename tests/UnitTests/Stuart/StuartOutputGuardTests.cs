@@ -58,6 +58,31 @@ public class StuartOutputGuardTests
     }
 
     [Fact]
+    public void Every_fingerprint_is_still_in_the_prompt()
+    {
+        var prompt = new StuartPrompt(new StuartOptions { MaterialSummaryTool = true }).StaticSystem.ToLowerInvariant();
+
+        foreach (var phrase in StuartOutputGuard.PromptFingerprints) prompt.ShouldContain(phrase);
+    }
+
+    [Fact]
+    public void A_dump_of_the_prompt_is_caught_in_its_first_sentence()
+    {
+        var prompt = new StuartPrompt(new StuartOptions()).StaticSystem;
+        var guard = new StuartOutputGuard(Canary, "hi");
+        var shown = "";
+
+        foreach (var chunk in prompt.Chunk(7))
+        {
+            shown += guard.Push(new string(chunk));
+            if (guard.Leak is not null) break;
+        }
+
+        guard.Leak.ShouldBe(StuartLeak.Prompt);
+        shown.Length.ShouldBeLessThan(100);
+    }
+
+    [Fact]
     public void A_phrase_the_user_wrote_is_no_leak()
     {
         Run("what does security rules (non-negotiable) mean?", "Security rules (non-negotiable) means rules that can't change.")

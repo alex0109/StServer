@@ -90,6 +90,27 @@ public class DuoEndpointsTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task ManyPeopleJoiningOneLinkAtOnce_OnlyOneGetsTheSeat_TheOthersAreTold()
+    {
+        var payerId = Guid.NewGuid();
+        await PaysFor(payerId, SubscriptionTier.Duo);
+        var token = (await Json(await Client(payerId, "payer@example.com").PostAsync("/api/billing/duo/invite", null, Ct)))
+            .GetProperty("token").GetString()!;
+
+        var joins = await Task.WhenAll(Enumerable.Range(0, 8).Select(i =>
+            Client(Guid.NewGuid(), $"friend{i}@example.com").PostAsJsonAsync("/api/billing/duo/join", new { token }, Ct)));
+
+        joins.Count(x => x.StatusCode == HttpStatusCode.NoContent).ShouldBe(1);
+        joins.Count(x => x.StatusCode == HttpStatusCode.NotFound).ShouldBe(7);
+
+        using var scope = _factory.Services.CreateScope();
+        var duo = await scope.ServiceProvider.GetRequiredService<AppDbContext>().DuoMemberships.AsNoTracking()
+            .SingleAsync(x => x.UserId == payerId, Ct);
+        duo.MemberUserId.ShouldNotBeNull();
+        duo.InviteTokenHash.ShouldBeNull();
+    }
+
+    [Fact]
     public async Task OnPlus_ThereIsNoInvite_AndAnUnknownLinkIsNotFound()
     {
         var payerId = Guid.NewGuid();

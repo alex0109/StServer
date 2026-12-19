@@ -3,6 +3,8 @@ using Application.Exceptions;
 using Application.Import;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Api.Middleware;
 
@@ -33,7 +35,7 @@ public class GlobalExceptionHandler : IExceptionHandler
             Title = title,
             Detail = statusCode == StatusCodes.Status500InternalServerError
                 ? "An unexpected error occurred."
-                : exception.Message,
+                : IsTooLong(exception) ? "A value is longer than allowed." : exception.Message,
             Instance = httpContext.Request.Path
         };
 
@@ -113,10 +115,15 @@ public class GlobalExceptionHandler : IExceptionHandler
             StuartRefusedException { Code: StuartRefusedException.Expired } => (StatusCodes.Status404NotFound, "Conversation not found"),
             StuartRefusedException => (StatusCodes.Status409Conflict, "Stuart refused"),
             BadRequestException => (StatusCodes.Status400BadRequest, "Bad request"),
+            // A text longer than its column: the caller sent too much, which is no server error
+            _ when IsTooLong(exception) => (StatusCodes.Status400BadRequest, "Value too long"),
             // A body that isn't valid JSON for the endpoint is the caller's mistake, not a server error
             BadHttpRequestException badRequest => (badRequest.StatusCode, "Bad request"),
             UnauthorizedAccessException => (StatusCodes.Status403Forbidden, "Forbidden"),
             KeyNotFoundException => (StatusCodes.Status404NotFound, "Not found"),
             _ => (StatusCodes.Status500InternalServerError, "Internal server error")
         };
+
+    private static bool IsTooLong(Exception exception) =>
+        exception is DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.StringDataRightTruncation } };
 }

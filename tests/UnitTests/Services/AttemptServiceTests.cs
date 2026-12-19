@@ -139,7 +139,7 @@ public class AttemptServiceTests
     public async Task StartAttempt_AssessmentNotFound_ReturnsNull()
     {
         _assessmentRepo.Setup(x =>
-                x.GetAssessmentByMaterialIdAsync(
+                x.GetAssessmentAsync(
                     It.IsAny<Guid>(),
                     _userId))
             .ReturnsAsync((Assessment)null!);
@@ -801,7 +801,7 @@ public class AttemptServiceTests
     {
         var assessment = new Assessment { Id = Guid.NewGuid(), MaterialId = Guid.NewGuid(), UserId = _userId };
 
-        _assessmentRepo.Setup(x => x.GetAssessmentByMaterialIdAsync(assessment.Id, _userId))
+        _assessmentRepo.Setup(x => x.GetAssessmentAsync(assessment.Id, _userId))
             .ReturnsAsync(assessment);
 
         return assessment;
