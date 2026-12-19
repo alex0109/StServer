@@ -37,7 +37,7 @@ public static class MaterialMapper
     public static T Fill<T>(T dto, Material entity) where T : MaterialResponseDto
     {
         dto.Id = entity.Id;
-        dto.AssessmentId = entity.Assessments.FirstOrDefault()?.Id;
+        dto.AssessmentId = entity.Assessments.FirstOrDefault(a => a.UserId == entity.UserId)?.Id;
         dto.Deadline = entity.Deadline;
         dto.Title = entity.Title;
         dto.Type = entity.Type;

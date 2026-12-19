@@ -127,6 +127,28 @@ public class TagServiceTests
         result.ShouldBeNull();
     }
 
+    [Theory]
+    [InlineData("red;}</style><script>alert(1)</script>")]
+    [InlineData("url(https://example.com/x)")]
+    [InlineData("#12345")]
+    [InlineData("64748B")]
+    public async Task CreateAsync_ColourThatIsNoHexColour_IsRefused(string color)
+    {
+        await Should.ThrowAsync<BadRequestException>(() => _sut.CreateAsync(new TagCreateDto { Name = "Maths", Color = color }));
+
+        _repo.Verify(x => x.AddTagAsync(It.IsAny<Tag>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task CreateAndUpdate_NameLongerThanTheColumn_IsRefused()
+    {
+        var name = new string('a', 51);
+
+        await Should.ThrowAsync<BadRequestException>(() => _sut.CreateAsync(new TagCreateDto { Name = name, Color = "#64748B" }));
+        await Should.ThrowAsync<BadRequestException>(() => _sut.UpdateTagAsync(Guid.NewGuid(), new TagUpdateDto { Name = name }));
+        await Should.ThrowAsync<BadRequestException>(() => _sut.UpdateTagAsync(Guid.NewGuid(), new TagUpdateDto { Color = "blue" }));
+    }
+
     [Fact]
     public async Task GetByIdAsync_TagExists_ReturnsDto()
     {
@@ -234,14 +256,14 @@ public class TagServiceTests
         await _sut.CreateAsync(new TagCreateDto
         {
             Name = "CSharp",
-            Color = "red"
+            Color = "#EF4444"
         });
         
         _repo.Verify(
             x => x.AddTagAsync(It.Is<Tag>(t =>
                 t.UserId == _userId &&
                 t.Name == "CSharp" &&
-                t.Color == "red")),
+                t.Color == "#EF4444")),
             Times.Once);
     }
 
@@ -319,10 +341,10 @@ public class TagServiceTests
             tag.Id,
             new TagUpdateDto
             {
-                Color = "white"
+                Color = "#FFFFFF"
             });
         
-        result!.Color.ShouldBe("white");
+        result!.Color.ShouldBe("#FFFFFF");
     }
     
     [Fact]

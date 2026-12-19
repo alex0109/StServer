@@ -23,20 +23,6 @@ public class AssessmentService : IAssessmentService
         _user = user;
     }
     
-    public async Task<Guid> StartAssessment(Guid materialId)
-    {
-        var existing = await _repo.GetAssessmentByMaterialIdAsync(materialId, _user.UserId);
-        
-        if (existing is not null)
-            return existing.Id;
-
-        var assessment = AssessmentMapper.ToEntity(materialId, _user.UserId);
-        await _repo.AddAssessmentAsync(assessment);
-        await _repo.SaveChangesAsync();
-
-        return assessment.Id;
-    }
-    
     public async Task<AssessmentResponseDto?> UpdateSettings(Guid assessmentId, AssessmentSettingsDto settings)
     {
         if (settings.TimerMinutes is < MinTimerMinutes or > MaxTimerMinutes)
@@ -47,7 +33,7 @@ public class AssessmentService : IAssessmentService
 
         var difficulties = NormalizeDifficulties(settings.Difficulties);
 
-        var assessment = await _repo.GetAssessmentByMaterialIdAsync(assessmentId, _user.UserId);
+        var assessment = await _repo.GetAssessmentAsync(assessmentId, _user.UserId);
         if (assessment is null) return null;
 
         assessment.TimerMinutes = settings.TimerMinutes;
@@ -60,7 +46,7 @@ public class AssessmentService : IAssessmentService
 
     public async Task<AssessmentResponseDto?> GetAssessment(Guid assessmentId)
     {
-        var result = await _repo.GetAssessmentByMaterialIdAsync(assessmentId, _user.UserId);
+        var result = await _repo.GetAssessmentAsync(assessmentId, _user.UserId);
 
         if(result is null)
             return null;

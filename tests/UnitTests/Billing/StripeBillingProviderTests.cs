@@ -360,6 +360,22 @@ public class StripeBillingProviderTests
     }
 
     [Fact]
+    public void AChargeback_IsARefundOfTheWholeDisputedPayment()
+    {
+        var body = Encoding.UTF8.GetBytes($$"""
+            {"id":"evt_d1","type":"charge.dispute.created","created":{{Unix(Now)}},
+             "data":{"object":{"id":"dp_1","object":"dispute","charge":"ch_1","payment_intent":"pi_1","amount":500,"status":"needs_response"} } }
+            """);
+
+        var dispute = Provider().ParseCreditEvent(body).ShouldNotBeNull();
+
+        dispute.Kind.ShouldBe(CreditEventKind.Refund);
+        dispute.Type.ShouldBe(BillingEventTypes.ChargeDisputeCreated);
+        dispute.Reference.ShouldBe("pi_1");
+        dispute.AmountRefunded.ShouldBe(dispute.Amount);
+    }
+
+    [Fact]
     public async Task CreditCheckout_SellsTheCatalogPrice_AndMakesNothing()
     {
         _handler.Answers.Enqueue("""{"url":"https://checkout.stripe.com/c/pay/cs_1"}""");

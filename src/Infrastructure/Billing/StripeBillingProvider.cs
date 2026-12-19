@@ -130,6 +130,14 @@ public sealed class StripeBillingProvider : IBillingProvider
                     IdOf(item, "payment_intent"), null, Number(item, "amount") ?? 0, Number(item, "amount_refunded") ?? 0);
             }
 
+            // A chargeback counts as the whole payment refunded: the buyer has asked the bank for the money back
+            if (type == BillingEventTypes.ChargeDisputeCreated)
+            {
+                var disputed = Number(item, "amount") ?? 0;
+                return new CreditEvent(eventId, type, occurredAt, CreditEventKind.Refund, null, null,
+                    IdOf(item, "payment_intent"), null, disputed, disputed);
+            }
+
             // Only the app's credit checkouts, and only once paid: a bank payment completes later
             if (Text(item, "mode") != "payment" || Metadata(item, "kind") != CreditKind) return null;
             if (Text(item, "payment_status") != "paid") return null;

@@ -107,8 +107,12 @@ builder.Services
             OnTokenValidated = context =>
             {
                 var sub = context.Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-                if (Guid.TryParse(sub, out var userId)
-                    && context.HttpContext.RequestServices.GetRequiredService<IDeletedAccounts>().Contains(userId))
+                // Supabase ids are GUIDs; any other subject is no user of the app, and is refused here instead of failing later
+                if (!Guid.TryParse(sub, out var userId))
+                {
+                    context.Fail("No user id in the token");
+                }
+                else if (context.HttpContext.RequestServices.GetRequiredService<IDeletedAccounts>().Contains(userId))
                 {
                     context.Fail("Account deleted");
                 }

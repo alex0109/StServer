@@ -37,6 +37,8 @@ public class AddressRulesTests
     [InlineData("fe80::1")]
     [InlineData("ff02::1")]
     [InlineData("::ffff:10.0.0.1")]
+    [InlineData("::127.0.0.1")]
+    [InlineData("::10.0.0.1")]
     [InlineData("::ffff:169.254.169.254")]
     [InlineData("64:ff9b::a00:1")]
     public void PrivateAndSpecialAddresses_AreRefused(string address)

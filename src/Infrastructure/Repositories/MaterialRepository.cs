@@ -42,7 +42,8 @@ public class MaterialRepository : IMaterialRepository
             .Select(m => new MaterialResponseDto
             {
                 Id = m.Id,
-                AssessmentId = m.Assessments.Select(a => (Guid?)a.Id).FirstOrDefault(),
+                // The owner's own assessment, never one another account attached to the material
+                AssessmentId = m.Assessments.Where(a => a.UserId == m.UserId).Select(a => (Guid?)a.Id).FirstOrDefault(),
                 Title = m.Title,
                 Type = m.Type,
                 MaterialTags = m.MaterialTags

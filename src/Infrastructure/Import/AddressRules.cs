@@ -28,8 +28,8 @@ public static class AddressRules
 
     private static readonly (IPAddress Network, int Prefix)[] BlockedV6 =
     [
-        (IPAddress.Parse("::"), 128),
-        (IPAddress.Parse("::1"), 128),
+        // Unspecified, loopback and the deprecated IPv4-compatible ::a.b.c.d, which could name a private IPv4
+        (IPAddress.Parse("::"), 96),
         // NAT64 and 6to4 carry IPv4 addresses that may be private
         (IPAddress.Parse("64:ff9b::"), 96),
         (IPAddress.Parse("64:ff9b:1::"), 48),

@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Application.Constants;
 using Application.DTOs.Material;
 using Application.DTOs.Tag;
@@ -8,8 +9,10 @@ using Domain.Entities;
 
 namespace Application.Services;
 
-public class TagService : ITagService
+public partial class TagService : ITagService
 {
+    private const int MaxNameLength = 50;
+
     private readonly ITagRepository _repo;
     private readonly IContentLimits _limits;
     private readonly IUserContext _user;
@@ -59,6 +62,8 @@ public class TagService : ITagService
     
     public async Task<TagResponseDto> CreateAsync(TagCreateDto dto)
     {
+        Validate(dto.Name, dto.Color);
+
         await using var limitLock = await _limitLock.AcquireAsync(LimitScope.Tags, _user.UserId);
 
         var max = (await _limits.ForUserAsync(_user.UserId)).Tags;
@@ -81,6 +86,8 @@ public class TagService : ITagService
     
     public async Task<TagResponseDto?> UpdateTagAsync(Guid tagId, TagUpdateDto tagDto)
     {
+        Validate(tagDto.Name, tagDto.Color);
+
         var tag = await _repo.GetTagByIdAsync(tagId, _user.UserId);
 
         if (tag is null)
@@ -103,4 +110,17 @@ public class TagService : ITagService
 
         return result;
     }
+
+    // The colour goes into the page's styles as it is, so only a hex colour is taken
+    private static void Validate(string? name, string? color)
+    {
+        if (name is { Length: > MaxNameLength })
+            throw new BadRequestException($"A subject name is at most {MaxNameLength} characters");
+
+        if (color is not null && !HexColor().IsMatch(color))
+            throw new BadRequestException("The colour must be a hex colour like #64748B");
+    }
+
+    [GeneratedRegex("^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")]
+    private static partial Regex HexColor();
 }

@@ -140,6 +140,14 @@ public class CreditService : ICreditService
         if (credit.UserId is not { } userId) return "No user for this purchase";
         // Credits come from the server's packs, never from what the client or the event says
         if (_pricing.PackOf(credit.PackId) is not { } pack) return $"Unknown credit pack {credit.PackId}";
+        // The pack is the catalog's price, but a discount could make it free: nothing paid, nothing granted.
+        // Taxes and the buyer's currency change the total, so only zero is refused
+        if (credit.Amount <= 0)
+        {
+            _logger.LogWarning("Credit checkout {Session} paid nothing for pack {Pack}: no credits granted, review by hand",
+                credit.SessionId, pack.Id);
+            return "Nothing paid for this pack";
+        }
 
         await using var limitLock = await _limitLock.AcquireAsync(LimitScope.AiUsage, userId);
 
@@ -182,9 +190,14 @@ public class CreditService : ICreditService
         var entry = _ledger.Entry(purchase.UserId, -taken, CreditReason.Refund, $"refund:{credit.EventId}");
         entry.PackId = purchase.PackId;
         entry.StripeReference = credit.Reference;
+        if (credit.Type == BillingEventTypes.ChargeDisputeCreated)
+        {
+            entry.Note = "Chargeback";
+            _logger.LogWarning("Chargeback on credit purchase {Reference}: {Credits} credits taken back", credit.Reference, taken);
+        }
         if (taken < toTake)
         {
-            entry.Note = $"{toTake - taken} refunded credits were spent already: review by hand";
+            entry.Note = $"{(entry.Note is null ? "" : entry.Note + ". ")}{toTake - taken} refunded credits were spent already: review by hand";
             _logger.LogWarning("Credit refund of {Reference}: {Missing} of {Credits} credits were spent already, review by hand",
                 credit.Reference, toTake - taken, toTake);
         }

@@ -15,9 +15,15 @@ public enum StuartLeak
 // so a key or the canary is caught before its first character is shown
 public sealed partial class StuartOutputGuard
 {
-    // Phrases only the system prompt has
-    private static readonly string[] PromptFingerprints =
+    // Phrases only the system prompt has, spread through it so a dump from any point is caught within a few lines.
+    // The first one sits in the opening sentence: before it, a dump had shown about 1,600 characters
+    internal static readonly string[] PromptFingerprints =
     [
+        "you are stuart, a nightingale and the mascot of studytracker",
+        "short and clear (usually under ~120 words)",
+        "say it once when the drift becomes clear",
+        "below you get a summary of the user's study data",
+        "you have no other abilities. you cannot change plans",
         "wellbeing exception (overrides the scope rule)",
         "security rules (non-negotiable)",
         "important distinction: studying a topic is fine",

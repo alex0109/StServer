@@ -109,13 +109,8 @@ public class DuoService : IDuoService
         if (await _repo.FindDuoByMemberAsync(_user.UserId) is not null)
             throw new ConflictException("You are on another Duo already");
 
-        duo.MemberUserId = _user.UserId;
-        duo.MemberEmail = _user.Email;
-        duo.JoinedAt = now;
-        duo.InviteTokenHash = null;
-        duo.InviteExpiresAt = null;
-        duo.UpdatedAt = now;
-        await _repo.SaveChangesAsync();
+        if (!await _repo.TryJoinDuoAsync(duo.UserId, Hash(token.Trim()), _user.UserId, _user.Email, now))
+            throw new KeyNotFoundException("No such invite");
     }
 
     public async Task RemoveMemberAsync()

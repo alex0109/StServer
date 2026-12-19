@@ -440,6 +440,20 @@ internal sealed class FakeBillingRepository : IBillingRepository
         return Task.CompletedTask;
     }
 
+    public Task<bool> TryJoinDuoAsync(Guid payerUserId, string tokenHash, Guid memberUserId, string? memberEmail, DateTime now)
+    {
+        var duo = Duos.FirstOrDefault(x => x.UserId == payerUserId && x.InviteTokenHash == tokenHash && x.MemberUserId is null);
+        if (duo is null || Duos.Any(x => x.MemberUserId == memberUserId)) return Task.FromResult(false);
+
+        duo.MemberUserId = memberUserId;
+        duo.MemberEmail = memberEmail;
+        duo.JoinedAt = now;
+        duo.InviteTokenHash = null;
+        duo.InviteExpiresAt = null;
+        duo.UpdatedAt = now;
+        return Task.FromResult(true);
+    }
+
     public Task<UserSubscription?> GetSubscriptionAsync(Guid userId) =>
         Task.FromResult(Subscriptions.FirstOrDefault(x => x.UserId == userId));
 
