@@ -315,7 +315,7 @@ public class EssayService : IEssayService
         // Started once: a second start, another tab or a refresh keep the same end
         if (draft.ExamStartedAt is null)
         {
-            var now = _time.GetUtcNow().UtcDateTime;
+            var now = ToDatabasePrecision(_time.GetUtcNow().UtcDateTime);
             draft.ExamStartedAt = now;
             draft.ExamEndsAt = now.AddMinutes(minutes);
             await _essays.SaveChangesAsync();
@@ -323,6 +323,11 @@ public class EssayService : IEssayService
 
         return await ToDtoAsync(essay);
     }
+
+    // PostgreSQL stores timestamps at microsecond precision while DateTime keeps
+    // 100-ns ticks; truncate so a value returned from memory equals a later DB read.
+    private static DateTime ToDatabasePrecision(DateTime value) =>
+        value.AddTicks(-(value.Ticks % 10));
 
     public async Task<EssayDto?> TakeChallengeAsync(Guid essayId, Guid draftId)
     {
