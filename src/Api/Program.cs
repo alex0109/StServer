@@ -494,6 +494,7 @@ app.MapTelegramEndpoints();
 app.MapGroupEndpoints();
 app.MapOnboardingEndpoints();
 app.MapWordExerciseEndpoints();
+app.MapSentenceDrillEndpoints();
 app.MapLibraryEndpoints();
 app.MapReviewEndpoints();
 app.MapAdminEndpoints();

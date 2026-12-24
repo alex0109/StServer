@@ -43,6 +43,8 @@ public static class DependencyInjection
     {
         services.AddSingleton(wordExercisesOptions ?? new Application.WordExercises.WordExercisesOptions());
         services.AddScoped<IWordExerciseService, WordExerciseService>();
+        services.AddScoped<ISentenceTaskService, SentenceTaskService>();
+        services.AddScoped<ISentenceDrillService, SentenceDrillService>();
         services.AddSingleton(onboardingOptions ?? new Application.Onboarding.OnboardingOptions());
         services.AddScoped<IOnboardingService, OnboardingService>();
         // The question banks are read from the assembly once

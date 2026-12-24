@@ -25,6 +25,8 @@ public class EssayLearningService : IEssayLearningService
     private readonly IQuestionService _questions;
     private readonly IUserContext _user;
     private readonly EssaysOptions _options;
+    // Finished sentence drills also break rules; counted together with essays so the number means "pieces of work"
+    private readonly ISentenceDrillRepository? _drills;
 
     public EssayLearningService(
         IEssayRepository essays,
@@ -32,7 +34,8 @@ public class EssayLearningService : IEssayLearningService
         IDictionaryService dictionaries,
         IQuestionService questions,
         IUserContext user,
-        EssaysOptions options)
+        EssaysOptions options,
+        ISentenceDrillRepository? drills = null)
     {
         _essays = essays;
         _materials = materials;
@@ -40,6 +43,7 @@ public class EssayLearningService : IEssayLearningService
         _questions = questions;
         _user = user;
         _options = options;
+        _drills = drills;
     }
 
     public async Task<CorrectionDictionaryPreviewDto?> PreviewWordAsync(Guid correctionId)
@@ -148,6 +152,9 @@ public class EssayLearningService : IEssayLearningService
         if (language is not null && !EssayLanguages.IsKnown(language)) throw new BadRequestException("Unknown essay language");
 
         var rows = await _essays.GetReviewedCorrectionsAsync(_user.UserId, language);
+        // Drill corrections count as their own "pieces", mixed with essays by when they were done
+        if (_drills is not null)
+            rows = [.. rows, .. await _drills.GetReviewedCorrectionsAsync(_user.UserId, language)];
         return RecurringMistakes.Find(rows, _options.RecurringWindowEssays, _options.RecurringThreshold)
             .Select(x => new RecurringMistakeDto
             {
@@ -187,6 +194,14 @@ public class EssayLearningService : IEssayLearningService
         }
 
         return new RecurringCardsDto { Created = created, Existing = existing, MaterialId = materialId };
+    }
+
+    public async Task<(Guid MaterialId, string Title)> ResolveLanguageMaterialAsync(string language)
+    {
+        if (!EssayLanguages.IsKnown(language)) throw new BadRequestException("Unknown language");
+        // A drill has no essay of its own: its card goes in the language's shared "From my essays" material
+        return await TargetMaterialAsync(new OwnedCorrection(
+            Guid.Empty, Guid.Empty, null, language, EssayCorrectionCategory.Grammar, "", "", ""));
     }
 
     private async Task<OwnedCorrection?> WordCorrectionAsync(Guid correctionId)

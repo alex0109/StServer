@@ -46,6 +46,7 @@ public class AppDbContext : DbContext
     public DbSet<TelegramLink> TelegramLinks => Set<TelegramLink>();
     public DbSet<OnboardingProfile> OnboardingProfiles => Set<OnboardingProfile>();
     public DbSet<WordExerciseAttempt> WordExerciseAttempts => Set<WordExerciseAttempt>();
+    public DbSet<SentenceDrillAttempt> SentenceDrillAttempts => Set<SentenceDrillAttempt>();
     public DbSet<TelegramLinkToken> TelegramLinkTokens => Set<TelegramLinkToken>();
     public DbSet<TelegramUpdate> TelegramUpdates => Set<TelegramUpdate>();
     public DbSet<StudyGroup> StudyGroups => Set<StudyGroup>();
@@ -108,6 +109,16 @@ public class AppDbContext : DbContext
             entity.Property(x => x.Feedback).HasColumnType("jsonb");
             entity.HasIndex(x => new { x.UserId, x.CreatedAt });
             entity.HasOne<DictionaryEntry>().WithMany().HasForeignKey(x => x.EntryId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // A standalone drill: the id is the client's, no spaced-repetition and no link to a word entry
+        modelBuilder.Entity<SentenceDrillAttempt>(entity =>
+        {
+            entity.Property(x => x.Id).ValueGeneratedNever();
+            entity.Property(x => x.Feedback).HasColumnType("jsonb");
+            entity.HasIndex(x => new { x.UserId, x.CreatedAt });
+            // Recurring mistakes read the newest finished drills of a user
+            entity.HasIndex(x => new { x.UserId, x.Status, x.CompletedAt });
         });
 
         // One material per create request of a user

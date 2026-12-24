@@ -28,5 +28,8 @@ public enum AiFeature
     // from SummaryGeneration's quota
     MaterialGeneration = 14,
     // One reply of Stuart, the study companion chat; the conversation itself is never saved
-    StuartChat = 15
+    StuartChat = 15,
+    // One short free-writing drill checked: a sentence with a word, with a grammar rule, or about a
+    // situation. Takes its units from WordExplanation's quota, like the dictionary's sentence check
+    SentenceDrill = 16
 }
