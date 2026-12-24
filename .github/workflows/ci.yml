@@ -1,0 +1,14 @@
+# Run the .NET test suite on pull requests and on pushes to non-deploy branches.
+# Pushes to `main` are handled by the deploy workflow (main_stserver.yml), which
+# gates deployment on the same tests, so `main` is skipped here to avoid double runs.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches-ignore:
+      - main
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml

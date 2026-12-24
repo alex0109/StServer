@@ -1,0 +1,36 @@
+# Reusable job: build the solution and run unit + E2E tests.
+# Called by ci.yml (PRs / non-deploy pushes) and by the deploy workflow as a gate.
+# Tests run as built executables directly: `dotnet test` reports "Zero tests ran"
+# with this xUnit v3 + Microsoft.Testing.Platform setup, so we invoke the test
+# apphosts, which run reliably and return a proper pass/fail exit code.
+name: .NET tests
+
+on:
+  workflow_call:
+
+jobs:
+  dotnet-tests:
+    # GitHub-hosted runner ships a running Docker daemon for E2E Testcontainers.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.x'
+      - name: Build solution
+        run: dotnet build StServer.sln -c Debug
+      - name: Unit tests
+        run: ./tests/UnitTests/bin/Debug/net10.0/UnitTests -result-trx unit-tests.trx
+      - name: E2E tests (PostgreSQL via Testcontainers/Docker)
+        run: ./tests/E2ETests/bin/Debug/net10.0/E2ETests -result-trx e2e-tests.trx
+      - name: Upload test results
+        # Keep TRX reports even when a test fails, for debugging.
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dotnet-test-results
+          path: '**/*.trx'
+          if-no-files-found: ignore
