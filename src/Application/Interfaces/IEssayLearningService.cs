@@ -15,4 +15,8 @@ public interface IEssayLearningService
     Task<List<RecurringMistakeDto>> RecurringAsync(string? language);
 
     Task<RecurringCardsDto> MakeRecurringCardsAsync(RecurringCardsRequestDto dto);
+
+    // The language's "From my essays" material, made now if the user has none. For cards from sentence drills,
+    // which have no essay of their own but share the essays' learning material
+    Task<(Guid MaterialId, string Title)> ResolveLanguageMaterialAsync(string language);
 }

@@ -84,6 +84,8 @@ public static class AccountDataPolicy
         DeleteByUser<LanguageLevel>(),
         // Sentences and definitions the user wrote, and what AI said about them
         DeleteByUser<WordExerciseAttempt>(),
+        // The drills the user wrote, and what AI said about them
+        DeleteByUser<SentenceDrillAttempt>(),
         DeleteByUser<Result>(),
         DeleteByUser<Attempt>(),
         DeleteByUser<Assessment>(),

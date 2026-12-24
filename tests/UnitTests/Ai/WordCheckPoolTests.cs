@@ -46,7 +46,7 @@ public class WordCheckPoolTests
         var pricing = TestPricing.Shipped();
 
         pricing.PoolOf(AiFeature.WordCheck).ShouldBe(AiFeature.WordExplanation);
-        pricing.PoolMembers(AiFeature.WordExplanation).ShouldBe([AiFeature.WordExplanation, AiFeature.WordCheck], ignoreOrder: true);
+        pricing.PoolMembers(AiFeature.WordExplanation).ShouldBe([AiFeature.WordExplanation, AiFeature.WordCheck, AiFeature.SentenceDrill], ignoreOrder: true);
         pricing.QuotaOf(SubscriptionTier.Free, AiFeature.WordCheck).ShouldBe(100);
         pricing.QuotaOf(SubscriptionTier.Plus, AiFeature.WordCheck).ShouldBe(300);
         // A check is cheaper than an explanation, so the pool's worst case holds
