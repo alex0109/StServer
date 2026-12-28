@@ -18,9 +18,9 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Set up .NET Core
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.x'
       - name: Build with dotnet
@@ -28,7 +28,7 @@ jobs:
       - name: dotnet publish
         run: dotnet publish src/Api/Api.csproj -c Release -o ${{env.DOTNET_ROOT}}/myapp
       - name: Upload artifact for deployment job
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: .net-app
           path: ${{env.DOTNET_ROOT}}/myapp
@@ -40,12 +40,12 @@ jobs:
       contents: read
     steps:
       - name: Download artifact from build job
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: .net-app
 
       - name: Login to Azure
-        uses: azure/login@v2
+        uses: azure/login@v3
         with:
           client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_AED78AC3AA024B2894889BF19B4202C5 }}
           tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_B9F48F12CE63409DAD26AB75E7E934F1 }}
